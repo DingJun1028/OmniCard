@@ -1,0 +1,73 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`fixture: empty-before > matches a snapshot of the generated diff 1`] = `
+"diff --git a/before.txt b/after.txt
+index e69de29..4cb29ea 100644
+--- a/before.txt
++++ b/after.txt
+@@ -0,0 +1,3 @@
++one
++two
++three
+"
+`;
+
+exports[`fixture: identical > matches a snapshot of the generated diff 1`] = `""`;
+
+exports[`fixture: multiple-hunks > matches a snapshot of the generated diff 1`] = `
+"diff --git a/before.txt b/after.txt
+index 2cae938..012ed1a 100644
+--- a/before.txt
++++ b/after.txt
+@@ -1,7 +1,7 @@
+ node01
+ node02
+ node03
+-node04
++node04-edited
+ node05
+ node06
+ node07
+@@ -14,7 +14,7 @@ node13
+ node14
+ node15
+ node16
+-node17
++node17-edited
+ node18
+ node19
+ node20
+"
+`;
+
+exports[`fixture: simple-change > matches a snapshot of the generated diff 1`] = `
+"diff --git a/before.txt b/after.txt
+index e63706e..c6a2722 100644
+--- a/before.txt
++++ b/after.txt
+@@ -1,7 +1,7 @@
+ alpha
+ bravo
+ charlie
+-delta
++DELTA
+ echo
+ foxtrot
+ golf
+"
+`;
+
+exports[`fixture: trailing-newline > matches a snapshot of the generated diff 1`] = `
+"diff --git a/before.txt b/after.txt
+index 4cb29ea..dfd8bbf 100644
+--- a/before.txt
++++ b/after.txt
+@@ -1,3 +1,3 @@
+-one
++ONE
+ two
+-three
++three
+\\ No newline at end of file
+"
+`;

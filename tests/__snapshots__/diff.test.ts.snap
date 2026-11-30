@@ -1,0 +1,31 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`createContextDiff > matches snapshots 1`] = `
+"diff --git a/before.txt b/after.txt
+index d9b2d36..61d12ac 100644
+--- a/before.txt
++++ b/after.txt
+@@ -1,5 +1,5 @@
+ alpha
+ bravo
+ charlie
+-delta
++DELTA
+ echo
+"
+`;
+
+exports[`createContextDiff > matches snapshots 2`] = `
+"diff --git a/before.txt b/after.txt
+index 4cb29ea..dfd8bbf 100644
+--- a/before.txt
++++ b/after.txt
+@@ -1,3 +1,3 @@
+-one
++ONE
+ two
+-three
++three
+\\ No newline at end of file
+"
+`;
