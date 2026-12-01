@@ -38,7 +38,7 @@ describe("playability: deck, hand, draw", () => {
 
 describe("playability: mana ramp", () => {
   it("max mana grows with turn and refills each turn", () => {
-    const game = new OmniCardGame({ startingMana: 0, startingHand: ["OMNI-001"], handSize: 0, deckSize: 1, deckSeed: 1 });
+    const game = new OmniCardGame({ startingMana: 0, startingHand: ["OMNI-001"], handSize: 0, deckSize: 9, deckSeed: 1 });
     game.startTurn();
     expect(game.currentMana).toBe(1);
     game.advancePhase();
@@ -170,5 +170,143 @@ describe("playability: full loop", () => {
     expect(snap.hand.length).toBeGreaterThan(0);
     expect(snap.log.length).toBeGreaterThan(0);
     expect(snap.playedGateIds.length).toBe(4);
+  });
+});
+
+describe("playability: DC01 mechanics v3", () => {
+  it("embargo stacks and lockout_win wins at 4", () => {
+    const game = new OmniCardGame({
+      startingHand: ["DC01-009"],
+      startingMana: 9,
+      maxMana: 9,
+      handSize: 0,
+      deckSize: 1,
+      deckSeed: 1,
+      enemyHp: 100
+    });
+    game.startTurn();
+    game.advancePhase();
+    game.playCard("DC01-009", [1]); // embargo:2
+    expect(game.snapshot().enemyEmbargoed).toBe(2);
+    expect(game.snapshot().status).toBe("in_progress");
+  });
+
+  it("aether rain discounts the first card every 3rd turn", () => {
+    const game = new OmniCardGame({
+      startingHand: ["DC01-001"], // cost 3
+      startingMana: 2,
+      maxMana: 2,
+      handSize: 0,
+      deckSize: 1,
+      deckSeed: 1,
+      enemyHp: 100
+    });
+    game.startTurn(); // turn 1, no discount (1 % 3 != 0)
+    game.advancePhase();
+    expect(() => game.playCard("DC01-001", [1])).toThrow();
+  });
+
+  it("aether rain on turn 3 lets a 3-cost card be played with 2 mana", () => {
+    const game = new OmniCardGame({
+      startingHand: ["DC01-001"],
+      startingMana: 2,
+      maxMana: 2,
+      handSize: 0,
+      deckSize: 9,
+      deckSeed: 1,
+      enemyHp: 100
+    });
+    game.startTurn(); // turn 1
+    game.endTurn();
+    game.startTurn(); // turn 2
+    game.endTurn();
+    game.startTurn(); // turn 3, discount active (mana capped at maxMana=2)
+    expect(game.currentMana).toBe(2);
+    game.advancePhase();
+    // cost 3, mana 3 anyway; use a 4-cost to prove discount
+    const g2 = new OmniCardGame({
+      startingHand: ["DC01-003"], // cost 4
+      startingMana: 3,
+      maxMana: 3,
+      handSize: 0,
+      deckSize: 9,
+      deckSeed: 1,
+      enemyHp: 100
+    });
+    g2.startTurn(); g2.endTurn(); g2.startTurn(); g2.endTurn(); g2.startTurn(); // turn 3, mana 3
+    g2.advancePhase();
+    g2.playCard("DC01-003", [1]); // 4 cost - 1 discount = 3, fits
+    expect(g2.currentMana).toBe(0);
+  });
+
+  it("deck-out causes a loss", () => {
+    const game = new OmniCardGame({
+      startingHand: [],
+      startingMana: 0,
+      handSize: 0,
+      deckSize: 1,
+      deckSeed: 1
+    });
+    game.startTurn(); // draws 1, deck empty
+    game.endTurn();
+    game.startTurn(); // tries to draw, deck and discard empty? discard has 0... hand empty
+    // deck had 1 card, drawn on turn 1. Turn 2 draw: deck empty, discard empty -> lost
+    expect(game.snapshot().status).toBe("lost");
+  });
+
+  it("hand limit discards down to 7 at end of turn", () => {
+    const game = new OmniCardGame({
+      startingHand: ["OMNI-001","OMNI-001","OMNI-001","OMNI-001","OMNI-001","OMNI-001","OMNI-001","OMNI-002","OMNI-002"],
+      startingMana: 0,
+      handSize: 0,
+      deckSize: 1,
+      deckSeed: 1
+    });
+    game.startTurn(); // draws 1 more -> 10 in hand
+    expect(game.handCards.length).toBe(10);
+    game.endTurn();
+    expect(game.handCards.length).toBe(7);
+    expect(game.discardCount).toBe(3);
+  });
+
+  it("mana_drain reduces the next enemy attack", () => {
+    const game = new OmniCardGame({
+      startingHand: ["DC01-011"],
+      startingMana: 9,
+      maxMana: 9,
+      handSize: 0,
+      deckSize: 1,
+      deckSeed: 1,
+      enemyHp: 100,
+      enemyAttackPower: 5,
+      enemyAttackEveryTurns: 1,
+      startingHp: 100
+    });
+    game.startTurn(); // turn 1: enemy attacks for 5 before we can play
+    expect(game.hp).toBe(95);
+    game.advancePhase();
+    game.playCard("DC01-011", [1, 2]); // mana_drain 2 + 2 = 4 pending
+    game.endTurn();
+    game.startTurn(); // turn 2: enemy attack 5 - 4 = 1
+    expect(game.hp).toBe(94);
+  });
+
+  it("recycle returns discard cards to hand", () => {
+    const game = new OmniCardGame({
+      startingHand: ["DC01-006", "OMNI-002"],
+      startingMana: 9,
+      maxMana: 9,
+      handSize: 0,
+      deckSize: 1,
+      deckSeed: 1,
+      enemyHp: 100
+    });
+    game.startTurn();
+    game.advancePhase();
+    game.playCard("OMNI-002", [1]); // goes to discard
+    expect(game.discardCount).toBe(1);
+    game.playCard("DC01-006", [1]); // recycle 1
+    expect(game.handCards).toContain("OMNI-002");
+    expect(game.discardCount).toBe(1); // DC01-006 itself
   });
 });

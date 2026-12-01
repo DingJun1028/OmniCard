@@ -33,6 +33,9 @@ export interface OmniCardGameOptions {
 }
 
 const DEFAULT_HAND_SIZE = 4;
+const HAND_LIMIT = 7;
+const EMBARGO_WIN_THRESHOLD = 4;
+const AETHER_RAIN_EVERY_TURNS = 3;
 const DEFAULT_DECK_SIZE = 12;
 
 export class OmniCardGame {
@@ -53,6 +56,9 @@ export class OmniCardGame {
   private readonly enemyAttackPower: number;
   private readonly enemyAttackEveryTurns: number;
   private startingManaRef = 0;
+  private envDiscountUsed = false;
+  private pendingDamageReduce = 0;
+  private pendingManaDrain = 0;
 
   constructor(options?: OmniCardGameOptions) {
     const startingMana = options?.startingMana ?? 0;
@@ -176,9 +182,13 @@ export class OmniCardGame {
   }
 
   private checkEnd(): void {
+    const embargo = this.combat.status["embargo"] ?? 0;
     if (this.combat.enemyHp <= 0) {
       this.gameStatus = "won";
       this.log.push("勝利：敵方 HP 已歸零");
+    } else if (embargo >= EMBARGO_WIN_THRESHOLD) {
+      this.gameStatus = "won";
+      this.log.push(`勝利：通訊中斷（敵方封緘 ${embargo} 張達標）`);
     } else if (this.combat.hp <= 0) {
       this.gameStatus = "lost";
       this.log.push("敗北：我方 HP 已歸零");
@@ -214,6 +224,7 @@ export class OmniCardGame {
       this.maxMana = Math.min(Math.max(this.turn, this.startingManaRef), this.maxManaCap);
     this.mana = this.maxMana;
     this.armorReset();
+    this.envDiscountUsed = false;
     const gates = buildTurnTimeline(this.turn);
     this.timeline.push(...gates);
     validateTimeline(this.timeline);
@@ -230,7 +241,20 @@ export class OmniCardGame {
     this.drawCards(1);
     this.log.push(`第 ${this.turn} 回合開始：法力 ${this.mana}/${this.maxMana}，護甲重置`);
     if (this.turn % this.enemyAttackEveryTurns === 0) {
-      const notes = enemyAttack(this.combat, this.enemyAttackPower);
+      const raw = this.enemyAttackPower;
+      const drained = Math.min(this.pendingManaDrain, raw);
+      const afterDrain = raw - drained;
+      const absorbedByReduce = Math.min(this.pendingDamageReduce, afterDrain);
+      const finalDamage = Math.max(0, afterDrain - this.pendingDamageReduce);
+      const notes = enemyAttack(this.combat, finalDamage);
+      if (drained > 0) {
+        notes.push(`費用剝奪壓制敵方攻擊 -${drained}`);
+      }
+      if (absorbedByReduce > 0) {
+        notes.push(`減傷吸收 ${absorbedByReduce} 傷害`);
+      }
+      this.pendingManaDrain = 0;
+      this.pendingDamageReduce = 0;
       this.log.push(...notes);
       this.checkEnd();
     }
@@ -255,7 +279,8 @@ export class OmniCardGame {
             this.log.push(`抽到 ${next}`);
           }
         } else {
-          this.log.push("牌庫與棄牌堆皆空，無法抽牌");
+          this.log.push("牌庫枯竭判負：無牌可抽");
+          this.gameStatus = "lost";
         }
       } else {
         this.hand.push(card);
@@ -324,7 +349,9 @@ export class OmniCardGame {
         details: { cardId: def.cardId, hand: [...this.hand] }
       });
     }
-    if (def.cost > this.mana) {
+    const envDiscount = this.turn % AETHER_RAIN_EVERY_TURNS === 0 && !this.envDiscountUsed ? 1 : 0;
+    const effectiveCost = Math.max(0, def.cost - envDiscount);
+    if (effectiveCost > this.mana) {
       throw new ValidationError({
         code: ValidationErrorCode.GateIdCreateInvalid,
         title: "Not Enough Mana",
@@ -405,6 +432,31 @@ export class OmniCardGame {
         } else if (token.key === "heal") {
           this.combat.hp += token.value;
           notes.push(`回復 ${token.value} 生命`);
+        } else if (token.key === "embargo") {
+          this.combat.status["embargo"] = (this.combat.status["embargo"] ?? 0) + token.value;
+          notes.push(`封緘敵方 ${token.value} 張（累計 ${this.combat.status["embargo"]}）`);
+        } else if (token.key === "lockout_win") {
+          const embargo = this.combat.status["embargo"] ?? 0;
+          if (embargo >= token.value) {
+            notes.push(`通訊中斷：封緘 ${embargo} >= ${token.value}，直接勝出`);
+          } else {
+            notes.push(`封緘不足（${embargo}/${token.value}），未觸發勝利`);
+          }
+        } else if (token.key === "damage_reduce") {
+          this.pendingDamageReduce += token.value;
+          notes.push(`本回合減傷 +${token.value}`);
+        } else if (token.key === "mana_drain") {
+          this.pendingManaDrain += token.value;
+          notes.push(`费用剝奪：下次敵方攻擊 -${token.value}`);
+        } else if (token.key === "recycle") {
+          for (let i = 0; i < token.value; i += 1) {
+            const c = this.discard.pop();
+            if (c === undefined) {
+              break;
+            }
+            this.hand.push(c);
+            notes.push(`回收 ${c} 回手牌`);
+          }
         }
       }
       this.log.push(`${def.name}・${node.label}：${notes.join("；")}`);
@@ -412,7 +464,11 @@ export class OmniCardGame {
 
     this.hand.splice(handIndex, 1);
     this.discard.push(def.cardId);
-    this.mana -= def.cost;
+    if (envDiscount > 0) {
+      this.envDiscountUsed = true;
+      this.log.push(`數據雨：本回合首張卡費用 -${envDiscount}`);
+    }
+    this.mana -= effectiveCost;
     this.checkEnd();
     return played;
   }
@@ -423,6 +479,13 @@ export class OmniCardGame {
     }
     while (this.phaseIndex < PHASES.length - 1) {
       this.advancePhase();
+    }
+    while (this.hand.length > HAND_LIMIT) {
+      const c = this.hand.pop();
+      if (c !== undefined) {
+        this.discard.push(c);
+        this.log.push(`手牌超過上限 ${HAND_LIMIT}，棄置 ${c}`);
+      }
     }
     this.log.push(`第 ${this.turn} 回合結束`);
   }
@@ -451,7 +514,8 @@ export class OmniCardGame {
       discardCount: this.discard.length,
       log: [...this.log],
         damageDealt: this.combat.damageDealt,
-        damageTaken: this.combat.damageTaken
+        damageTaken: this.combat.damageTaken,
+        enemyEmbargoed: this.combat.status["embargo"] ?? 0
     };
   }
 }

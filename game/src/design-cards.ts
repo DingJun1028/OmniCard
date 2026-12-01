@@ -67,6 +67,68 @@ export const DC01_CARDS: readonly OmniCardDef[] = [
       { sequence: 2, parentSequence: 1, label: "世界線改寫：消滅敵方封緘卡並轉化 2 法力", effect: "destroy_embargoed:1,mana:2" },
       { sequence: 3, parentSequence: 1, label: "神性奇點：消滅敵方時全息坍縮連鎖傷害", effect: "aoe_on_kill:1" }
     ]
+  },
+  {
+    cardId: "DC01-006",
+    name: "回手信使·荷米斯",
+    cost: 1,
+    choices: [
+      { sequence: 1, label: "回收棄牌堆 1 張牌回手牌", effect: "recycle:1" },
+      { sequence: 2, parentSequence: 1, label: "再回收 1 張", effect: "recycle:1" }
+    ]
+  },
+  {
+    cardId: "DC01-007",
+    name: "數據雨環境卡",
+    cost: 2,
+    choices: [
+      { sequence: 1, label: "召喚數據雨：本回合首張卡費用 -1", effect: "aether_rain:1" }
+    ]
+  },
+  {
+    cardId: "DC01-008",
+    name: "全息怨靈召喚",
+    cost: 2,
+    choices: [
+      { sequence: 1, label: "從棄牌堆特召 1 張全息怨靈（1 傷害衝鋒）", effect: "revive:1,damage:1" },
+      { sequence: 2, parentSequence: 1, label: "怨靈群起：再召喚並全體 +1 傷害", effect: "revive:1,damage:1" }
+    ]
+  },
+  {
+    cardId: "DC01-009",
+    name: "通訊干擾器",
+    cost: 3,
+    choices: [
+      { sequence: 1, label: "堆疊封緘 2 張", effect: "embargo:2" },
+      { sequence: 2, parentSequence: 1, label: "干擾度滿載：封緘 4+ 直接勝出", effect: "lockout_win:4" }
+    ]
+  },
+  {
+    cardId: "DC01-010",
+    name: "聖盾庇護",
+    cost: 4,
+    choices: [
+      { sequence: 1, label: "獲得 4 護甲", effect: "armor:4" },
+      { sequence: 2, parentSequence: 1, label: "本回合減傷 3", effect: "damage_reduce:3" }
+    ]
+  },
+  {
+    cardId: "DC01-011",
+    name: "費用剝奪程式",
+    cost: 3,
+    choices: [
+      { sequence: 1, label: "下次敵方攻擊 -2", effect: "mana_drain:2" },
+      { sequence: 2, parentSequence: 1, label: "連續壓制：再 -2", effect: "mana_drain:2" }
+    ]
+  },
+  {
+    cardId: "DC01-012",
+    name: "治癒信使",
+    cost: 2,
+    choices: [
+      { sequence: 1, label: "回復 3 生命", effect: "heal:3" },
+      { sequence: 2, parentSequence: 1, label: "並抽 1 張牌", effect: "draw:1" }
+    ]
   }
 ];
 

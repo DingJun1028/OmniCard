@@ -42,4 +42,5 @@ export interface OmniCardSnapshot {
   log: string[];
   damageDealt: number;
   damageTaken: number;
+  enemyEmbargoed: number;
 }
