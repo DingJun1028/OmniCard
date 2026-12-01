@@ -15,20 +15,7 @@ export interface DemoOptions extends OmniCardGameOptions {
   playsPerTurn?: number;
 }
 
-export function runDemo(options?: DemoOptions): DemoResult {
-  const maxTurns = options?.maxTurns ?? 20;
-  const playsPerTurn = options?.playsPerTurn ?? 2;
-  const game = new OmniCardGame({
-    startingMana: 3,
-    maxMana: 8,
-    deckSize: 12,
-    deckSeed: 7,
-    enemyBehavior: "aggressive",
-    enemyAttackPower: 3,
-    enemyAttackEveryTurns: 2,
-    ...options
-  });
-
+export function autoPlay(game: OmniCardGame, maxTurns: number, playsPerTurn: number): void {
   while (game.snapshot().status === "in_progress" && game.currentTurn < maxTurns) {
     game.startTurn();
     game.advancePhase();
@@ -50,6 +37,23 @@ export function runDemo(options?: DemoOptions): DemoResult {
     game.advancePhase();
     game.advancePhase();
   }
+}
+
+export function runDemo(options?: DemoOptions): DemoResult {
+  const maxTurns = options?.maxTurns ?? 20;
+  const playsPerTurn = options?.playsPerTurn ?? 2;
+  const game = new OmniCardGame({
+    startingMana: 3,
+    maxMana: 8,
+    deckSize: 12,
+    deckSeed: 7,
+    enemyBehavior: "aggressive",
+    enemyAttackPower: 3,
+    enemyAttackEveryTurns: 2,
+    ...options
+  });
+
+  autoPlay(game, maxTurns, playsPerTurn);
 
   const snapshot = game.snapshot();
   return {
