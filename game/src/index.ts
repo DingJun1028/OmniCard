@@ -7,6 +7,8 @@ export { DC01_CARDS, findDc01Card } from "./design-cards.js";
 
 export { DC03_CARDS, findDc03Card } from "./dc03-cards.js";
 
+export { runDemo, type DemoOptions, type DemoResult } from "./demo.js";
+
 export { EVENT_TABLE, pickEvent, type GameEvent } from "./events.js";
 
 export { JUNAI_CARDS, findJunaiCard } from "./junai-cards.js";
