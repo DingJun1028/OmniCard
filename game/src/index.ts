@@ -1,4 +1,5 @@
-export { findCardDef, OMNI_CARDS } from "./cards.js";
+﻿export { findCardDef, OMNI_CARDS } from "./cards.js";
+export { DC01_CARDS, findDc01Card } from "./design-cards.js";
 export { buildCardChoiceTree, choiceGateIdOf } from "./choice-tree.js";
 export { OmniCardGame, type OmniCardGameOptions } from "./engine.js";
 export { cardGateId, timelineGateId, CARD_CATEGORY, TIMELINE_CATEGORY, TIMELINE_SOURCE } from "./gates.js";

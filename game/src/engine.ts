@@ -1,4 +1,4 @@
-import {
+﻿import {
   detectChoiceCycle,
   parseChoiceGateId,
   peekChoiceGate,
@@ -13,6 +13,7 @@ import {
 } from "../../src/index.js";
 import { buildCardChoiceTree } from "./choice-tree.js";
 import { findCardDef } from "./cards.js";
+import { findDc01Card } from "./design-cards.js";
 import { buildTurnTimeline, validateTimeline } from "./timeline.js";
 import { PHASES, type GamePhase, type OmniCardDef, type OmniCardSnapshot } from "./types.js";
 
@@ -106,7 +107,7 @@ export class OmniCardGame {
         details: { turn: this.turn, phase: this.currentPhase ?? null }
       });
     }
-    const def = findCardDef(cardId);
+    const def = findCardDef(cardId) ?? findDc01Card(cardId);
     if (def === undefined) {
       throw new ValidationError({
         code: ValidationErrorCode.ChoiceTreeUnknownChild,
