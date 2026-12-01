@@ -5,6 +5,8 @@ export { ALL_CARDS, buildDeck, findCardDefAny, shuffle, type DeckOptions } from 
 
 export { DC01_CARDS, findDc01Card } from "./design-cards.js";
 
+export { DC03_CARDS, findDc03Card } from "./dc03-cards.js";
+
 export { JUNAI_CARDS, findJunaiCard } from "./junai-cards.js";
 
 export { buildCardChoiceTree, choiceGateIdOf } from "./choice-tree.js";

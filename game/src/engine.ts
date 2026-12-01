@@ -65,6 +65,8 @@ export class OmniCardGame {
   private envDiscountUsed = false;
   private pendingDamageReduce = 0;
   private pendingManaDrain = 0;
+  private pendingThorns = 0;
+  private cardsPlayedThisTurn = 0;
   private imbalance = 0;
   private entropy = 0;
   private eventTriggers = 0;
@@ -286,6 +288,7 @@ export class OmniCardGame {
     this.mana = this.maxMana;
     this.armorReset();
     this.envDiscountUsed = false;
+    this.cardsPlayedThisTurn = 0;
     const gates = buildTurnTimeline(this.turn);
     this.timeline.push(...gates);
     validateTimeline(this.timeline);
@@ -325,6 +328,12 @@ export class OmniCardGame {
       }
       this.pendingManaDrain = 0;
       this.pendingDamageReduce = 0;
+      if (this.pendingThorns > 0) {
+        this.combat.enemyHp -= this.pendingThorns;
+        this.combat.damageDealt += this.pendingThorns;
+        notes.push(`荊棘反擊：對敵方造成 ${this.pendingThorns} 傷害`);
+        this.pendingThorns = 0;
+      }
       this.log.push(...notes);
       this.checkEnd();
     }
@@ -453,6 +462,7 @@ export class OmniCardGame {
     }
 
     const played: ChoiceGateId[] = [];
+    let pendingOverload = 0;
     for (const sequence of choiceSequences) {
       const node = bySequence.get(sequence);
       if (node === undefined) {
@@ -550,6 +560,22 @@ export class OmniCardGame {
             this.hand.push(c);
             notes.push(`回收 ${c} 回手牌`);
           }
+        } else if (token.key === "lifesteal") {
+          this.combat.hp += token.value;
+          notes.push(`吸血：回復 ${token.value} 生命`);
+        } else if (token.key === "thorns") {
+          this.pendingThorns += token.value;
+          notes.push(`荊棘：下次敵方攻擊反彈 ${token.value} 傷害`);
+        } else if (token.key === "combo") {
+          if (this.cardsPlayedThisTurn >= 1) {
+            notes.push(...this.attackEnemy(token.value));
+            notes.push(`連擊觸發：額外 ${token.value} 傷害`);
+          } else {
+            notes.push("連擊未觸發（本回合首張卡）");
+          }
+        } else if (token.key === "overload") {
+          pendingOverload += token.value;
+          notes.push(`過載充能 ${token.value}（法力歸零時引爆）`);
         }
       }
       this.log.push(`${def.name}・${node.label}：${notes.join("；")}`);
@@ -557,6 +583,7 @@ export class OmniCardGame {
 
     this.hand.splice(handIndex, 1);
     this.discard.push(def.cardId);
+    this.cardsPlayedThisTurn += 1;
     if (envDiscount > 0) {
       this.envDiscountUsed = true;
       this.log.push(`數據雨：本回合首張卡費用 -${envDiscount}`);
@@ -565,6 +592,10 @@ export class OmniCardGame {
       this.log.push(`場域同色加成已套用（${this.fieldColor}）`);
     }
     this.mana -= effectiveCost;
+    if (pendingOverload > 0 && this.mana === 0) {
+      this.attackEnemy(pendingOverload);
+      this.log.push(`過載引爆：對敵方造成 ${pendingOverload} 傷害`);
+    }
     this.checkEnd();
     return played;
   }
