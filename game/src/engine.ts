@@ -17,7 +17,7 @@ import { findCardDefAny, buildDeck, shuffle } from "./deck.js";
 import { applyEffectToState, enemyAttack, type CombatState } from "./combat.js";
 import { parseEffect } from "./effects.js";
 import { buildTurnTimeline, validateTimeline } from "./timeline.js";
-import { PHASES, type GamePhase, type GameStatus, type OmniCardDef, type OmniCardSnapshot } from "./types.js";
+import { CARD_COLORS, PHASES, type CardColor, type GamePhase, type GameStatus, type OmniCardDef, type OmniCardSnapshot } from "./types.js";
 
 export interface OmniCardGameOptions {
   startingMana?: number;
@@ -36,6 +36,8 @@ const DEFAULT_HAND_SIZE = 4;
 const HAND_LIMIT = 7;
 const EMBARGO_WIN_THRESHOLD = 4;
 const AETHER_RAIN_EVERY_TURNS = 3;
+const IMBALANCE_LOSE = 1.0;
+const ENTROPY_WIN = -10;
 const DEFAULT_DECK_SIZE = 12;
 
 export class OmniCardGame {
@@ -59,6 +61,9 @@ export class OmniCardGame {
   private envDiscountUsed = false;
   private pendingDamageReduce = 0;
   private pendingManaDrain = 0;
+  private imbalance = 0;
+  private entropy = 0;
+  private eventTriggers = 0;
 
   constructor(options?: OmniCardGameOptions) {
     const startingMana = options?.startingMana ?? 0;
@@ -127,6 +132,7 @@ export class OmniCardGame {
     this.enemyAttackPower = options?.enemyAttackPower ?? 3;
     this.enemyAttackEveryTurns = options?.enemyAttackEveryTurns ?? 2;
     this.log.push(`開局：HP ${startingHp} vs 敵方 ${enemyHp}，手牌 ${this.hand.length} 張`);
+    this.log.push(`場域色：${this.fieldColor}`);
   }
 
   get currentTurn(): number {
@@ -155,6 +161,22 @@ export class OmniCardGame {
 
   get status(): GameStatus {
     return this.gameStatus;
+  }
+
+  get fieldColor(): CardColor {
+    return CARD_COLORS[this.turn % CARD_COLORS.length] as CardColor;
+  }
+
+  get imbalanceValue(): number {
+    return this.imbalance;
+  }
+
+  get entropyValue(): number {
+    return this.entropy;
+  }
+
+  get eventTriggerCount(): number {
+    return this.eventTriggers;
   }
 
   get hp(): number {
@@ -192,6 +214,12 @@ export class OmniCardGame {
     } else if (this.combat.hp <= 0) {
       this.gameStatus = "lost";
       this.log.push("敗北：我方 HP 已歸零");
+    } else if (this.imbalance >= IMBALANCE_LOSE) {
+      this.gameStatus = "lost";
+      this.log.push(`敗北：系統崩潰（失衡 ${this.imbalance.toFixed(2)} 達 1.00）`);
+    } else if (this.entropy <= ENTROPY_WIN) {
+      this.gameStatus = "won";
+      this.log.push(`勝利：熵減淨化（熵值 ${this.entropy} 達 ${ENTROPY_WIN}）`);
     }
   }
 
@@ -239,7 +267,16 @@ export class OmniCardGame {
     }
     pushChoiceGate(this.stack, phase);
     this.drawCards(1);
-    this.log.push(`第 ${this.turn} 回合開始：法力 ${this.mana}/${this.maxMana}，護甲重置`);
+    this.log.push(`第 ${this.turn} 回合開始：法力 ${this.mana}/${this.maxMana}，護甲重置，場域色 ${this.fieldColor}`);
+    if (this.imbalance > 0) {
+      const drain = Math.round(this.imbalance * 2);
+      if (drain > 0) {
+        this.combat.hp -= drain;
+        this.combat.damageTaken += drain;
+        this.log.push(`失衡侵蝕：扣除 ${drain} 生命（失衡 ${this.imbalance.toFixed(2)}）`);
+        this.checkEnd();
+      }
+    }
     if (this.turn % this.enemyAttackEveryTurns === 0) {
       const raw = this.enemyAttackPower;
       const drained = Math.min(this.pendingManaDrain, raw);
@@ -350,6 +387,7 @@ export class OmniCardGame {
       });
     }
     const envDiscount = this.turn % AETHER_RAIN_EVERY_TURNS === 0 && !this.envDiscountUsed ? 1 : 0;
+    const colorBonus = def.color !== undefined && def.color === this.fieldColor ? 1 : 0;
     const effectiveCost = Math.max(0, def.cost - envDiscount);
     if (effectiveCost > this.mana) {
       throw new ValidationError({
@@ -413,7 +451,13 @@ export class OmniCardGame {
       played.push(node.gate.gateId);
       this.playedGateIds.push(node.gate.gateId);
       const notes: string[] = [];
+      if (colorBonus > 0) {
+        notes.push(`場域同色（${this.fieldColor}）：效果數值 +1`);
+      }
       for (const token of parseEffect(node.effect)) {
+        if (colorBonus > 0) {
+          token.value = token.value + 1;
+        }
         if (token.key === "damage") {
           notes.push(...this.attackEnemy(token.value));
         } else if (token.key === "piercing") {
@@ -448,6 +492,22 @@ export class OmniCardGame {
         } else if (token.key === "mana_drain") {
           this.pendingManaDrain += token.value;
           notes.push(`费用剝奪：下次敵方攻擊 -${token.value}`);
+        } else if (token.key === "event_trigger") {
+          this.eventTriggers += token.value;
+          notes.push(`事件觸發 +${token.value}（累計 ${this.eventTriggers}）`);
+        } else if (token.key === "imbalance") {
+          this.imbalance = Math.min(1, this.imbalance + token.value);
+          notes.push(`失衡 +${token.value}（現 ${this.imbalance.toFixed(2)}）`);
+        } else if (token.key === "remedy") {
+          this.imbalance = Math.max(0, this.imbalance - token.value);
+          notes.push(`解決：失衡 -${token.value}（現 ${this.imbalance.toFixed(2)}）`);
+        } else if (token.key === "entropy") {
+          this.entropy += token.value;
+          notes.push(`熵值 ${token.value >= 0 ? "+" : ""}${token.value}（現 ${this.entropy}）`);
+        } else if (token.key === "damage_self") {
+          this.combat.hp -= token.value;
+          this.combat.damageTaken += token.value;
+          notes.push(`自身受到 ${token.value} 傷害`);
         } else if (token.key === "recycle") {
           for (let i = 0; i < token.value; i += 1) {
             const c = this.discard.pop();
@@ -467,6 +527,9 @@ export class OmniCardGame {
     if (envDiscount > 0) {
       this.envDiscountUsed = true;
       this.log.push(`數據雨：本回合首張卡費用 -${envDiscount}`);
+    }
+    if (colorBonus > 0) {
+      this.log.push(`場域同色加成已套用（${this.fieldColor}）`);
     }
     this.mana -= effectiveCost;
     this.checkEnd();
@@ -515,7 +578,9 @@ export class OmniCardGame {
       log: [...this.log],
         damageDealt: this.combat.damageDealt,
         damageTaken: this.combat.damageTaken,
-        enemyEmbargoed: this.combat.status["embargo"] ?? 0
+        enemyEmbargoed: this.combat.status["embargo"] ?? 0,
+        imbalance: this.imbalance,
+        entropy: this.entropy
     };
   }
 }

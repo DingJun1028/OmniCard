@@ -4,6 +4,8 @@ export { ALL_CARDS, buildDeck, findCardDefAny, shuffle, type DeckOptions } from 
 
 export { DC01_CARDS, findDc01Card } from "./design-cards.js";
 
+export { JUNAI_CARDS, findJunaiCard } from "./junai-cards.js";
+
 export { buildCardChoiceTree, choiceGateIdOf } from "./choice-tree.js";
 
 export { applyEffectToState, enemyAttack, type CombatState } from "./combat.js";
@@ -17,7 +19,11 @@ export { cardGateId, timelineGateId, CARD_CATEGORY, TIMELINE_CATEGORY, TIMELINE_
 export { buildTurnTimeline, phaseAt, validateTimeline } from "./timeline.js";
 
 export {
+  CARD_COLORS,
   PHASES,
+  type CardCategory,
+  type CardColor,
+  type CardRarity,
   type CardChoiceDef,
   type CardChoiceNode,
   type GamePhase,

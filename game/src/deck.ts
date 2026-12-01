@@ -2,13 +2,21 @@ import { ValidationError, ValidationErrorCode } from "../../src/index.js";
 
 import { OMNI_CARDS } from "./cards.js";
 import { DC01_CARDS } from "./design-cards.js";
+import { JUNAI_CARDS } from "./junai-cards.js";
 import type { OmniCardDef } from "./types.js";
 
-export const ALL_CARDS: readonly OmniCardDef[] = [...OMNI_CARDS, ...DC01_CARDS];
+export const ALL_CARDS: readonly OmniCardDef[] = [...OMNI_CARDS, ...DC01_CARDS, ...JUNAI_CARDS];
 
 export function findCardDefAny(cardId: string): OmniCardDef | undefined {
   const normalized = cardId.trim().toUpperCase();
   return ALL_CARDS.find((card) => card.cardId === normalized);
+}
+
+const RARITY_WEIGHT: Record<string, number> = { 普通: 4, 稀有: 3, 貴重: 2, 聖骸: 1 };
+
+function cardWeight(cardId: string): number {
+  const def = findCardDefAny(cardId);
+  return RARITY_WEIGHT[def?.rarity ?? "普通"] ?? 4;
 }
 
 export interface DeckOptions {
@@ -39,11 +47,16 @@ export function buildDeck(options?: DeckOptions): string[] {
   }
   const seed = options?.seed ?? 1;
   const rng = mulberry32(seed);
-  const pool = ALL_CARDS.map((card) => card.cardId);
+  const weighted: string[] = [];
+  for (const card of ALL_CARDS) {
+    for (let w = 0; w < cardWeight(card.cardId); w += 1) {
+      weighted.push(card.cardId);
+    }
+  }
   const deck: string[] = [];
   for (let i = 0; i < size; i += 1) {
-    const index = Math.floor(rng() * pool.length) % pool.length;
-    deck.push(pool[index] as string);
+    const index = Math.floor(rng() * weighted.length) % weighted.length;
+    deck.push(weighted[index] as string);
   }
   return deck;
 }

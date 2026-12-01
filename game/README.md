@@ -26,3 +26,37 @@ console.log(game.snapshot());
 - `game/src/design-cards.ts` 把首波卡池 DC01（《維度信使：特急專遞》）寫成 `OmniCardDef`：DC01-001 迅捷神使·荷米斯（3費）、DC01-002 雅典娜（5費）、DC01-003 阿波羅（4費）、DC01-004 阿瑞斯（5費）、DC01-005 黑帝斯（6費）、DC01-005A 界域超越者·荷米斯覺醒（5費）
 - engine 的 `playCard` 會先查 OMNI 卡表，再查 DC01 卡表，所以 `game.playCard("DC01-001", [1, 2])` 直接可用
 - 測試：`game/tests/design-cards.test.ts`（choice tree 合法無 cycle）、`game/tests/design-cards-engine.test.ts`（實際出牌產生 `GATE::CARD_PLAY::DC01-001::...`）
+
+## DC02 卡池：《Jun.AI.Key 萬能元鑰 — 通觀層面》（v4）
+
+設計來源：Jun.AI.Key 技術實作藍圖（五層結構、四大宇宙公理、10 色元素法則、事件/問題狀況/問題解決卡、熵減煉金、5T 驗證）。
+
+### 新系統機制
+
+- **10 色場域**：`CARD_COLORS = [赤, 橙, 黃, 綠, 青, 碧, 藍, 靛, 紫, 黑]`，每回合輪轉（`fieldColor = CARD_COLORS[turn % 10]`）。打出與場域同色的卡，該卡所有效果數值 +1
+- **稀有度**：普通/稀有/貴重/聖骸，`buildDeck` 依權重 4/3/2/1 抽牌，聖骸卡更稀有
+- **新類別**：`事件`、`問題狀況`、`問題解決`（舊 six 類別仍可用）
+- **新效果**：
+  - `event_trigger:n` 事件觸發計數（累計於 snapshot）
+  - `imbalance:x` 失衡度 0-1，每回合開始依程度扣血（`round(imbalance*2)`），達 1.0 系統崩潰判負
+  - `remedy:x` 問題解決：降低失衡
+  - `entropy:n` 熵值，累計達 -10 觸發「熵減淨化」勝利
+  - `damage_self:n` 自傷
+- **新勝負**：失衡滿 → 敗北；熵值達 -10 → 勝利（與原有敵方 HP / 封緘勝並存）
+
+### DC02 卡牌（`game/src/junai-cards.ts`）
+
+| ID | 名稱 | 色 | 稀有度 | 類別 | 效果 |
+|---|---|---|---|---|---|
+| JAK-EV-01 | 外部警報：SSH 連線逾時 | 黑 | 普通 | 事件 | event_trigger + imbalance 0.3，可升級 +embargo |
+| JAK-EV-02 | 熵值監控異常 | 紫 | 普通 | 事件 | event_trigger + entropy +2 + imbalance 0.2 |
+| JAK-PB-01 | 代理通訊中斷 | 藍 | 普通 | 問題狀況 | imbalance 0.3，可再 +0.3 + damage_self:2 |
+| JAK-PB-02 | 驗證層鎖死 | 靛 | 稀有 | 問題狀況 | imbalance 0.5 + entropy +3 |
+| JAK-SL-01 | 熵減煉金 | 綠 | 普通 | 問題解決 | remedy 0.5 + entropy -3 + draw:1；可永恆刻印 heal |
+| JAK-SL-02 | 問題狀況回收 | 青 | 普通 | 問題解決 | remedy 0.3 + recycle:1 |
+| JAK-SL-03 | 聖典共鳴 | 黃 | 貴重 | 問題解決 | remedy 0.6 + entropy -4 + mana:2；可代理織網 draw:2 heal:2 |
+| JAK-UNI-01 | 萬能監控體 | 碧 | 稀有 | 單位 | armor:3 + damage:1；深度掃描再 +damage:2 |
+| JAK-UNI-02 | 蜂群協調中樞 | 橙 | 普通 | 單位 | damage:1 + armor:1 |
+| JAK-ART-01 | 元鑰神器 | 赤 | 聖骸 | 神器 | damage:3 + entropy -2；可封緘壓制 embargo:1 |
+
+用法：`game.playCard("JAK-SL-01", [1])`。測試：`game/tests/junai.test.ts`（8 個：元資料、稀有度權重、場域色輪轉、同色 +1、事件/失衡/解決循環、崩潰判負、熵勝、事件計數）。
