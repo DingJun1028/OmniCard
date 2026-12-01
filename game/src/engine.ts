@@ -11,23 +11,48 @@
   type ChoiceGateId,
   type ChoiceGateStack
 } from "../../src/index.js";
+
 import { buildCardChoiceTree } from "./choice-tree.js";
-import { findCardDef } from "./cards.js";
-import { findDc01Card } from "./design-cards.js";
+import { findCardDefAny, buildDeck, shuffle } from "./deck.js";
+import { applyEffectToState, enemyAttack, type CombatState } from "./combat.js";
+import { parseEffect } from "./effects.js";
 import { buildTurnTimeline, validateTimeline } from "./timeline.js";
-import { PHASES, type GamePhase, type OmniCardDef, type OmniCardSnapshot } from "./types.js";
+import { PHASES, type GamePhase, type GameStatus, type OmniCardDef, type OmniCardSnapshot } from "./types.js";
 
 export interface OmniCardGameOptions {
   startingMana?: number;
+  maxMana?: number;
+  startingHp?: number;
+  enemyHp?: number;
+  handSize?: number;
+  deckSize?: number;
+  deckSeed?: number;
+  enemyAttackPower?: number;
+  enemyAttackEveryTurns?: number;
+  startingHand?: string[];
 }
+
+const DEFAULT_HAND_SIZE = 4;
+const DEFAULT_DECK_SIZE = 12;
 
 export class OmniCardGame {
   private turn = 0;
   private phaseIndex = -1;
-  private mana: number;
+  private mana = 0;
+  private maxMana = 0;
+  private maxManaCap = 10;
   private readonly stack: ChoiceGateStack = [];
   private readonly timeline: ChoiceGate[] = [];
   private readonly playedGateIds: ChoiceGateId[] = [];
+  private readonly combat: CombatState;
+  private readonly deck: string[];
+  private hand: string[] = [];
+  private readonly discard: string[] = [];
+  private readonly log: string[] = [];
+  private gameStatus: GameStatus = "in_progress";
+  private readonly enemyAttackPower: number;
+  private readonly enemyAttackEveryTurns: number;
+  private startingManaRef = 0;
 
   constructor(options?: OmniCardGameOptions) {
     const startingMana = options?.startingMana ?? 0;
@@ -39,7 +64,63 @@ export class OmniCardGame {
         details: { startingMana }
       });
     }
+    const maxMana = options?.maxMana ?? 10;
+    if (!Number.isSafeInteger(maxMana) || maxMana < 1) {
+      throw new ValidationError({
+        code: ValidationErrorCode.GateIdCreateInvalid,
+        title: "Invalid Max Mana",
+        message: `maxMana must be a positive integer, received: ${String(maxMana)}`,
+        details: { maxMana }
+      });
+    }
+    const startingHp = options?.startingHp ?? 30;
+    const enemyHp = options?.enemyHp ?? 30;
+    if (!Number.isSafeInteger(startingHp) || startingHp <= 0 || !Number.isSafeInteger(enemyHp) || enemyHp <= 0) {
+      throw new ValidationError({
+        code: ValidationErrorCode.GateIdCreateInvalid,
+        title: "Invalid HP",
+        message: "startingHp and enemyHp must be positive integers",
+        details: { startingHp, enemyHp }
+      });
+    }
+    this.maxManaCap = maxMana;
+    this.startingManaRef = startingMana;
+    this.maxMana = Math.max(maxMana, startingMana);
     this.mana = startingMana;
+    this.combat = { hp: startingHp, enemyHp, armor: 0, damageDealt: 0, damageTaken: 0, status: {} };
+    const handSize = options?.handSize ?? DEFAULT_HAND_SIZE;
+    if (!Number.isSafeInteger(handSize) || handSize < 0) {
+      throw new ValidationError({
+        code: ValidationErrorCode.GateIdCreateInvalid,
+        title: "Invalid Hand Size",
+        message: `handSize must be a non-negative integer, received: ${String(handSize)}`,
+        details: { handSize }
+      });
+    }
+    this.deck = shuffle(buildDeck({ size: options?.deckSize ?? DEFAULT_DECK_SIZE, seed: options?.deckSeed ?? 1 }));
+    if (options?.startingHand !== undefined) {
+      for (const id of options.startingHand) {
+        if (findCardDefAny(id) === undefined) {
+          throw new ValidationError({
+            code: ValidationErrorCode.ChoiceTreeUnknownChild,
+            title: "Unknown Card",
+            message: `Unknown card in startingHand: ${id}`,
+            details: { cardId: id }
+          });
+        }
+      }
+      this.hand = [...options.startingHand];
+    } else {
+      for (let i = 0; i < handSize && this.deck.length > 0; i += 1) {
+        const card = this.deck.pop();
+        if (card !== undefined) {
+          this.hand.push(card);
+        }
+      }
+    }
+    this.enemyAttackPower = options?.enemyAttackPower ?? 3;
+    this.enemyAttackEveryTurns = options?.enemyAttackEveryTurns ?? 2;
+    this.log.push(`開局：HP ${startingHp} vs 敵方 ${enemyHp}，手牌 ${this.hand.length} 張`);
   }
 
   get currentTurn(): number {
@@ -47,21 +128,92 @@ export class OmniCardGame {
   }
 
   get currentPhase(): GamePhase | undefined {
-    const phase = PHASES[this.phaseIndex];
-    return phase;
+    return PHASES[this.phaseIndex];
   }
 
   get currentMana(): number {
     return this.mana;
   }
 
+  get maxManaValue(): number {
+    return this.maxMana;
+  }
+
   get activePath(): readonly ChoiceGate[] {
     return this.stack;
   }
 
+  get handCards(): readonly string[] {
+    return this.hand;
+  }
+
+  get status(): GameStatus {
+    return this.gameStatus;
+  }
+
+  get hp(): number {
+    return this.combat.hp;
+  }
+
+  get enemyHp(): number {
+    return this.combat.enemyHp;
+  }
+
+  get armor(): number {
+    return this.combat.armor;
+  }
+
+  get deckCount(): number {
+    return this.deck.length;
+  }
+
+  get discardCount(): number {
+    return this.discard.length;
+  }
+
+  get eventLog(): readonly string[] {
+    return this.log;
+  }
+
+  private checkEnd(): void {
+    if (this.combat.enemyHp <= 0) {
+      this.gameStatus = "won";
+      this.log.push("勝利：敵方 HP 已歸零");
+    } else if (this.combat.hp <= 0) {
+      this.gameStatus = "lost";
+      this.log.push("敗北：我方 HP 已歸零");
+    }
+  }
+
+  attackEnemy(amount: number): string[] {
+    if (this.gameStatus !== "in_progress") {
+      return [];
+    }
+    const absorbed = Math.min(this.combat.armor, amount);
+    this.combat.armor -= absorbed;
+    const through = amount - absorbed;
+    this.combat.enemyHp -= through;
+    this.combat.damageDealt += through;
+    const notes = through > 0 ? [`對敵方造成 ${through} 傷害（護甲吸收 ${absorbed}）`] : [`護甲完全吸收 ${absorbed} 傷害`];
+    this.log.push(...notes);
+    this.checkEnd();
+    return notes;
+  }
+
   startTurn(): ChoiceGateId {
+    if (this.gameStatus !== "in_progress") {
+      throw new ValidationError({
+        code: ValidationErrorCode.GateIdInvalid,
+        title: "Game Over",
+        message: `Game is already ${this.gameStatus}`,
+        details: { status: this.gameStatus }
+      });
+    }
     this.turn += 1;
     this.phaseIndex = 0;
+      this.maxMana = Math.min(Math.max(this.turn, this.startingManaRef), this.maxManaCap);
+    this.mana = this.maxMana;
+    this.armorReset();
     const gates = buildTurnTimeline(this.turn);
     this.timeline.push(...gates);
     validateTimeline(this.timeline);
@@ -75,11 +227,47 @@ export class OmniCardGame {
       });
     }
     pushChoiceGate(this.stack, phase);
-    this.mana += 1;
+    this.drawCards(1);
+    this.log.push(`第 ${this.turn} 回合開始：法力 ${this.mana}/${this.maxMana}，護甲重置`);
+    if (this.turn % this.enemyAttackEveryTurns === 0) {
+      const notes = enemyAttack(this.combat, this.enemyAttackPower);
+      this.log.push(...notes);
+      this.checkEnd();
+    }
     return phase.gateId;
   }
 
+  private armorReset(): void {
+    this.combat.armor = 0;
+  }
+
+  private drawCards(count: number): void {
+    for (let i = 0; i < count; i += 1) {
+      const card = this.deck.pop();
+      if (card === undefined) {
+        if (this.discard.length > 0) {
+          this.deck.push(...shuffle(this.discard, this.turn * 31 + i));
+          this.discard.length = 0;
+          this.log.push("牌庫已空，洗入棄牌堆");
+          const next = this.deck.pop();
+          if (next !== undefined) {
+            this.hand.push(next);
+            this.log.push(`抽到 ${next}`);
+          }
+        } else {
+          this.log.push("牌庫與棄牌堆皆空，無法抽牌");
+        }
+      } else {
+        this.hand.push(card);
+        this.log.push(`抽到 ${card}`);
+      }
+    }
+  }
+
   advancePhase(): ChoiceGateId | undefined {
+    if (this.gameStatus !== "in_progress") {
+      return undefined;
+    }
     const next = PHASES[this.phaseIndex + 1];
     if (next === undefined) {
       return undefined;
@@ -95,10 +283,21 @@ export class OmniCardGame {
       popChoiceGate(this.stack);
     }
     pushChoiceGate(this.stack, phase);
+    if (next === "END") {
+      this.checkEnd();
+    }
     return phase.gateId;
   }
 
   playCard(cardId: string, choiceSequences: readonly number[]): ChoiceGateId[] {
+    if (this.gameStatus !== "in_progress") {
+      throw new ValidationError({
+        code: ValidationErrorCode.GateIdInvalid,
+        title: "Game Over",
+        message: `Game is already ${this.gameStatus}`,
+        details: { status: this.gameStatus }
+      });
+    }
     if (this.currentPhase !== "MAIN") {
       throw new ValidationError({
         code: ValidationErrorCode.GateIdInvalid,
@@ -107,13 +306,22 @@ export class OmniCardGame {
         details: { turn: this.turn, phase: this.currentPhase ?? null }
       });
     }
-    const def = findCardDef(cardId) ?? findDc01Card(cardId);
+    const def = findCardDefAny(cardId);
     if (def === undefined) {
       throw new ValidationError({
         code: ValidationErrorCode.ChoiceTreeUnknownChild,
         title: "Unknown Card",
         message: `Unknown card: ${cardId}`,
         details: { cardId }
+      });
+    }
+    const handIndex = this.hand.findIndex((c) => c === def.cardId);
+    if (handIndex === -1) {
+      throw new ValidationError({
+        code: ValidationErrorCode.ChoiceTreeUnknownChild,
+        title: "Card Not In Hand",
+        message: `Card ${def.cardId} is not in hand (hand: ${this.hand.join(", ") || "empty"})`,
+        details: { cardId: def.cardId, hand: [...this.hand] }
       });
     }
     if (def.cost > this.mana) {
@@ -126,12 +334,13 @@ export class OmniCardGame {
     }
 
     const tree = buildCardChoiceTree(def, this.turn);
-    const errors = validateChoiceTree(tree.map((node) => node.gate));
+    const gates = tree.map((node) => node.gate);
+    const errors = validateChoiceTree(gates);
     const first = errors[0];
     if (first !== undefined) {
       throw first;
     }
-    if (detectChoiceCycle(tree.map((node) => node.gate)) !== null) {
+    if (detectChoiceCycle(gates) !== null) {
       throw new ValidationError({
         code: ValidationErrorCode.ChoiceTreeCycle,
         title: "Card Choice Cycle Detected",
@@ -140,15 +349,15 @@ export class OmniCardGame {
       });
     }
 
-    const bySequence = new Map<number, ChoiceGate>();
+    const bySequence = new Map<number, (typeof tree)[number]>();
     for (const node of tree) {
-      bySequence.set(parseChoiceGateId(node.gate.gateId).sequence, node.gate);
+      bySequence.set(parseChoiceGateId(node.gate.gateId).sequence, node);
     }
 
     const played: ChoiceGateId[] = [];
     for (const sequence of choiceSequences) {
-      const gate = bySequence.get(sequence);
-      if (gate === undefined) {
+      const node = bySequence.get(sequence);
+      if (node === undefined) {
         throw new ValidationError({
           code: ValidationErrorCode.ChoiceTreeUnknownChild,
           title: "Unknown Choice",
@@ -157,7 +366,7 @@ export class OmniCardGame {
         });
       }
       const previous = played.length > 0 ? bySequence.get(choiceSequences[played.length - 1] ?? -1) : undefined;
-      if (previous !== undefined && gate.parentGateId !== previous.gateId) {
+      if (previous !== undefined && node.gate.parentGateId !== previous.gate.gateId) {
         throw new ValidationError({
           code: ValidationErrorCode.ChoiceTreeInconsistentLink,
           title: "Choice Path Not Connected",
@@ -165,7 +374,7 @@ export class OmniCardGame {
           details: { cardId: def.cardId, sequence, parentSequence: choiceSequences[played.length - 1] }
         });
       }
-      if (played.length === 0 && gate.parentGateId !== undefined) {
+      if (played.length === 0 && node.gate.parentGateId !== undefined) {
         throw new ValidationError({
           code: ValidationErrorCode.ChoiceTreeInconsistentLink,
           title: "Choice Path Must Start At Root",
@@ -173,13 +382,49 @@ export class OmniCardGame {
           details: { cardId: def.cardId, sequence }
         });
       }
-      pushChoiceGate(this.stack, gate);
-      played.push(gate.gateId);
-      this.playedGateIds.push(gate.gateId);
+      pushChoiceGate(this.stack, node.gate);
+      played.push(node.gate.gateId);
+      this.playedGateIds.push(node.gate.gateId);
+      const notes: string[] = [];
+      for (const token of parseEffect(node.effect)) {
+        if (token.key === "damage") {
+          notes.push(...this.attackEnemy(token.value));
+        } else if (token.key === "piercing") {
+          this.combat.enemyHp -= token.value;
+          this.combat.damageDealt += token.value;
+          notes.push(`貫穿 ${token.value} 傷害（無視護甲）`);
+        } else if (token.key === "armor") {
+          this.combat.armor += token.value;
+          notes.push(`獲得 ${token.value} 護甲`);
+        } else if (token.key === "draw") {
+          this.drawCards(token.value);
+          notes.push(`抽 ${token.value} 張牌`);
+        } else if (token.key === "mana") {
+          this.mana = Math.min(this.mana + token.value, this.maxMana);
+          notes.push(`法力 +${token.value}（現 ${this.mana}/${this.maxMana}）`);
+        } else if (token.key === "heal") {
+          this.combat.hp += token.value;
+          notes.push(`回復 ${token.value} 生命`);
+        }
+      }
+      this.log.push(`${def.name}・${node.label}：${notes.join("；")}`);
     }
 
+    this.hand.splice(handIndex, 1);
+    this.discard.push(def.cardId);
     this.mana -= def.cost;
+    this.checkEnd();
     return played;
+  }
+
+  endTurn(): void {
+    if (this.gameStatus !== "in_progress") {
+      return;
+    }
+    while (this.phaseIndex < PHASES.length - 1) {
+      this.advancePhase();
+    }
+    this.log.push(`第 ${this.turn} 回合結束`);
   }
 
   peekChoice(): ChoiceGate | undefined {
@@ -196,7 +441,17 @@ export class OmniCardGame {
       phase: this.currentPhase,
       mana: this.mana,
       activePath: this.stack.map((gate) => gate.gateId),
-      playedGateIds: [...this.playedGateIds]
+      playedGateIds: [...this.playedGateIds],
+      status: this.gameStatus,
+      hp: this.combat.hp,
+      enemyHp: this.combat.enemyHp,
+      armor: this.combat.armor,
+      hand: [...this.hand],
+      deckCount: this.deck.length,
+      discardCount: this.discard.length,
+      log: [...this.log],
+        damageDealt: this.combat.damageDealt,
+        damageTaken: this.combat.damageTaken
     };
   }
 }

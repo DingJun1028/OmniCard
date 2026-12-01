@@ -17,7 +17,7 @@ describe("OmniCardGame", () => {
   });
 
   it("plays a card choice path during MAIN and tracks it on the stack", () => {
-    const game = new OmniCardGame({ startingMana: 3 });
+    const game = new OmniCardGame({ startingMana: 4, maxMana: 4, startingHand: ["OMNI-001"], handSize: 0, deckSize: 1, deckSeed: 1 });
     game.startTurn();
     game.advancePhase();
     const played = game.playCard("OMNI-001", [1, 2]);
@@ -38,20 +38,20 @@ describe("OmniCardGame", () => {
   });
 
   it("rejects playing outside MAIN phase", () => {
-    const game = new OmniCardGame({ startingMana: 5 });
+    const game = new OmniCardGame({ startingMana: 5, startingHand: ["OMNI-001"], handSize: 0, deckSize: 1, deckSeed: 1 });
     game.startTurn();
     expect(() => game.playCard("OMNI-001", [1])).toThrow(ValidationError);
   });
 
   it("rejects playing without enough mana", () => {
-    const game = new OmniCardGame({ startingMana: 1 });
+    const game = new OmniCardGame({ startingMana: 1, startingHand: ["OMNI-003"], handSize: 0, deckSize: 1, deckSeed: 1 });
     game.startTurn();
     game.advancePhase();
     expect(() => game.playCard("OMNI-003", [1])).toThrow(ValidationError);
   });
 
   it("rejects disconnected or unknown choice paths", () => {
-    const game = new OmniCardGame({ startingMana: 9 });
+    const game = new OmniCardGame({ startingMana: 9, maxMana: 9, startingHand: ["OMNI-002", "OMNI-002"], handSize: 0, deckSize: 2, deckSeed: 1 });
     game.startTurn();
     game.advancePhase();
     expect(() => game.playCard("OMNI-001", [2])).toThrow(ValidationError);
@@ -60,7 +60,7 @@ describe("OmniCardGame", () => {
   });
 
   it("scopes card gates to the current turn", () => {
-    const game = new OmniCardGame({ startingMana: 9 });
+    const game = new OmniCardGame({ startingMana: 9, maxMana: 9, startingHand: ["OMNI-002", "OMNI-002"], handSize: 0, deckSize: 2, deckSeed: 1 });
     game.startTurn();
     game.advancePhase();
     game.playCard("OMNI-002", [1]);

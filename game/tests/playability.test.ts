@@ -1,0 +1,174 @@
+import { describe, expect, it } from "vitest";
+
+import { OmniCardGame } from "../src/engine.js";
+import { ALL_CARDS, buildDeck } from "../src/deck.js";
+import { parseEffect } from "../src/effects.js";
+import { applyEffectToState, enemyAttack, type CombatState } from "../src/combat.js";
+import { ValidationError } from "../../src/index.js";
+
+function freshState(): CombatState {
+  return { hp: 30, enemyHp: 30, armor: 0, damageDealt: 0, damageTaken: 0, status: {} };
+}
+
+describe("playability: deck, hand, draw", () => {
+  it("builds a deck from the full card pool", () => {
+    const deck = buildDeck({ size: 12, seed: 1 });
+    expect(deck).toHaveLength(12);
+    for (const id of deck) {
+      expect(ALL_CARDS.some((c) => c.cardId === id)).toBe(true);
+    }
+  });
+
+  it("deals a starting hand and draws one card per turn", () => {
+    const game = new OmniCardGame({ handSize: 4, deckSize: 12, deckSeed: 3, startingMana: 0 });
+    expect(game.handCards).toHaveLength(4);
+    game.startTurn();
+    expect(game.handCards).toHaveLength(5);
+    expect(game.deckCount).toBe(12 - 4 - 1);
+  });
+
+  it("rejects playing a card that is not in hand", () => {
+    const game = new OmniCardGame({ startingHand: ["OMNI-001"], startingMana: 9, handSize: 0, deckSize: 1, deckSeed: 1 });
+    game.startTurn();
+    game.advancePhase();
+    expect(() => game.playCard("OMNI-002", [1])).toThrow(ValidationError);
+    expect(() => game.playCard("OMNI-001", [1])).not.toThrow();
+  });
+});
+
+describe("playability: mana ramp", () => {
+  it("max mana grows with turn and refills each turn", () => {
+    const game = new OmniCardGame({ startingMana: 0, startingHand: ["OMNI-001"], handSize: 0, deckSize: 1, deckSeed: 1 });
+    game.startTurn();
+    expect(game.currentMana).toBe(1);
+    game.advancePhase();
+    game.playCard("OMNI-001", [1]);
+    expect(game.currentMana).toBe(0);
+    game.endTurn();
+    game.startTurn();
+    expect(game.currentMana).toBe(2);
+    expect(game.maxManaValue).toBe(2);
+  });
+
+  it("mana effect from a card adds mana capped at max", () => {
+    const game = new OmniCardGame({ startingHand: ["OMNI-001"], startingMana: 2, maxMana: 2, handSize: 0, deckSize: 1, deckSeed: 1 });
+    game.startTurn();
+    game.advancePhase();
+    game.playCard("OMNI-001", [1, 3]);
+    expect(game.currentMana).toBe(1);
+  });
+});
+
+describe("playability: combat", () => {
+  it("damage effect reduces enemy hp and can win the game", () => {
+    const game = new OmniCardGame({
+      startingHand: ["OMNI-002"],
+      startingMana: 9,
+      maxMana: 9,
+      enemyHp: 4,
+      handSize: 0,
+      deckSize: 1,
+      deckSeed: 1
+    });
+    game.startTurn();
+    game.advancePhase();
+    game.playCard("OMNI-002", [1, 2]);
+    expect(game.enemyHp).toBe(-2);
+    expect(game.status).toBe("won");
+  });
+
+  it("armor absorbs enemy attack and resets each turn", () => {
+    const game = new OmniCardGame({
+      startingHand: ["OMNI-003"],
+      startingMana: 9,
+      maxMana: 9,
+      enemyAttackPower: 5,
+      enemyAttackEveryTurns: 1,
+      handSize: 0,
+      deckSize: 1,
+      deckSeed: 1
+    });
+    game.startTurn();
+    expect(game.hp).toBe(25);
+    game.advancePhase();
+    game.playCard("OMNI-003", [1]);
+    expect(game.armor).toBe(3);
+    game.endTurn();
+    game.startTurn();
+    expect(game.armor).toBe(0);
+    expect(game.hp).toBe(20);
+  });
+
+  it("enemy attack can lose the game", () => {
+    const game = new OmniCardGame({
+      startingHp: 5,
+      enemyAttackPower: 6,
+      enemyAttackEveryTurns: 1,
+      handSize: 0,
+      deckSize: 1,
+      deckSeed: 1
+    });
+    game.startTurn();
+    expect(game.status).toBe("lost");
+    expect(() => game.startTurn()).toThrow(ValidationError);
+  });
+
+  it("enemyAttack respects armor unless piercing", () => {
+    const state = freshState();
+    state.armor = 2;
+    enemyAttack(state, 5);
+    expect(state.hp).toBe(27);
+    const state2 = freshState();
+    state2.armor = 2;
+    enemyAttack(state2, 5, { piercing: true });
+    expect(state2.hp).toBe(25);
+  });
+
+  it("applyEffectToState routes damage/piercing/armor/heal", () => {
+    const state = freshState();
+    applyEffectToState(state, "damage:4,armor:3,heal:2");
+    expect(state.enemyHp).toBe(26);
+    expect(state.armor).toBe(3);
+    expect(state.hp).toBe(32);
+    applyEffectToState(state, "piercing:4");
+    expect(state.enemyHp).toBe(22);
+  });
+
+  it("parseEffect parses key:value tokens and defaults value to 1", () => {
+    expect(parseEffect("damage:2,taunt")).toEqual([
+      { key: "damage", value: 2, raw: "damage:2" },
+      { key: "taunt", value: 1, raw: "taunt" }
+    ]);
+  });
+});
+
+describe("playability: full loop", () => {
+  it("plays several turns with endTurn and reports status in snapshot", () => {
+    const game = new OmniCardGame({
+      startingHand: ["OMNI-001", "OMNI-002", "OMNI-003"],
+      startingMana: 99,
+      maxMana: 99,
+      handSize: 0,
+      deckSize: 3,
+      deckSeed: 5,
+      enemyAttackPower: 1,
+      enemyAttackEveryTurns: 3
+    });
+    game.startTurn();
+    game.advancePhase();
+    game.playCard("OMNI-001", [1, 2]);
+    game.playCard("OMNI-002", [1]);
+    game.endTurn();
+    expect(game.currentPhase).toBe("END");
+    game.startTurn();
+    game.advancePhase();
+    game.playCard("OMNI-003", [1]);
+    const snap = game.snapshot();
+    expect(snap.turn).toBe(2);
+    expect(snap.status).toBe("in_progress");
+    expect(snap.armor).toBe(3);
+    expect(snap.hand.length).toBeGreaterThan(0);
+    expect(snap.log.length).toBeGreaterThan(0);
+    expect(snap.playedGateIds.length).toBe(4);
+  });
+});

@@ -1,0 +1,62 @@
+import { ValidationError, ValidationErrorCode } from "../../src/index.js";
+
+import { OMNI_CARDS } from "./cards.js";
+import { DC01_CARDS } from "./design-cards.js";
+import type { OmniCardDef } from "./types.js";
+
+export const ALL_CARDS: readonly OmniCardDef[] = [...OMNI_CARDS, ...DC01_CARDS];
+
+export function findCardDefAny(cardId: string): OmniCardDef | undefined {
+  const normalized = cardId.trim().toUpperCase();
+  return ALL_CARDS.find((card) => card.cardId === normalized);
+}
+
+export interface DeckOptions {
+  size?: number;
+  seed?: number;
+}
+
+function mulberry32(seed: number): () => number {
+  let a = seed >>> 0;
+  return () => {
+    a = (a + 0x6d2b79f5) >>> 0;
+    let t = a;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+export function buildDeck(options?: DeckOptions): string[] {
+  const size = options?.size ?? 12;
+  if (!Number.isSafeInteger(size) || size < 1 || size > 99) {
+    throw new ValidationError({
+      code: ValidationErrorCode.GateIdCreateInvalid,
+      title: "Invalid Deck Size",
+      message: `deck size must be an integer between 1 and 99, received: ${String(size)}`,
+      details: { size }
+    });
+  }
+  const seed = options?.seed ?? 1;
+  const rng = mulberry32(seed);
+  const pool = ALL_CARDS.map((card) => card.cardId);
+  const deck: string[] = [];
+  for (let i = 0; i < size; i += 1) {
+    const index = Math.floor(rng() * pool.length) % pool.length;
+    deck.push(pool[index] as string);
+  }
+  return deck;
+}
+
+export function shuffle<T>(items: readonly T[], seed?: number): T[] {
+  const arr = [...items];
+  const rng = mulberry32(seed ?? 7);
+  for (let i = arr.length - 1; i > 0; i -= 1) {
+    const j = Math.floor(rng() * (i + 1));
+    const a = arr[i] as T;
+    const b = arr[j] as T;
+    arr[i] = b;
+    arr[j] = a;
+  }
+  return arr;
+}
