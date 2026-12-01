@@ -21,6 +21,7 @@
   "scripts": {
     "typecheck": "tsc --noEmit -p tsconfig.json",
     "typecheck:test": "tsc --noEmit -p tsconfig.test.json",
+    "smoke": "npm run build && node scripts/smoke-dist.mjs",
     "test": "vitest run",
     "coverage": "vitest run --coverage",
     "build": "tsc -p tsconfig.json",
