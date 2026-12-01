@@ -106,6 +106,16 @@ export const DC03_CARDS: readonly OmniCardDef[] = [
       { sequence: 1, label: "封印敵方：累積 2 封鎖", effect: "embargo:2" },
       { sequence: 2, parentSequence: 1, label: "完整解法：失衡 -0.4、熵 -4", effect: "remedy:0.4,entropy:-4" }
     ]
+  },
+  {
+    cardId: "DC03-009",
+    name: "星象觀測",
+    cost: 0,
+    rarity: "普通",
+    category: "事件",
+    choices: [
+      { sequence: 1, label: "觀測星象：累積 1 事件觸發", effect: "event_trigger:1" }
+    ]
   }
 ];
 

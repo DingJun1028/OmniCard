@@ -7,6 +7,8 @@ export { DC01_CARDS, findDc01Card } from "./design-cards.js";
 
 export { DC03_CARDS, findDc03Card } from "./dc03-cards.js";
 
+export { EVENT_TABLE, pickEvent, type GameEvent } from "./events.js";
+
 export { JUNAI_CARDS, findJunaiCard } from "./junai-cards.js";
 
 export { buildCardChoiceTree, choiceGateIdOf } from "./choice-tree.js";
@@ -25,7 +27,15 @@ export { OmniCardGame, type OmniCardGameOptions } from "./engine.js";
 
 export { parseEffect, type EffectToken } from "./effects.js";
 
-export { cardGateId, timelineGateId, CARD_CATEGORY, TIMELINE_CATEGORY, TIMELINE_SOURCE } from "./gates.js";
+export {
+  cardGateId,
+  eventGateId,
+  timelineGateId,
+  CARD_CATEGORY,
+  EVENT_CATEGORY,
+  TIMELINE_CATEGORY,
+  TIMELINE_SOURCE
+} from "./gates.js";
 
 export { buildTurnTimeline, phaseAt, validateTimeline } from "./timeline.js";
 

@@ -17,6 +17,8 @@ import { findCardDefAny, ALL_CARDS, shuffle } from "./deck.js";
 import { buildShop, LEVEL_REWARD, priceOfCard, shardCostOfCard } from "./collection.js";
 import { applyEffectToState, enemyAttack, pickEnemyMove, type CombatState, type EnemyBehavior } from "./combat.js";
 import { parseEffect } from "./effects.js";
+import { eventGateId } from "./gates.js";
+import { pickEvent } from "./events.js";
 import { buildTurnTimeline, validateTimeline } from "./timeline.js";
 import { CARD_COLORS, PHASES, type CardColor, type GamePhase, type GameStatus, type OmniCardDef, type OmniCardSnapshot } from "./types.js";
 
@@ -41,6 +43,7 @@ const DEFAULT_HAND_SIZE = 4;
 const HAND_LIMIT = 7;
 const EMBARGO_WIN_THRESHOLD = 4;
 const AETHER_RAIN_EVERY_TURNS = 3;
+const EVENT_TRIGGER_EVERY = 3;
 const IMBALANCE_LOSE = 1.0;
 const ENTROPY_WIN = -10;
 const DEFAULT_DECK_SIZE = 12;
@@ -74,6 +77,7 @@ export class OmniCardGame {
   private imbalance = 0;
   private entropy = 0;
   private eventTriggers = 0;
+  private eventTier = 0;
   private readonly collection: string[] = [];
   private shards = 0;
   private currency = 0;
@@ -310,6 +314,10 @@ export class OmniCardGame {
     pushChoiceGate(this.stack, phase);
     this.drawCards(1);
     this.log.push(`第 ${this.turn} 回合開始：法力 ${this.mana}/${this.maxMana}，護甲重置，場域色 ${this.fieldColor}`);
+    const eventTierNow = Math.floor(this.eventTriggers / EVENT_TRIGGER_EVERY);
+    if (eventTierNow > this.eventTier) {
+      this.fireEvent(eventTierNow);
+    }
     if (this.imbalance > 0) {
       const drain = Math.round(this.imbalance * 2);
       if (drain > 0) {
@@ -518,87 +526,7 @@ export class OmniCardGame {
       if (colorBonus > 0) {
         notes.push(`場域同色（${this.fieldColor}）：效果數值 +1`);
       }
-      for (const token of parseEffect(node.effect)) {
-        if (colorBonus > 0) {
-          token.value = token.value + 1;
-        }
-        if (token.key === "damage") {
-          notes.push(...this.attackEnemy(token.value));
-        } else if (token.key === "piercing") {
-          this.combat.enemyHp -= token.value;
-          this.combat.damageDealt += token.value;
-          notes.push(`貫穿 ${token.value} 傷害（無視護甲）`);
-        } else if (token.key === "armor") {
-          this.combat.armor += token.value;
-          notes.push(`獲得 ${token.value} 護甲`);
-        } else if (token.key === "draw") {
-          this.drawCards(token.value);
-          notes.push(`抽 ${token.value} 張牌`);
-        } else if (token.key === "mana") {
-          this.mana = Math.min(this.mana + token.value, this.maxMana);
-          notes.push(`法力 +${token.value}（現 ${this.mana}/${this.maxMana}）`);
-        } else if (token.key === "heal") {
-          this.combat.hp += token.value;
-          notes.push(`回復 ${token.value} 生命`);
-        } else if (token.key === "embargo") {
-          this.combat.status["embargo"] = (this.combat.status["embargo"] ?? 0) + token.value;
-          notes.push(`封緘敵方 ${token.value} 張（累計 ${this.combat.status["embargo"]}）`);
-        } else if (token.key === "lockout_win") {
-          const embargo = this.combat.status["embargo"] ?? 0;
-          if (embargo >= token.value) {
-            notes.push(`通訊中斷：封緘 ${embargo} >= ${token.value}，直接勝出`);
-          } else {
-            notes.push(`封緘不足（${embargo}/${token.value}），未觸發勝利`);
-          }
-        } else if (token.key === "damage_reduce") {
-          this.pendingDamageReduce += token.value;
-          notes.push(`本回合減傷 +${token.value}`);
-        } else if (token.key === "mana_drain") {
-          this.pendingManaDrain += token.value;
-          notes.push(`费用剝奪：下次敵方攻擊 -${token.value}`);
-        } else if (token.key === "event_trigger") {
-          this.eventTriggers += token.value;
-          notes.push(`事件觸發 +${token.value}（累計 ${this.eventTriggers}）`);
-        } else if (token.key === "imbalance") {
-          this.imbalance = Math.min(1, this.imbalance + token.value);
-          notes.push(`失衡 +${token.value}（現 ${this.imbalance.toFixed(2)}）`);
-        } else if (token.key === "remedy") {
-          this.imbalance = Math.max(0, this.imbalance - token.value);
-          notes.push(`解決：失衡 -${token.value}（現 ${this.imbalance.toFixed(2)}）`);
-        } else if (token.key === "entropy") {
-          this.entropy += token.value;
-          notes.push(`熵值 ${token.value >= 0 ? "+" : ""}${token.value}（現 ${this.entropy}）`);
-        } else if (token.key === "damage_self") {
-          this.combat.hp -= token.value;
-          this.combat.damageTaken += token.value;
-          notes.push(`自身受到 ${token.value} 傷害`);
-        } else if (token.key === "recycle") {
-          for (let i = 0; i < token.value; i += 1) {
-            const c = this.discard.pop();
-            if (c === undefined) {
-              break;
-            }
-            this.hand.push(c);
-            notes.push(`回收 ${c} 回手牌`);
-          }
-        } else if (token.key === "lifesteal") {
-          this.combat.hp += token.value;
-          notes.push(`吸血：回復 ${token.value} 生命`);
-        } else if (token.key === "thorns") {
-          this.pendingThorns += token.value;
-          notes.push(`荊棘：下次敵方攻擊反彈 ${token.value} 傷害`);
-        } else if (token.key === "combo") {
-          if (this.cardsPlayedThisTurn >= 1) {
-            notes.push(...this.attackEnemy(token.value));
-            notes.push(`連擊觸發：額外 ${token.value} 傷害`);
-          } else {
-            notes.push("連擊未觸發（本回合首張卡）");
-          }
-        } else if (token.key === "overload") {
-          pendingOverload += token.value;
-          notes.push(`過載充能 ${token.value}（法力歸零時引爆）`);
-        }
-      }
+      pendingOverload += this.applyEffectString(node.effect, colorBonus, notes);
       this.log.push(`${def.name}・${node.label}：${notes.join("；")}`);
     }
 
@@ -619,6 +547,105 @@ export class OmniCardGame {
     }
     this.checkEnd();
     return played;
+  }
+
+  private fireEvent(tier: number): void {
+    this.eventTier = tier;
+    const event = pickEvent(tier);
+    const gateId = eventGateId(this.turn, tier);
+    const gate: ChoiceGate = { gateId, childGateIds: [] };
+    pushChoiceGate(this.stack, gate);
+    this.playedGateIds.push(gateId);
+    const notes: string[] = [];
+    this.applyEffectString(event.effect, 0, notes);
+    this.log.push(`事件觸發 ${event.name}（${event.eventId}，${gateId}）：${notes.join("；")}`);
+    this.checkEnd();
+  }
+
+  private applyEffectString(effect: string, colorBonus: number, notes: string[]): number {
+    let overload = 0;
+    for (const token of parseEffect(effect)) {
+      if (colorBonus > 0) {
+        token.value = token.value + 1;
+      }
+      if (token.key === "damage") {
+        notes.push(...this.attackEnemy(token.value));
+      } else if (token.key === "piercing") {
+        this.combat.enemyHp -= token.value;
+        this.combat.damageDealt += token.value;
+        notes.push(`貫穿 ${token.value} 傷害（無視護甲）`);
+      } else if (token.key === "armor") {
+        this.combat.armor += token.value;
+        notes.push(`獲得 ${token.value} 護甲`);
+      } else if (token.key === "draw") {
+        this.drawCards(token.value);
+        notes.push(`抽 ${token.value} 張牌`);
+      } else if (token.key === "mana") {
+        this.mana = Math.min(this.mana + token.value, this.maxMana);
+        notes.push(`法力 +${token.value}（現 ${this.mana}/${this.maxMana}）`);
+      } else if (token.key === "heal") {
+        this.combat.hp += token.value;
+        notes.push(`回復 ${token.value} 生命`);
+      } else if (token.key === "embargo") {
+        this.combat.status["embargo"] = (this.combat.status["embargo"] ?? 0) + token.value;
+        notes.push(`封緘敵方 ${token.value} 張（累計 ${this.combat.status["embargo"]}）`);
+      } else if (token.key === "lockout_win") {
+        const embargo = this.combat.status["embargo"] ?? 0;
+        if (embargo >= token.value) {
+          notes.push(`通訊中斷：封緘 ${embargo} >= ${token.value}，直接勝出`);
+        } else {
+          notes.push(`封緘不足（${embargo}/${token.value}），未觸發勝利`);
+        }
+      } else if (token.key === "damage_reduce") {
+        this.pendingDamageReduce += token.value;
+        notes.push(`本回合減傷 +${token.value}`);
+      } else if (token.key === "mana_drain") {
+        this.pendingManaDrain += token.value;
+        notes.push(`费用剝奪：下次敵方攻擊 -${token.value}`);
+      } else if (token.key === "event_trigger") {
+        this.eventTriggers += token.value;
+        notes.push(`事件觸發 +${token.value}（累計 ${this.eventTriggers}）`);
+      } else if (token.key === "imbalance") {
+        this.imbalance = Math.min(1, this.imbalance + token.value);
+        notes.push(`失衡 +${token.value}（現 ${this.imbalance.toFixed(2)}）`);
+      } else if (token.key === "remedy") {
+        this.imbalance = Math.max(0, this.imbalance - token.value);
+        notes.push(`解決：失衡 -${token.value}（現 ${this.imbalance.toFixed(2)}）`);
+      } else if (token.key === "entropy") {
+        this.entropy += token.value;
+        notes.push(`熵值 ${token.value >= 0 ? "+" : ""}${token.value}（現 ${this.entropy}）`);
+      } else if (token.key === "damage_self") {
+        this.combat.hp -= token.value;
+        this.combat.damageTaken += token.value;
+        notes.push(`自身受到 ${token.value} 傷害`);
+      } else if (token.key === "recycle") {
+        for (let i = 0; i < token.value; i += 1) {
+          const c = this.discard.pop();
+          if (c === undefined) {
+            break;
+          }
+          this.hand.push(c);
+          notes.push(`回收 ${c} 回手牌`);
+        }
+      } else if (token.key === "lifesteal") {
+        this.combat.hp += token.value;
+        notes.push(`吸血：回復 ${token.value} 生命`);
+      } else if (token.key === "thorns") {
+        this.pendingThorns += token.value;
+        notes.push(`荊棘：下次敵方攻擊反彈 ${token.value} 傷害`);
+      } else if (token.key === "combo") {
+        if (this.cardsPlayedThisTurn >= 1) {
+          notes.push(...this.attackEnemy(token.value));
+          notes.push(`連擊觸發：額外 ${token.value} 傷害`);
+        } else {
+          notes.push("連擊未觸發（本回合首張卡）");
+        }
+      } else if (token.key === "overload") {
+        overload += token.value;
+        notes.push(`過載充能 ${token.value}（法力歸零時引爆）`);
+      }
+    }
+    return overload;
   }
 
   buyCard(cardId: string): void {
