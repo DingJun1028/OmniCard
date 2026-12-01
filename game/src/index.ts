@@ -36,6 +36,14 @@ export { cardGateId, timelineGateId, CARD_CATEGORY, TIMELINE_CATEGORY, TIMELINE_
 export { buildTurnTimeline, phaseAt, validateTimeline } from "./timeline.js";
 
 export {
+  diffSnapshots,
+  replayEntry,
+  renderReplayReport,
+  serializeSnapshot,
+  type ReplayEntryOptions
+} from "./replay.js";
+
+export {
   CARD_COLORS,
   PHASES,
   PHASES_WITH_ENEMY,
