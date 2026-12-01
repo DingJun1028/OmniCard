@@ -60,3 +60,17 @@ console.log(game.snapshot());
 | JAK-ART-01 | 元鑰神器 | 赤 | 聖骸 | 神器 | damage:3 + entropy -2；可封緘壓制 embargo:1 |
 
 用法：`game.playCard("JAK-SL-01", [1])`。測試：`game/tests/junai.test.ts`（8 個：元資料、稀有度權重、場域色輪轉、同色 +1、事件/失衡/解決循環、崩潰判負、熵勝、事件計數）。
+
+## 集散式收集系統（v5）
+
+抽牌改為收藏制：卡牌的**稀有度**與**元素色固定在卡牌本身**（見各卡池的 `rarity` / `color` 欄位），玩家不會從全卡池隨機抽到牌。
+
+- **取得卡牌兩條路**：
+  - `game.buyCard(id)`：用「萬能幣」購買，價錢依稀有度固定（普通 50 / 稀有 120 / 貴重 300 / 聖骸 800）
+  - `game.synthesizeCard(id)`：用「萬能卡牌碎片」合成，碎片費依稀有度固定（3 / 6 / 10 / 16）
+- **關卡獎勵**：`game.completeLevel()`發 +100 萬能幣、+2 碎片（`LEVEL_REWARD`）
+- **商店**：`game.shopCards` 每局列出最多 5 張未擁有的卡（`buildShop`，依 seed 洗牌），買或合成後自動下架；`game.refreshShop(seed?)`可手動刷新
+- **牌庫來自收藏**：開局 `collection: [...]` 選項決定收藏與牌庫內容（舊 `startingHand` 繼續當收藏種子用）
+- snapshot 新增 `collection` / `shards` / `currency` / `shop`
+
+用法：`new OmniCardGame({ collection: ["OMNI-001","OMNI-002"], currency: 200, shards: 5 })`，然後 `game.buyCard("DC01-001")` 或 `game.synthesizeCard("JAK-ART-01")`。測試：`game/tests/collection.test.ts`（9 個）。

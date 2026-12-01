@@ -13,7 +13,8 @@
 } from "../../src/index.js";
 
 import { buildCardChoiceTree } from "./choice-tree.js";
-import { findCardDefAny, buildDeck, shuffle } from "./deck.js";
+import { findCardDefAny, ALL_CARDS, shuffle } from "./deck.js";
+import { buildShop, LEVEL_REWARD, priceOfCard, shardCostOfCard } from "./collection.js";
 import { applyEffectToState, enemyAttack, type CombatState } from "./combat.js";
 import { parseEffect } from "./effects.js";
 import { buildTurnTimeline, validateTimeline } from "./timeline.js";
@@ -30,6 +31,9 @@ export interface OmniCardGameOptions {
   enemyAttackPower?: number;
   enemyAttackEveryTurns?: number;
   startingHand?: string[];
+  collection?: string[];
+  currency?: number;
+  shards?: number;
 }
 
 const DEFAULT_HAND_SIZE = 4;
@@ -64,6 +68,10 @@ export class OmniCardGame {
   private imbalance = 0;
   private entropy = 0;
   private eventTriggers = 0;
+  private readonly collection: string[] = [];
+  private shards = 0;
+  private currency = 0;
+  private shop: string[] = [];
 
   constructor(options?: OmniCardGameOptions) {
     const startingMana = options?.startingMana ?? 0;
@@ -108,7 +116,16 @@ export class OmniCardGame {
         details: { handSize }
       });
     }
-    this.deck = shuffle(buildDeck({ size: options?.deckSize ?? DEFAULT_DECK_SIZE, seed: options?.deckSeed ?? 1 }));
+    const owned = options?.collection ?? (options?.startingHand !== undefined ? [...options.startingHand] : undefined);
+    this.collection.push(...(owned ?? []));
+    this.currency = options?.currency ?? 0;
+    this.shards = options?.shards ?? 0;
+    this.shop = buildShop(ALL_CARDS.map((c) => c.cardId), this.collection, options?.deckSeed ?? 1);
+    const deckSource = owned !== undefined && owned.length > 0 ? owned : ALL_CARDS.map((c) => c.cardId);
+    const size = options?.deckSize ?? DEFAULT_DECK_SIZE;
+    const repeated: string[] = [];
+    for (let i = 0; i < size; i += 1) repeated.push(deckSource[i % deckSource.length] as string);
+    this.deck = shuffle(repeated);
     if (options?.startingHand !== undefined) {
       for (const id of options.startingHand) {
         if (findCardDefAny(id) === undefined) {
@@ -131,7 +148,7 @@ export class OmniCardGame {
     }
     this.enemyAttackPower = options?.enemyAttackPower ?? 3;
     this.enemyAttackEveryTurns = options?.enemyAttackEveryTurns ?? 2;
-    this.log.push(`開局：HP ${startingHp} vs 敵方 ${enemyHp}，手牌 ${this.hand.length} 張`);
+    this.log.push(`開局：HP ${startingHp} vs 敵方 ${enemyHp}，手牌 ${this.hand.length} 張，收藏 ${this.collection.length} 張，萬能幣 ${this.currency}，碎片 ${this.shards}`);
     this.log.push(`場域色：${this.fieldColor}`);
   }
 
@@ -177,6 +194,22 @@ export class OmniCardGame {
 
   get eventTriggerCount(): number {
     return this.eventTriggers;
+  }
+
+  get collectionCards(): readonly string[] {
+    return this.collection;
+  }
+
+  get shardCount(): number {
+    return this.shards;
+  }
+
+  get currencyAmount(): number {
+    return this.currency;
+  }
+
+  get shopCards(): readonly string[] {
+    return this.shop;
   }
 
   get hp(): number {
@@ -536,6 +569,85 @@ export class OmniCardGame {
     return played;
   }
 
+  buyCard(cardId: string): void {
+    const def = findCardDefAny(cardId);
+    if (def === undefined) {
+      throw new ValidationError({
+        code: ValidationErrorCode.ChoiceTreeUnknownChild,
+        title: "Unknown Card",
+        message: `Unknown card: ${cardId}`,
+        details: { cardId }
+      });
+    }
+    const id = def.cardId;
+    if (this.collection.includes(id)) {
+      throw new ValidationError({
+        code: ValidationErrorCode.GateIdCreateInvalid,
+        title: "Already Owned",
+        message: `Card ${id} is already in the collection`,
+        details: { cardId: id }
+      });
+    }
+    const price = priceOfCard(id);
+    if (this.currency < price) {
+      throw new ValidationError({
+        code: ValidationErrorCode.GateIdCreateInvalid,
+        title: "Not Enough Currency",
+        message: `Card ${id} costs ${price} 萬能幣, you have ${this.currency}`,
+        details: { cardId: id, price, currency: this.currency }
+      });
+    }
+    this.currency -= price;
+    this.collection.push(id);
+    this.shop = this.shop.filter((c) => c !== id);
+    this.log.push(`購買 ${def.name}（${id}，稀有度 ${def.rarity ?? "普通"}，元素 ${def.color ?? "無"}）：-${price} 萬能幣，現 ${this.currency}`);
+  }
+
+  synthesizeCard(cardId: string): void {
+    const def = findCardDefAny(cardId);
+    if (def === undefined) {
+      throw new ValidationError({
+        code: ValidationErrorCode.ChoiceTreeUnknownChild,
+        title: "Unknown Card",
+        message: `Unknown card: ${cardId}`,
+        details: { cardId }
+      });
+    }
+    const id = def.cardId;
+    if (this.collection.includes(id)) {
+      throw new ValidationError({
+        code: ValidationErrorCode.GateIdCreateInvalid,
+        title: "Already Owned",
+        message: `Card ${id} is already in the collection`,
+        details: { cardId: id }
+      });
+    }
+    const cost = shardCostOfCard(id);
+    if (this.shards < cost) {
+      throw new ValidationError({
+        code: ValidationErrorCode.GateIdCreateInvalid,
+        title: "Not Enough Shards",
+        message: `Card ${id} needs ${cost} 萬能卡牌碎片, you have ${this.shards}`,
+        details: { cardId: id, cost, shards: this.shards }
+      });
+    }
+    this.shards -= cost;
+    this.collection.push(id);
+    this.shop = this.shop.filter((c) => c !== id);
+    this.log.push(`合成 ${def.name}（${id}，稀有度 ${def.rarity ?? "普通"}，元素 ${def.color ?? "無"}）：-${cost} 碎片，現 ${this.shards}`);
+  }
+
+  completeLevel(): void {
+    this.currency += LEVEL_REWARD.currency;
+    this.shards += LEVEL_REWARD.shards;
+    this.log.push(`關卡完成：+${LEVEL_REWARD.currency} 萬能幣，+${LEVEL_REWARD.shards} 萬能卡牌碎片（現 ${this.currency} 幣 / ${this.shards} 碎片）`);
+  }
+
+  refreshShop(seed?: number): void {
+    this.shop = buildShop(ALL_CARDS.map((c) => c.cardId), this.collection, seed ?? this.turn * 17 + 5);
+    this.log.push(`商店刷新：${this.shop.length} 張未擁有卡牌上架`);
+  }
+
   endTurn(): void {
     if (this.gameStatus !== "in_progress") {
       return;
@@ -580,7 +692,11 @@ export class OmniCardGame {
         damageTaken: this.combat.damageTaken,
         enemyEmbargoed: this.combat.status["embargo"] ?? 0,
         imbalance: this.imbalance,
-        entropy: this.entropy
+        entropy: this.entropy,
+        collection: [...this.collection],
+        shards: this.shards,
+        currency: this.currency,
+        shop: [...this.shop]
     };
   }
 }

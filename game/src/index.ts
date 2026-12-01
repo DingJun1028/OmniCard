@@ -1,4 +1,5 @@
 export { findCardDef, OMNI_CARDS } from "./cards.js";
+export { buildShop, LEVEL_REWARD, priceOfCard, rarityOfCard, RARITY_PRICE, RARITY_SHARD_COST, SHOP_SIZE, shardCostOfCard } from "./collection.js";
 
 export { ALL_CARDS, buildDeck, findCardDefAny, shuffle, type DeckOptions } from "./deck.js";
 
