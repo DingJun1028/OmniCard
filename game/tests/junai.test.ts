@@ -20,7 +20,10 @@ describe("junai: card pool metadata", () => {
   });
 
   it("rarity weights bias the deck toward 普通", () => {
-    const deck = [...buildDeck({ size: 99, seed: 5 }), ...buildDeck({ size: 99, seed: 6 }), ...buildDeck({ size: 2, seed: 7 })];
+    const deck: string[] = [];
+    for (let seed = 1; seed <= 20; seed++) {
+      deck.push(...buildDeck({ size: 99, seed }));
+    }
     const count = (id: string) => deck.filter((c) => c === id).length;
     expect(count("JAK-ART-01")).toBeLessThan(count("JAK-EV-01"));
   });

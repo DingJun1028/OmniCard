@@ -78,6 +78,7 @@ export class OmniCardGame {
   private entropy = 0;
   private eventTriggers = 0;
   private eventTier = 0;
+  private playedColorsThisTurn: string[] = [];
   private readonly collection: string[] = [];
   private shards = 0;
   private currency = 0;
@@ -299,6 +300,7 @@ export class OmniCardGame {
     this.armorReset();
     this.envDiscountUsed = false;
     this.cardsPlayedThisTurn = 0;
+    this.playedColorsThisTurn = [];
     const gates = buildTurnTimeline(this.turn);
     this.timeline.push(...gates);
     validateTimeline(this.timeline);
@@ -526,13 +528,16 @@ export class OmniCardGame {
       if (colorBonus > 0) {
         notes.push(`場域同色（${this.fieldColor}）：效果數值 +1`);
       }
-      pendingOverload += this.applyEffectString(node.effect, colorBonus, notes);
+      pendingOverload += this.applyEffectString(node.effect, colorBonus, notes, def.color);
       this.log.push(`${def.name}・${node.label}：${notes.join("；")}`);
     }
 
     this.hand.splice(handIndex, 1);
     this.discard.push(def.cardId);
     this.cardsPlayedThisTurn += 1;
+    if (def.color !== undefined) {
+      this.playedColorsThisTurn.push(def.color);
+    }
     if (envDiscount > 0) {
       this.envDiscountUsed = true;
       this.log.push(`數據雨：本回合首張卡費用 -${envDiscount}`);
@@ -562,7 +567,7 @@ export class OmniCardGame {
     this.checkEnd();
   }
 
-  private applyEffectString(effect: string, colorBonus: number, notes: string[]): number {
+  private applyEffectString(effect: string, colorBonus: number, notes: string[], cardColor?: string): number {
     let overload = 0;
     for (const token of parseEffect(effect)) {
       if (colorBonus > 0) {
@@ -640,7 +645,18 @@ export class OmniCardGame {
         } else {
           notes.push("連擊未觸發（本回合首張卡）");
         }
-      } else if (token.key === "overload") {
+      } else if (token.key === "resonate") {
+      if (
+        cardColor !== undefined &&
+        this.cardsPlayedThisTurn >= 1 &&
+        this.playedColorsThisTurn.includes(cardColor)
+      ) {
+        notes.push(...this.attackEnemy(token.value));
+        notes.push(`共鳴觸發（${cardColor}）：額外 ${token.value} 傷害`);
+      } else {
+        notes.push("共鳴未觸發（本回合尚無同色出牌）");
+      }
+    } else if (token.key === "overload") {
         overload += token.value;
         notes.push(`過載充能 ${token.value}（法力歸零時引爆）`);
       }

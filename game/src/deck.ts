@@ -3,6 +3,7 @@ import { ValidationError, ValidationErrorCode } from "../../src/index.js";
 import { OMNI_CARDS } from "./cards.js";
 import { DC01_CARDS } from "./design-cards.js";
 import { DC03_CARDS } from "./dc03-cards.js";
+import { DC04_CARDS } from "./dc04-cards.js";
 import { JUNAI_CARDS } from "./junai-cards.js";
 import type { OmniCardDef } from "./types.js";
 
@@ -10,7 +11,8 @@ export const ALL_CARDS: readonly OmniCardDef[] = [
   ...OMNI_CARDS,
   ...DC01_CARDS,
   ...JUNAI_CARDS,
-  ...DC03_CARDS
+  ...DC03_CARDS,
+  ...DC04_CARDS
 ];
 
 export function findCardDefAny(cardId: string): OmniCardDef | undefined {

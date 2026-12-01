@@ -7,6 +7,8 @@ export { DC01_CARDS, findDc01Card } from "./design-cards.js";
 
 export { DC03_CARDS, findDc03Card } from "./dc03-cards.js";
 
+export { DC04_CARDS, findDc04Card } from "./dc04-cards.js";
+
 export { runDemo, autoPlay, type DemoOptions, type DemoResult } from "./demo.js";
 
 export {
