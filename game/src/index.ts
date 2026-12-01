@@ -11,7 +11,15 @@ export { JUNAI_CARDS, findJunaiCard } from "./junai-cards.js";
 
 export { buildCardChoiceTree, choiceGateIdOf } from "./choice-tree.js";
 
-export { applyEffectToState, enemyAttack, type CombatState } from "./combat.js";
+export {
+  applyEffectToState,
+  enemyAttack,
+  pickEnemyMove,
+  type CombatState,
+  type EnemyBehavior,
+  type EnemyMove,
+  type EnemyMoveKind
+} from "./combat.js";
 
 export { OmniCardGame, type OmniCardGameOptions } from "./engine.js";
 

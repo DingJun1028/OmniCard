@@ -15,7 +15,7 @@
 import { buildCardChoiceTree } from "./choice-tree.js";
 import { findCardDefAny, ALL_CARDS, shuffle } from "./deck.js";
 import { buildShop, LEVEL_REWARD, priceOfCard, shardCostOfCard } from "./collection.js";
-import { applyEffectToState, enemyAttack, type CombatState } from "./combat.js";
+import { applyEffectToState, enemyAttack, pickEnemyMove, type CombatState, type EnemyBehavior } from "./combat.js";
 import { parseEffect } from "./effects.js";
 import { buildTurnTimeline, validateTimeline } from "./timeline.js";
 import { CARD_COLORS, PHASES, type CardColor, type GamePhase, type GameStatus, type OmniCardDef, type OmniCardSnapshot } from "./types.js";
@@ -30,6 +30,7 @@ export interface OmniCardGameOptions {
   deckSeed?: number;
   enemyAttackPower?: number;
   enemyAttackEveryTurns?: number;
+  enemyBehavior?: EnemyBehavior;
   startingHand?: string[];
   collection?: string[];
   currency?: number;
@@ -61,6 +62,9 @@ export class OmniCardGame {
   private gameStatus: GameStatus = "in_progress";
   private readonly enemyAttackPower: number;
   private readonly enemyAttackEveryTurns: number;
+  private readonly enemyBehavior: EnemyBehavior;
+  private readonly enemyMaxHp: number;
+  private enemyAttackCount = 0;
   private startingManaRef = 0;
   private envDiscountUsed = false;
   private pendingDamageReduce = 0;
@@ -150,6 +154,8 @@ export class OmniCardGame {
     }
     this.enemyAttackPower = options?.enemyAttackPower ?? 3;
     this.enemyAttackEveryTurns = options?.enemyAttackEveryTurns ?? 2;
+    this.enemyBehavior = options?.enemyBehavior ?? "steady";
+    this.enemyMaxHp = enemyHp;
     this.log.push(`開局：HP ${startingHp} vs 敵方 ${enemyHp}，手牌 ${this.hand.length} 張，收藏 ${this.collection.length} 張，萬能幣 ${this.currency}，碎片 ${this.shards}`);
     this.log.push(`場域色：${this.fieldColor}`);
   }
@@ -314,12 +320,27 @@ export class OmniCardGame {
       }
     }
     if (this.turn % this.enemyAttackEveryTurns === 0) {
-      const raw = this.enemyAttackPower;
+      this.enemyAttackCount += 1;
+      const move = pickEnemyMove(this.enemyBehavior, this.enemyAttackCount, this.enemyAttackPower);
+      if (move.kind === "heal") {
+        this.combat.enemyHp = Math.min(this.enemyMaxHp, this.combat.enemyHp + move.amount);
+        this.log.push(`敵方自我修復：回復 ${move.amount} HP（現 ${this.combat.enemyHp}）`);
+        this.checkEnd();
+        return phase.gateId;
+      }
+      if (move.kind === "curse") {
+        this.imbalance = Math.min(1, this.imbalance + 0.1);
+        this.log.push(`詛咒：失衡 +0.10（現 ${this.imbalance.toFixed(2)}）`);
+      }
+      const raw = move.amount;
       const drained = Math.min(this.pendingManaDrain, raw);
       const afterDrain = raw - drained;
       const absorbedByReduce = Math.min(this.pendingDamageReduce, afterDrain);
       const finalDamage = Math.max(0, afterDrain - this.pendingDamageReduce);
       const notes = enemyAttack(this.combat, finalDamage);
+      if (move.kind === "heavy") {
+        notes.push("敵方重擊！");
+      }
       if (drained > 0) {
         notes.push(`費用剝奪壓制敵方攻擊 -${drained}`);
       }

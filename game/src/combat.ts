@@ -51,6 +51,40 @@ export function applyEffectToState(state: CombatState, effect: string): string[]
   return notes;
 }
 
+export type EnemyBehavior = "steady" | "aggressive" | "boss";
+
+export type EnemyMoveKind = "attack" | "heavy" | "heal" | "curse";
+
+export interface EnemyMove {
+  kind: EnemyMoveKind;
+  amount: number;
+}
+
+export function pickEnemyMove(
+  behavior: EnemyBehavior,
+  attackCount: number,
+  attackPower: number
+): EnemyMove {
+  if (behavior === "steady") {
+    return { kind: "attack", amount: attackPower };
+  }
+  if (behavior === "aggressive") {
+    if (attackCount % 3 === 0) {
+      return { kind: "heavy", amount: attackPower * 2 };
+    }
+    return { kind: "attack", amount: attackPower + Math.floor(attackCount / 2) };
+  }
+  const cycle: readonly EnemyMoveKind[] = ["attack", "heavy", "heal", "curse"];
+  const kind = cycle[(attackCount - 1) % cycle.length] ?? "attack";
+  if (kind === "heavy") {
+    return { kind, amount: attackPower * 2 };
+  }
+  if (kind === "heal") {
+    return { kind, amount: 5 };
+  }
+  return { kind, amount: attackPower };
+}
+
 export function enemyAttack(state: CombatState, amount: number, opts?: { piercing?: boolean }): string[] {
   let remaining = amount;
   if (opts?.piercing !== true && state.armor > 0) {
