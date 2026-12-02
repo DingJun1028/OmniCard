@@ -50,7 +50,18 @@ const played = game.playCard("OMNI-001", [1, 2]);  // 選擇 1 → 其子選擇 
 
 場地每回合輪轉 **10 色**（赤 橙 黃 綠 青 磁 藍 非 紫 黑）。打出與當前場地同色的卡，**該卡所有效果數值 +1**。
 
-## 4. 稀有度與經濟系統
+## 4. 新手任務與萬能卡牌精靈
+
+- **新手任務**：開啟遊戲後完成 `NEWBIE-001` 任務（`game.completeQuest("NEWBIE-001")`）即可獲得一套**新手牌組**（OMNI-001/002/003 + DC03-001/005，另有 100 萬能幣）。後續任務（首次引導通關、收藏家之路）提供更多獎勵。
+- **引導通關獎勵**：`game.completeLevel()` 除了 +100 萬能幣 / +2 碎片，還會直接獲得一張未擁有的卡牌。
+- **萬能幣**：可透過關卡/任務賺取（遊戲金幣），也可購買充值（`game.purchaseOmniCoins(n)`）。
+- **萬能卡牌精靈（零算力 AI，純規則不耗模型算力）**：
+  - `spiritGuide(game)` — 全程引導新手每個遊戲階段
+  - `explainDeck(collection)` / `explainCard(id)` — 牌組完整解說
+  - `suggestBestPlay(game)` — 最佳實踐出牌提示（卡牌 + 路徑 + 原因）
+  - `autoPlayTurn(game)` — 交付精靈自動出牌直到回合結束
+
+## 5. 稀有度與經濟系統
 
 稀有度固定在卡牌本身（不看全場卡池機抽）：
 
@@ -66,7 +77,7 @@ const played = game.playCard("OMNI-001", [1, 2]);  // 選擇 1 → 其子選擇 
 - **商店**：每局最多列出 5 張未擁有的卡（依 seed 洗牌），購買或合成後自動下架；可用 `game.refreshShop(seed?)` 手動刷新。
 - **收藏冊**：開局以 `collection: [...]`決定收藏內容（舊的起始手牌種子會繼續沿用於收藏子選項）。
 
-## 5. 效果關鍵字
+## 6. 效果關鍵字
 
 | 關鍵字 | 效果 |
 |---|---|
@@ -87,7 +98,7 @@ const played = game.playCard("OMNI-001", [1, 2]);  // 選擇 1 → 其子選擇 
 
 卡牌術語：速攻、先攻、封終 X、衝刺、劇幕、回手、渙空（見 `game/design/` 原始文件）。
 
-## 6. 行動追蹤（Gate ID）
+## 7. 行動追蹤（Gate ID）
 
 每個選擇與回合階段都有唯一 Gate ID，方便記錄與回放：
 
@@ -98,7 +109,7 @@ GATE::TIMELINE::OMEGA::<回合>::<序號>     // 回合階段 DRAW → MAIN → 
 
 可透過 `game.snapshot()` 取得完整狀況（回合、階段、法力、HP、手牌、場上選擇路徑 `activePath`、收藏、貨幣、商店等）。
 
-## 7. 快速上手
+## 8. 快速上手
 
 ```ts
 import { OmniCardGame } from "./game/src/index.js";

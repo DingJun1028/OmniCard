@@ -1,0 +1,66 @@
+import { describe, expect, it } from "vitest";
+
+import { OmniCardGame } from "../src/engine.js";
+import { autoPlayTurn, explainCard, explainDeck, spiritGuide, suggestBestPlay } from "../src/omni-spirit.js";
+
+function newGame(hand: string[], mana: number): OmniCardGame {
+  return new OmniCardGame({
+    startingMana: mana,
+    handSize: 0,
+    deckSize: hand.length + 2,
+    deckSeed: 3,
+    startingHand: hand,
+    collection: hand,
+    enemyAttackEveryTurns: 99
+  });
+}
+
+describe("omni spirit: deck explanation (zero-compute)", () => {
+  it("explains every card in the deck", () => {
+    const lines = explainDeck(["OMNI-001", "DC03-009"]);
+    expect(lines).toHaveLength(2);
+    expect(lines[0]).toContain("萬能之始");
+    expect(lines[0]).toContain("選擇 1");
+    expect(lines[1]).toContain("閘道");
+    expect(explainCard("UNKNOWN-X")).toContain("未知卡牌");
+  });
+});
+
+describe("omni spirit: guidance", () => {
+  it("guides the player through the current phase", () => {
+    const game = newGame(["OMNI-002"], 3);
+    game.startTurn();
+    const hints = spiritGuide(game);
+    expect(hints[0]).toContain("萬能卡牌精靈");
+    expect(hints.some((h) => h.includes("任務"))).toBe(true);
+    expect(hints.some((h) => h.includes("MAIN") || h.includes("抽牌"))).toBe(true);
+  });
+});
+
+describe("omni spirit: best-play suggestion and auto-play", () => {
+  it("suggests the highest-value affordable card in MAIN", () => {
+    const game = newGame(["OMNI-001", "OMNI-002"], 3);
+    game.startTurn();
+    game.advancePhase();
+    const suggestion = suggestBestPlay(game);
+    expect(suggestion).not.toBeNull();
+    expect(["OMNI-001", "OMNI-002"]).toContain(suggestion!.cardId);
+    expect(suggestion!.path[0]).toBe(1);
+  });
+
+  it("returns null outside MAIN phase", () => {
+    const game = newGame(["OMNI-002"], 3);
+    expect(suggestBestPlay(game)).toBeNull();
+  });
+
+  it("autoPlayTurn plays suggested cards and advances to END", () => {
+    const game = newGame(["OMNI-002", "OMNI-003"], 5);
+    game.startTurn();
+    game.advancePhase();
+    const notes = autoPlayTurn(game);
+    expect(notes.length).toBeGreaterThan(0);
+    const snap = game.snapshot();
+    expect(snap.phase).toBe("END");
+    expect(snap.playedGateIds.length).toBeGreaterThan(0);
+  });
+});

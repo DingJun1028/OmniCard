@@ -62,4 +62,7 @@ export interface OmniCardSnapshot {
   shards: number;
   currency: number;
   shop: string[];
+  completedQuests: string[];
+  questsAvailable: number;
+  fieldColor: CardColor;
 }

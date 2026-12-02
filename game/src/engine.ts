@@ -13,6 +13,7 @@ import { findCardDefAny, ALL_CARDS, shuffle } from "./deck.js";
 import { buildShop, LEVEL_REWARD, priceOfCard, shardCostOfCard } from "./collection.js";
 import { applyEffectToState, enemyAttack, type CombatState } from "./combat.js";
 import { parseEffect } from "./effects.js";
+import { findQuest, NEWBIE_QUESTS, type QuestDef } from "./quests.js";
 import { buildTurnTimeline, validateTimeline } from "./timeline.js";
 import { CARD_COLORS, PHASES, type CardColor, type GamePhase, type GameStatus, type OmniCardDef, type OmniCardSnapshot } from "./types.js";
 
@@ -68,6 +69,7 @@ export class OmniCardGame {
   private shards = 0;
   private currency = 0;
   private shop: string[] = [];
+  private readonly completedQuests: string[] = [];
 
   constructor(options?: OmniCardGameOptions) {
     const startingMana = options?.startingMana ?? 0;
@@ -636,7 +638,64 @@ export class OmniCardGame {
   completeLevel(): void {
     this.currency += LEVEL_REWARD.currency;
     this.shards += LEVEL_REWARD.shards;
+    const rewardCard = ALL_CARDS.map((c) => c.cardId).find((id) => !this.collection.includes(id));
+    if (rewardCard !== undefined) {
+      this.collection.push(rewardCard);
+      this.shop = this.shop.filter((c) => c !== rewardCard);
+      this.log.push(`引導通關獎勵：獲得卡牌 ${rewardCard}`);
+    }
     this.log.push(`關卡完成：+${LEVEL_REWARD.currency} 萬能幣，+${LEVEL_REWARD.shards} 萬能卡牌碎片（現 ${this.currency} 幣 / ${this.shards} 碎片）`);
+  }
+
+  availableQuests(): readonly QuestDef[] {
+    return NEWBIE_QUESTS.filter((q) => !this.completedQuests.includes(q.id));
+  }
+
+  get questsDone(): readonly string[] {
+    return [...this.completedQuests];
+  }
+
+  completeQuest(questId: string): QuestDef {
+    const quest = findQuest(questId);
+    if (this.completedQuests.includes(quest.id)) {
+      throw new ValidationError({
+        code: ValidationErrorCode.GateIdInvalid,
+        title: "Quest Already Completed",
+        message: `Quest ${quest.id} is already completed`,
+        details: { questId: quest.id }
+      });
+    }
+    this.completedQuests.push(quest.id);
+    if (quest.reward.cards !== undefined) {
+      for (const cardId of quest.reward.cards) {
+        if (!this.collection.includes(cardId)) {
+          this.collection.push(cardId);
+        }
+      }
+      this.log.push(`任務完成【${quest.name}】：獲得新手牌組 ${quest.reward.cards.join(", ")}`);
+    }
+    if (quest.reward.currency !== undefined) {
+      this.currency += quest.reward.currency;
+      this.log.push(`任務獎勵：+${quest.reward.currency} 萬能幣`);
+    }
+    if (quest.reward.shards !== undefined) {
+      this.shards += quest.reward.shards;
+      this.log.push(`任務獎勵：+${quest.reward.shards} 碎片`);
+    }
+    return quest;
+  }
+
+  purchaseOmniCoins(amount: number): void {
+    if (!Number.isSafeInteger(amount) || amount <= 0) {
+      throw new ValidationError({
+        code: ValidationErrorCode.GateIdCreateInvalid,
+        title: "Invalid Purchase",
+        message: `purchase amount must be a positive integer, received: ${String(amount)}`,
+        details: { amount }
+      });
+    }
+    this.currency += amount;
+    this.log.push(`購買萬能幣：+${amount}（現 ${this.currency}）`);
   }
 
   refreshShop(seed?: number): void {
@@ -692,7 +751,10 @@ export class OmniCardGame {
         collection: [...this.collection],
         shards: this.shards,
         currency: this.currency,
-        shop: [...this.shop]
+        shop: [...this.shop],
+        completedQuests: [...this.completedQuests],
+        questsAvailable: this.availableQuests().length,
+        fieldColor: this.fieldColor
     };
   }
 }
