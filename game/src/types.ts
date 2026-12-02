@@ -47,6 +47,7 @@ export interface OmniCardSnapshot {
   heroExp: number;
   talents: Record<string, number>;
   relics: Record<string, string>;
+  heroClass: string | null;
   phase: GamePhase | undefined;
   mana: number;
   activePath: ChoiceGateId[];

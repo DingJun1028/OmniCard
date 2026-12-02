@@ -17,6 +17,7 @@ import { dailyQuests, findQuest, NEWBIE_QUESTS, type QuestConditionKind, type Qu
 import { pullCardId, pullCardIdAtLeast, pullRarity, RARITY_ORDER } from "./gacha.js";
 import { findTalent, heroExpMultiplier, heroMaxHpBonus, talentDiscount, type TalentDef } from "./talents.js";
 import { findRelic, relicTotals, type RelicDef, type RelicSlot } from "./relics.js";
+import { findHeroClass, type HeroClassDef } from "./classes.js";
 import { DEFAULT_GAME_CONFIG, DIFFICULTY_PRESETS, mergeGameConfig, type Difficulty, type GameConfig, type GameConfigOverride } from "./config.js";
 import { proficiencyRankName } from "./proficiency.js";
 import { buildExpeditions, type ExpeditionDef } from "./expedition.js";
@@ -81,6 +82,7 @@ export class OmniCardGame {
   private heroLevel = 1;
   private readonly talents = new Map<string, number>();
   private readonly relics = new Map<RelicSlot, string>();
+  private heroClass: HeroClassDef | null = null;
   private readonly deckSeedValue: number;
   private readonly proficiencies = new Map<string, { uses: number; level: number }>();
   private activeExpedition: { def: ExpeditionDef; cardId: string; turnsLeft: number } | null = null;
@@ -346,6 +348,35 @@ export class OmniCardGame {
     return talent;
   }
 
+  get heroClassInfo(): HeroClassDef | null {
+    return this.heroClass;
+  }
+
+  chooseClass(classId: string): HeroClassDef {
+    const cls = findHeroClass(classId);
+    if (cls === undefined) {
+      throw new ValidationError({
+        code: ValidationErrorCode.GateIdInvalid,
+        title: "Unknown Class",
+        message: `Unknown hero class: ${classId}`,
+        details: { classId }
+      });
+    }
+    if (this.heroClass !== null) {
+      throw new ValidationError({
+        code: ValidationErrorCode.GateIdCreateInvalid,
+        title: "Class Already Chosen",
+        message: `Hero class already chosen: ${this.heroClass.id}`,
+        details: { classId: this.heroClass.id }
+      });
+    }
+    this.heroClass = cls;
+    this.combat.hp += cls.hpBonus;
+    this.maxMana += cls.manaBonus;
+    this.log.push(`hero class: ${cls.id} (+${cls.hpBonus} HP, +${cls.manaBonus} mana, +${cls.damageBonus} dmg)`);
+    return cls;
+  }
+
   get equippedRelics(): ReadonlyMap<RelicSlot, string> {
     return this.relics;
   }
@@ -427,7 +458,7 @@ export class OmniCardGame {
     if (this.gameStatus !== "in_progress") {
       return [];
     }
-    amount += this.badgeDamageBonus() + relicTotals(this.relics).bonusDamage;
+    amount += this.badgeDamageBonus() + relicTotals(this.relics).bonusDamage + (this.heroClass?.damageBonus ?? 0);
     const shieldAbsorbed = Math.min(this.combat.enemyArmor, amount);
     this.combat.enemyArmor -= shieldAbsorbed;
     const afterShield = amount - shieldAbsorbed;
@@ -1319,6 +1350,7 @@ export class OmniCardGame {
       heroExp: this.heroExp,
       talents: Object.fromEntries(this.talents),
       relics: Object.fromEntries(this.relics),
+      heroClass: this.heroClass?.id ?? null,
       proficiencies: Object.fromEntries(this.proficiencies),
       expedition: this.expedition,
       activeExpedition: this.activeExpedition !== null ? { def: this.activeExpedition.def, cardId: this.activeExpedition.cardId, turnsLeft: this.activeExpedition.turnsLeft } : null,
@@ -1371,6 +1403,8 @@ export class OmniCardGame {
     for (const [k, v] of Object.entries((data["relics"] as Record<string, string>) ?? {})) {
       game.relics.set(k as RelicSlot, v);
     }
+    const cls = data["heroClass"] as string | null;
+    if (typeof cls === "string") game.heroClass = findHeroClass(cls) ?? null;
     for (const [k, v] of Object.entries((data["questStats"] as Record<string, number>) ?? {})) {
       if (k in game.questStats) game.questStats[k as QuestConditionKind] = v;
     }
@@ -1404,6 +1438,7 @@ export class OmniCardGame {
       heroExp: this.heroExp,
       talents: Object.fromEntries(this.talents),
       relics: Object.fromEntries(this.relics),
+      heroClass: this.heroClass?.id ?? null,
       phase: this.currentPhase,
       mana: this.mana,
       activePath: this.stack.map((gate) => gate.gateId),

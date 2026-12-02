@@ -189,6 +189,8 @@ console.log(game.snapshot());
 
 - 裝備（聖物）：`game.equipRelic(id)` 購買並裝備到武器/護甲/護符槽位，永久加成（傷害/護甲/法力/勝利回滿）；見 `game/src/relics.ts`。
 
+- 英雄職業：`game.chooseClass("warrior" | "mage" | "rogue")` 開局可選一次，永久加成（戰士 +5 HP +1 傷害，法師 +2 法力，盜賊 +2 HP +1 法力 +1 傷害）。
+
 ## 11. RPG 養成（英雄經驗 + 天賦）
 
 - 英雄經驗：勝利 +50 EXP、完成任務 +20 EXP、完成遠征 +40 EXP（`config.heroExp*`）；累積達標準 [100, 300, 600, 1000, 2000] 升級，每級 +3 HP 回滿 +50 萬能幣。查詢：`game.heroProgress`。
