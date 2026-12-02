@@ -1,10 +1,8 @@
 export {
-  formatGitHubAnnotations,
-  formatGitHubErrorAnnotation
+  formatGitHubAnnotation,
+  formatGitHubError,
+  formatGitHubWarning
 } from "./annotation.js";
-export {
-  appendGitHubSummary,
-  renderGitHubSummary,
-  type GitHubCheckStatus,
-  type GitHubSummaryEntry
-} from "./summary.js";
+export type { GitHubAnnotationLocation } from "./annotation.js";
+export { renderGitHubSummary } from "./summary.js";
+export type { SummaryEntry, SummaryStatus } from "./summary.js";

@@ -14,11 +14,9 @@ jobs:
   ci:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v4
 
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
+      - uses: actions/setup-node@v4
         with:
           node-version: 22
           cache: npm
@@ -27,18 +25,18 @@ jobs:
         run: npm ci
 
       - name: Validate .npmrc
-        run: node scripts/check-npmrc.mjs
+        run: npm run check:npmrc
 
       - name: Validate lockfile
-        run: node scripts/check-lockfile.mjs
+        run: npm run check:lockfile
 
       - name: Validate release version
-        run: node scripts/check-release-version.mjs
+        run: npm run check:version
 
-      - name: Typecheck (src)
+      - name: Typecheck
         run: npm run typecheck
 
-      - name: Typecheck (tests)
+      - name: Typecheck tests
         run: npm run typecheck:test
 
       - name: Test

@@ -1,81 +1,36 @@
 import { describe, expect, it } from "vitest";
-import { formatGitHubAnnotations, formatGitHubErrorAnnotation } from "../src/github/annotation.js";
-import { renderGitHubSummary } from "../src/github/summary.js";
-import { ValidationError, ValidationErrorCode } from "../src/errors/validation-error.js";
+import { formatGitHubAnnotation, formatGitHubError, renderGitHubSummary } from "../src/index.js";
 
-describe("formatGitHubErrorAnnotation", () => {
-  it("renders a ::error annotation with file, line, col and path", () => {
-    const error = new ValidationError({
-      code: ValidationErrorCode.FixtureSchemaInvalid,
-      title: "Diff Fixture Schema Error",
-      message: "Expected boolean",
-      location: {
-        file: "tests/fixtures/x/fixture.json",
-        line: 3,
-        column: 20,
-        pointer: "/gitCompatible",
-        path: "tests/fixtures/x/fixture.json"
-      }
-    });
-    expect(formatGitHubErrorAnnotation(error)).toBe(
-      "::error file=tests/fixtures/x/fixture.json,line=3,col=20,path=tests/fixtures/x/fixture.json," +
-        "title=FIXTURE_SCHEMA_INVALID%3A Diff Fixture Schema Error::Expected boolean"
+describe("github annotations", () => {
+  it("formats an error annotation with file/line/column", () => {
+    expect(formatGitHubError("boom", { file: "src/a.ts", line: 5, column: 3 })).toBe(
+      "::error file=src/a.ts,line=5,col=3::boom"
     );
   });
 
-  it("escapes newlines, carriage returns and percent signs in messages", () => {
-    const error = new ValidationError({
-      code: "X",
-      title: "T",
-      message: "100%\nline2\r\nline3"
-    });
-    expect(formatGitHubErrorAnnotation(error)).toBe(
-      "::error title=X%3A T::100%25%0Aline2%0D%0Aline3"
-    );
+  it("escapes data and property characters", () => {
+    expect(formatGitHubAnnotation("error", "100%\nline2")).toBe("::error 100%25%0Aline2");
+    expect(formatGitHubError("x", { file: "a,b:c.ts" })).toBe("::error file=a%2Cb%3Ac.ts::x");
   });
 
-  it("maps a list of errors to annotations", () => {
-    const errors = [
-      new ValidationError({ code: "A", title: "a", message: "m1" }),
-      new ValidationError({ code: "B", title: "b", message: "m2" })
-    ];
-    const annotations = formatGitHubAnnotations(errors);
-    expect(annotations).toHaveLength(2);
-    expect(annotations[0]).toContain("::error");
-    expect(annotations[1]).toContain("::m2");
+  it("omits properties when no location is given", () => {
+    expect(formatGitHubAnnotation("notice", "hello")).toBe("::notice hello");
   });
 });
 
 describe("renderGitHubSummary", () => {
-  it("renders PASS / FAIL / SKIP entries with details and diff blocks", () => {
+  it("renders pass/fail/skip entries with details and diff blocks", () => {
     const summary = renderGitHubSummary([
-      { name: "typecheck", status: "pass" },
-      {
-        name: "git diff compatibility",
-        status: "fail",
-        message: "simple-change mismatch",
-        diff: "@@ -1 +1 @@\n-a\n+b\n",
-        errors: [
-          new ValidationError({
-            code: ValidationErrorCode.FixtureSchemaInvalid,
-            title: "Diff Fixture Schema Error",
-            message: "Expected boolean",
-            location: { file: "fixture.json", line: 3, column: 20 }
-          })
-        ]
-      },
-      { name: "git compatibility", status: "skip", message: "git not available" }
+      { name: "Gate IDs", status: "pass" },
+      { name: "Choice Tree", status: "fail", detail: "cycle detected" },
+      { name: "Git Compat", status: "skip" },
+      { name: "Diff", status: "fail", diff: "@@ -1 +1 @@\n-a\n+b\n" }
     ]);
-
-    expect(summary).toContain("## Choice Gate Report");
-    expect(summary).toContain("- ✅ PASS typecheck");
-    expect(summary).toContain("- ❌ FAIL git diff compatibility");
-    expect(summary).toContain("- ⏭️ SKIP git compatibility");
-    expect(summary).toContain("**1 passed, 1 failed, 1 skipped**");
+    expect(summary).toContain("✅ **Gate IDs** — PASS");
+    expect(summary).toContain("❌ **Choice Tree** — FAIL");
+    expect(summary).toContain("⏭️ **Git Compat** — SKIP");
     expect(summary).toContain("<details>");
-    expect(summary).toContain("</details>");
     expect(summary).toContain("```diff");
-    expect(summary).toContain("-a");
-    expect(summary).toContain("::error file=fixture.json,line=3,col=20");
+    expect(summary).toMatchSnapshot();
   });
 });
