@@ -112,3 +112,22 @@ describe("collection: engine deck uses owned cards only", () => {
     expect(g.snapshot().status).toBe("won");
   });
 });
+describe("achievements: ACH-ALL completionist badge", () => {
+  it("grants ACH-ALL once every other badge is earned", () => {
+    const game = new OmniCardGame({ handSize: 0, deckSize: 1, deckSeed: 1 });
+    const internal = game as unknown as { badges: Set<string> };
+    for (const id of ["ACH-WIN-01", "ACH-EMBARGO-04", "ACH-COMEBACK", "ACH-EXP-04", "ACH-CANON-12"]) {
+      internal.badges.add(id);
+    }
+    expect(game.badgesEarned).not.toContain("ACH-ALL");
+    game.attackEnemy(0); // triggers awardBadge path via checkEnd? no-op; use win path
+    const g2 = new OmniCardGame({ handSize: 0, deckSize: 1, deckSeed: 1, config: { enemyHp: 1, enemyAttackPower: 0, startingHp: 30 } });
+    const i2 = g2 as unknown as { badges: Set<string> };
+    for (const id of ["ACH-EMBARGO-04", "ACH-COMEBACK", "ACH-EXP-04", "ACH-CANON-12"]) {
+      i2.badges.add(id);
+    }
+    g2.attackEnemy(5); // win -> awardBadge(ACH-WIN-01) -> all earned -> ACH-ALL
+    expect(g2.badgesEarned).toContain("ACH-WIN-01");
+    expect(g2.badgesEarned).toContain("ACH-ALL");
+  });
+});

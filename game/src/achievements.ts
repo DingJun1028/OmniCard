@@ -12,7 +12,8 @@ export const ACHIEVEMENTS: readonly AchievementDef[] = [
   { id: "ACH-EMBARGO-04", name: "\u901a\u8a0a\u6c38\u7d42", description: "\u55ae\u5834\u5c01\u7d42\u9054 4 \u5c64" },
   { id: "ACH-COMEBACK", name: "\u9006\u8f49", description: "\u843d\u5f8c 10 \u8840\u7ffb\u76e4\u52dd" },
   { id: "ACH-EXP-04", name: "終烉征服者", description: "完成終極遠征 EXP-04" },
-  { id: "ACH-CANON-12", name: "聖典收藏家", description: "集齊全部 12 張 OMNI-CANON 聖典卡牌" }
+  { id: "ACH-CANON-12", name: "聖典收藏家", description: "集齊全部 12 張 OMNI-CANON 聖典卡牌" },
+  { id: "ACH-ALL", name: "成就大師", description: "集齊所有其他成就徽章" }
 ];
 
 export function findAchievement(id: string): AchievementDef | undefined {

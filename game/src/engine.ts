@@ -18,6 +18,7 @@ import { pullCardId, pullCardIdAtLeast, pullRarity, RARITY_ORDER } from "./gacha
 import { findTalent, heroExpMultiplier, heroMaxHpBonus, talentDiscount, type TalentDef } from "./talents.js";
 import { findRelic, relicTotals, type RelicDef, type RelicSlot } from "./relics.js";
 import { findHeroClass, type HeroClassDef } from "./classes.js";
+import { ACHIEVEMENTS } from "./achievements.js";
 import { DEFAULT_GAME_CONFIG, DIFFICULTY_PRESETS, mergeGameConfig, type Difficulty, type GameConfig, type GameConfigOverride } from "./config.js";
 import { proficiencyRankName } from "./proficiency.js";
 import { buildExpeditions, type ExpeditionDef } from "./expedition.js";
@@ -275,6 +276,9 @@ export class OmniCardGame {
       return;
     }
     this.badges.add(id);
+    if (id !== "ACH-ALL" && ACHIEVEMENTS.every((a) => a.id === "ACH-ALL" || this.badges.has(a.id))) {
+      this.awardBadge("ACH-ALL");
+    }
     this.log.push(`\u6210\u5c31\u5fbd\u7ae0\uff1a${id}（\u672c\u5c40\u50b7\u5bb3 +${this.config.achievementDamageBonus}/\u679a\uff09`);
   }
 
