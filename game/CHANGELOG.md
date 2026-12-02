@@ -1,3 +1,6 @@
+## v1.55.1
+- 設計文件：新增 game/design/SPIRIT-MEMORY-LOOP.md（自我學習記憶閉環設計總覽，含七條加成線/可調參數/持久化/巡檢）；design README 檔案清單更新
+
 ## v1.55.0
 - 商店購買讀取記憶推薦：推薦陣營法色卡牌售價享 shopMemoryFactionDiscount 折扣（預設 0.2，設 0 關閉）；測試 +1
 
