@@ -9,11 +9,14 @@ export interface QuestReward {
   shards?: number;
 }
 
+export type QuestConditionKind = "damage" | "draw" | "embargo" | "win" | "play";
+
 export interface QuestDef {
   id: string;
   name: string;
   description: string;
   reward: QuestReward;
+  condition?: { kind: QuestConditionKind; target: number };
 }
 
 export const STARTER_DECK: readonly string[] = ["OMNI-001", "OMNI-002", "OMNI-003", "DC03-001", "DC03-005"];
@@ -54,11 +57,11 @@ export function findQuest(questId: string): QuestDef {
 }
 
 const DAILY_POOL: readonly QuestDef[] = [
-  { id: "DAILY-DMG", name: "每日輸出", description: "累計造成 20 傷害", reward: { currency: 60 } },
-  { id: "DAILY-DRAW", name: "每日博學", description: "累計抽 10 張牌", reward: { currency: 40, shards: 1 } },
-  { id: "DAILY-EMBARGO", name: "每日封鎖", description: "累計封終 3 層", reward: { shards: 2 } },
-  { id: "DAILY-WIN", name: "每日一勝", description: "贏得 1 場對局", reward: { currency: 100 } },
-  { id: "DAILY-PLAY", name: "每日出牌", description: "打出 5 張卡牌", reward: { currency: 50 } }
+  { id: "DAILY-DMG", name: "每日輸出", description: "累計造成 20 傷害", reward: { currency: 60 }, condition: { kind: "damage", target: 20 } },
+  { id: "DAILY-DRAW", name: "每日博學", description: "累計抽 10 張牌", reward: { currency: 40, shards: 1 }, condition: { kind: "draw", target: 10 } },
+  { id: "DAILY-EMBARGO", name: "每日封鎖", description: "累計封終 3 層", reward: { shards: 2 }, condition: { kind: "embargo", target: 3 } },
+  { id: "DAILY-WIN", name: "每日一勝", description: "贏得 1 場對局", reward: { currency: 100 }, condition: { kind: "win", target: 1 } },
+  { id: "DAILY-PLAY", name: "每日出牌", description: "打出 5 張卡牌", reward: { currency: 50 }, condition: { kind: "play", target: 5 } }
 ];
 
 /** 依日期種子每日輪換 3 個每日任務（可重複完成領獎）。 */

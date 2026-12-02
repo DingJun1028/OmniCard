@@ -27,6 +27,73 @@ describe("quests: beginner quest grants starter deck", () => {
   });
 });
 
+describe("daily quests: condition tracking and auto-completion", () => {
+  it("picks 3 seeded quests and exposes progress", () => {
+    const game = new OmniCardGame({ handSize: 0, deckSize: 1, deckSeed: 1 });
+    const quests = game.dailyQuests(42);
+    expect(quests).toHaveLength(3);
+    for (const q of quests) {
+      expect(q.condition).toBeDefined();
+      const progress = game.questProgress(q.id);
+      expect(progress).not.toBeNull();
+      expect(progress!.current).toBe(0);
+      expect(progress!.target).toBe(q.condition!.target);
+      expect(progress!.completed).toBe(false);
+    }
+    expect(game.questProgress("NEWBIE-001")).toBeNull();
+    expect(game.questProgress("NOPE")).toBeNull();
+  });
+
+  it("auto-completes a daily quest when its condition threshold is reached", () => {
+    const game = new OmniCardGame({
+      handSize: 5,
+      deckSize: 40,
+      deckSeed: 7,
+      startingMana: 10,
+      maxMana: 10,
+      enemyAttackEveryTurns: 99,
+      config: { enemyHp: 100, enemyAttackPower: 0 }
+    });
+    const playQuest = game.dailyQuests(3).find((q) => q.condition?.kind === "play");
+    if (playQuest === undefined) throw new Error("seed 3 must include a play quest");
+    let played = 0;
+    for (let turn = 0; turn < 8 && played < 5 && game.status === "in_progress"; turn += 1) {
+      game.startTurn();
+      game.advancePhase();
+      for (const card of [...game.snapshot().hand]) {
+        if (played >= 5) break;
+        try {
+          game.playCard(card, [1]);
+          played += 1;
+        } catch {
+          // not enough mana this turn; try next card
+        }
+      }
+      game.endTurn();
+    }
+    expect(played).toBe(5);
+    const progress = game.questProgress(playQuest.id);
+    expect(progress!.completed).toBe(true);
+    expect(game.snapshot().completedQuests).toContain(playQuest.id);
+  });
+
+  it("tracks damage progress and persists questStats in save/load", () => {
+    const game = new OmniCardGame({
+      handSize: 0,
+      deckSize: 1,
+      deckSeed: 1,
+      config: { enemyHp: 100, enemyAttackPower: 0, startingHp: 99 }
+    });
+    const dmgQuest = game.dailyQuests(2).find((q) => q.condition?.kind === "damage");
+    expect(dmgQuest).toBeDefined();
+    game.attackEnemy(7);
+    expect(game.questProgress(dmgQuest!.id)!.current).toBe(7);
+    const json = JSON.parse(JSON.stringify(game.toJSON()));
+    const restored = OmniCardGame.fromJSON(json);
+    expect(restored.toJSON().questStats).toEqual(game.toJSON().questStats);
+  });
+});
+
 describe("economy: currencies and guided clear rewards", () => {
   it("purchaseOmniCoins tops up 萬能幣 (purchased) and buyCard spends it", () => {
     const game = new OmniCardGame({ handSize: 0, deckSize: 1, deckSeed: 1 });

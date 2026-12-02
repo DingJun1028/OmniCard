@@ -13,7 +13,7 @@ import { findCardDefAny, ALL_CARDS, shuffle } from "./deck.js";
 import { buildShop, LEVEL_REWARD, priceOfCard, shardCostOfCard } from "./collection.js";
 import { applyEffectToState, enemyAttack, type CombatState } from "./combat.js";
 import { parseEffect } from "./effects.js";
-import { dailyQuests, findQuest, NEWBIE_QUESTS, type QuestDef } from "./quests.js";
+import { dailyQuests, findQuest, NEWBIE_QUESTS, type QuestConditionKind, type QuestDef } from "./quests.js";
 import { DEFAULT_GAME_CONFIG, DIFFICULTY_PRESETS, mergeGameConfig, type Difficulty, type GameConfig, type GameConfigOverride } from "./config.js";
 import { proficiencyRankName } from "./proficiency.js";
 import { buildExpeditions, type ExpeditionDef } from "./expedition.js";
@@ -72,6 +72,7 @@ export class OmniCardGame {
   private currency = 0;
   private shop: string[] = [];
   private readonly completedQuests: string[] = [];
+  private readonly questStats: Record<QuestConditionKind, number> = { damage: 0, draw: 0, embargo: 0, win: 0, play: 0 };
   private readonly proficiencies = new Map<string, { uses: number; level: number }>();
   private activeExpedition: { def: ExpeditionDef; cardId: string; turnsLeft: number } | null = null;
   private bankedMana = 0;
@@ -288,11 +289,13 @@ export class OmniCardGame {
       this.awardBadge("ACH-WIN-01");
       if (this.minHpThisGame <= this.config.startingHp - 10) { this.awardBadge("ACH-COMEBACK"); }
       this.gameStatus = "won";
+      this.tickQuestStat("win");
       this.log.push("勝利：敵方 HP 已歸零");
     } else if (embargo >= this.config.embargoWinThreshold) {
       this.awardBadge("ACH-WIN-01");
       if (this.minHpThisGame <= this.config.startingHp - 10) { this.awardBadge("ACH-COMEBACK"); }
       this.gameStatus = "won";
+      this.tickQuestStat("win");
       this.log.push(`勝利：通訊中斷（敵方封緘 ${embargo} 張達標）`);
     } else if (this.combat.hp <= 0) {
       this.gameStatus = "lost";
@@ -304,6 +307,7 @@ export class OmniCardGame {
       this.awardBadge("ACH-WIN-01");
       if (this.minHpThisGame <= this.config.startingHp - 10) { this.awardBadge("ACH-COMEBACK"); }
       this.gameStatus = "won";
+      this.tickQuestStat("win");
       this.log.push(`勝利：熵減淨化（熵值 ${this.entropy} 達 ${this.config.entropyWin}）`);
     }
   }
@@ -318,6 +322,7 @@ export class OmniCardGame {
     const through = amount - absorbed;
     this.combat.enemyHp -= through;
     this.combat.damageDealt += through;
+    this.tickQuestStat("damage", through);
     const notes = through > 0 ? [`對敵方造成 ${through} 傷害（護甲吸收 ${absorbed}）`] : [`護甲完全吸收 ${absorbed} 傷害`];
     this.log.push(...notes);
     this.checkEnd();
@@ -336,6 +341,7 @@ export class OmniCardGame {
     if (this.config.maxTurns > 0 && this.turn + 1 > this.config.maxTurns) {
       if (this.combat.hp > this.combat.enemyHp) {
         this.gameStatus = "won";
+      this.tickQuestStat("win");
         this.log.push(`\u56de\u5408\u4e0a\u9650\uff1aHP ${this.combat.hp} > \u6575\u65b9 ${this.combat.enemyHp}\uff0c\u52dd\u5229`);
       } else {
         this.gameStatus = "lost";
@@ -458,6 +464,7 @@ export class OmniCardGame {
           const next = this.deck.pop();
           if (next !== undefined) {
             this.hand.push(next);
+            this.tickQuestStat("draw");
             this.log.push(`抽到 ${next}`);
           }
         } else {
@@ -466,6 +473,7 @@ export class OmniCardGame {
         }
       } else {
         this.hand.push(card);
+        this.tickQuestStat("draw");
         this.log.push(`抽到 ${card}`);
       }
     }
@@ -641,6 +649,7 @@ export class OmniCardGame {
         } else if (token.key === "piercing") {
           this.combat.enemyHp -= token.value + this.badgeDamageBonus();
           this.combat.damageDealt += token.value;
+          this.tickQuestStat("damage", token.value);
           notes.push(`貫穿 ${token.value} 傷害（無視護甲）`);
         } else if (token.key === "armor") {
           this.combat.armor += token.value;
@@ -656,6 +665,7 @@ export class OmniCardGame {
           notes.push(`回復 ${token.value} 生命`);
         } else if (token.key === "embargo") {
           this.combat.status["embargo"] = (this.combat.status["embargo"] ?? 0) + token.value;
+          this.tickQuestStat("embargo", token.value);
           notes.push(`封緘敵方 ${token.value} 張（累計 ${this.combat.status["embargo"]}）`);
         } else if (token.key === "lockout_win") {
           const embargo = this.combat.status["embargo"] ?? 0;
@@ -713,6 +723,7 @@ export class OmniCardGame {
     this.lastPlay = { cardId: def.cardId, cost: effectiveCost };
     this.recordUse(def.cardId);
     this.checkEnd();
+    this.tickQuestStat("play");
     return played;
   }
 
@@ -996,6 +1007,11 @@ export class OmniCardGame {
         details: { questId: quest.id }
       });
     }
+    this.grantQuest(quest);
+    return quest;
+  }
+
+  private grantQuest(quest: QuestDef): void {
     this.completedQuests.push(quest.id);
     if (quest.reward.cards !== undefined) {
       for (const cardId of quest.reward.cards) {
@@ -1014,7 +1030,34 @@ export class OmniCardGame {
       this.shards += quest.reward.shards;
       this.log.push(`任務獎勵：+${quest.reward.shards} 碎片`);
     }
-    return quest;
+  }
+
+  private tickQuestStat(kind: QuestConditionKind, amount = 1): void {
+    this.questStats[kind] += amount;
+    for (const quest of this.extraQuests) {
+      if (
+        quest.condition !== undefined &&
+        quest.condition.kind === kind &&
+        !this.completedQuests.includes(quest.id) &&
+        this.questStats[kind] >= quest.condition.target
+      ) {
+        this.grantQuest(quest);
+        this.log.push(`daily quest auto-completed: ${quest.id}`);
+      }
+    }
+  }
+
+  questProgress(questId: string): { current: number; target: number; completed: boolean } | null {
+    const id = questId.trim().toUpperCase();
+    const quest = this.extraQuests.find((q) => q.id === id) ?? NEWBIE_QUESTS.find((q) => q.id === id);
+    if (quest === undefined || quest.condition === undefined) {
+      return null;
+    }
+    return {
+      current: this.questStats[quest.condition.kind],
+      target: quest.condition.target,
+      completed: this.completedQuests.includes(quest.id)
+    };
   }
 
   purchaseOmniCoins(amount: number): void {
@@ -1086,6 +1129,7 @@ export class OmniCardGame {
       shards: this.shards,
       shop: this.shop,
       completedQuests: this.completedQuests,
+      questStats: { ...this.questStats },
       proficiencies: Object.fromEntries(this.proficiencies),
       expedition: this.expedition,
       activeExpedition: this.activeExpedition !== null ? { def: this.activeExpedition.def, cardId: this.activeExpedition.cardId, turnsLeft: this.activeExpedition.turnsLeft } : null,
@@ -1130,6 +1174,9 @@ export class OmniCardGame {
     game.shards = num("shards");
     game.shop = (data["shop"] as string[]) ?? [];
     game.completedQuests.push(...((data["completedQuests"] as string[]) ?? []));
+    for (const [k, v] of Object.entries((data["questStats"] as Record<string, number>) ?? {})) {
+      if (k in game.questStats) game.questStats[k as QuestConditionKind] = v;
+    }
     for (const [k, v] of Object.entries((data["proficiencies"] as Record<string, { uses: number; level: number }>) ?? {})) {
       game.proficiencies.set(k, v);
     }
