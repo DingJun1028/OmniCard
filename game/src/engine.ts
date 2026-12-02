@@ -1082,11 +1082,12 @@ export class OmniCardGame {
         this.awardBadge("ACH-EXP-04");
       }
       this.log.push(`\u51fa\u5f81\u5b8c\u6210\uff1a${def.name} \u7531 ${cardId} \u5e36\u56de\uff0c+${def.reward.currency}\u842c\u80fd\u5e63\uff0c+${def.reward.shards}\u788e\u7247`);
-      if (def.reward.card !== undefined && !this.collection.includes(def.reward.card)) {
-        this.collection.push(def.reward.card);
-        this.shop = this.shop.filter((c) => c !== def.reward.card);
+      const rewardCardId = def.reward.card === "FACTION_GOD" ? (this.faction?.heroGodId ?? "DC05-001") : def.reward.card;
+      if (rewardCardId !== undefined && !this.collection.includes(rewardCardId)) {
+        this.collection.push(rewardCardId);
+        this.shop = this.shop.filter((c) => c !== rewardCardId);
         this.checkCollectionAchievements();
-        this.log.push(`\u51fa\u5f81\u734e\u52f5\u5361\uff1a${def.reward.card}`);
+        this.log.push(`\u51fa\u5f81\u734e\u52f5\u5361\uff1a${rewardCardId}`);
       }
     }
   }

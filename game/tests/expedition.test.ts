@@ -106,3 +106,33 @@ describe("expedition: gating and rewards", () => {
     expect(game.snapshot().badges).toContain("ACH-EXP-04");
   });
 });
+
+describe("EXP-05 hero god trial (主神試煉)", () => {
+  it("rewards the chosen faction's hero god card", async () => {
+    const game = newGame();
+    game.chooseFaction("紫");
+    const def = game.availableExpeditions().find((d) => d.id === "EXP-05");
+    expect(def).toBeDefined();
+    expect(def!.turns).toBe(7);
+    expect(def!.requiredRank).toBe(game.gameConfig.proficiencyMaxLevel);
+    await playToMaxRank(game, "OMNI-001", 4);
+    game.startExpedition("EXP-05", "OMNI-001");
+    for (let t = 0; t < 7; t += 1) {
+      game.endTurn();
+      if (t < 6) game.startTurn();
+    }
+    expect(game.snapshot().collection).toContain("DC05-007"); // 紫 -> 魅魔
+    expect(game.snapshot().currency).toBeGreaterThanOrEqual(1200);
+  });
+
+  it("falls back to DC05-001 when no faction chosen", async () => {
+    const game = newGame();
+    await playToMaxRank(game, "OMNI-001", 4);
+    game.startExpedition("EXP-05", "OMNI-001");
+    for (let t = 0; t < 7; t += 1) {
+      game.endTurn();
+      if (t < 6) game.startTurn();
+    }
+    expect(game.snapshot().collection).toContain("DC05-001");
+  });
+});
