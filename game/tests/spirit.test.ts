@@ -107,3 +107,26 @@ describe("omni spirit: situational awareness", () => {
   });
 
 });
+
+describe("omni spirit: loadout suggestions", () => {
+  it("suggests class, relics and talents when loadout is empty", () => {
+    const game = newGame([], 0);
+    const s = assessSituation(game);
+    expect(s.loadoutHints.length).toBeGreaterThanOrEqual(4);
+    expect(s.loadoutHints.some((h) => h.includes("chooseClass"))).toBe(true);
+    expect(s.loadoutHints.some((h) => h.includes("RELIC-W1"))).toBe(true);
+    expect(spiritGuide(game).some((h) => h.includes("chooseClass"))).toBe(true);
+  });
+
+  it("stops suggesting once class and relics are equipped", () => {
+    const game = new OmniCardGame({ startingMana: 0, handSize: 0, deckSize: 2, deckSeed: 3, startingHand: [], collection: [], currency: 5000 });
+    game.chooseClass("mage");
+    game.equipRelic("RELIC-W1");
+    game.equipRelic("RELIC-A1");
+    game.equipRelic("RELIC-C1");
+    const s = assessSituation(game);
+    expect(s.loadoutHints.some((h) => h.includes("chooseClass"))).toBe(false);
+    expect(s.loadoutHints.some((h) => h.includes("RELIC"))).toBe(false);
+    expect(s.loadoutHints.some((h) => h.includes("buyTalent"))).toBe(true);
+  });
+});

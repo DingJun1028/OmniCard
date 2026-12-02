@@ -84,6 +84,7 @@ export interface SituationAwareness {
   questHints: string[];
   expeditionInProgress: boolean;
   enemyPhaseAhead: boolean;
+  loadoutHints: string[];
   hints: string[];
 }
 
@@ -117,6 +118,22 @@ export function assessSituation(game: OmniCardGame): SituationAwareness {
       }
     }
   }
+  const loadoutHints: string[] = [];
+  if (game.heroClassInfo === null) {
+    loadoutHints.push("尚未選擇職業，請選擇 chooseClass(\"warrior\"/\"mage\"/\"rogue\")。");
+  }
+  if (snap.relics["weapon"] === undefined) {
+    loadoutHints.push("武器槽位空，請考慮 equipRelic(\"RELIC-W1\")。");
+  }
+  if (snap.relics["armor"] === undefined) {
+    loadoutHints.push("護甲槽位空，請考慮 equipRelic(\"RELIC-A1\")。");
+  }
+  if (snap.relics["charm"] === undefined) {
+    loadoutHints.push("護符槽位空，請考慮 equipRelic(\"RELIC-C1\")。");
+  }
+  if (Object.keys(snap.talents).length === 0) {
+    loadoutHints.push("尚未購買天賦，請考慮 buyTalent(\"TALENT-VITA\") 等。");
+  }
   return {
     lethalThreat,
     enemyLethal,
@@ -128,6 +145,7 @@ export function assessSituation(game: OmniCardGame): SituationAwareness {
     questHints,
     expeditionInProgress: snap.expedition !== null,
     enemyPhaseAhead: game.gameConfig.enemyTurnEnabled && snap.phase === "MAIN",
+    loadoutHints,
     hints
   };
 }
@@ -139,6 +157,9 @@ export function spiritGuide(game: OmniCardGame): string[] {
   if (snap.status !== "in_progress") {
     hints.push(snap.status === "won" ? "勝利！恭喜通關。" : "本局已結束，可重新開局挑戰更高關卡。");
     return hints;
+  }
+  for (const h of assessSituation(game).loadoutHints) {
+    hints.push(h);
   }
   if (snap.questsAvailable > 0) {
     hints.push(`有 ${snap.questsAvailable} 個新手任務可完成，完成可獲得新手牌組與獎勵（completeQuest）。`);
