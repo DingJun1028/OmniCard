@@ -1161,6 +1161,22 @@ export class OmniCardGame {
     this.log.push("\u6642\u9593\u56de\u6eaf\uff1a" + cardId + " \u56de\u5230\u624b\u724c\uff0c\u9000\u6cd5\u529b " + cost);
   }
 
+  private memoryShopDiscount(cardId: string): number {
+    const d = this.config.shopMemoryFactionDiscount;
+    if (d <= 0) {
+      return 0;
+    }
+    const rec = spiritRecommendLoadout();
+    if (rec === null || rec.factionId === null) {
+      return 0;
+    }
+    const color = findFaction(rec.factionId)?.color;
+    if (color === undefined) {
+      return 0;
+    }
+    return findCardDefAny(cardId)?.color === color ? Math.min(d, 0.99) : 0;
+  }
+
   buyCard(cardId: string): void {
     const def = findCardDefAny(cardId);
     if (def === undefined) {
@@ -1180,7 +1196,7 @@ export class OmniCardGame {
         details: { cardId: id }
       });
     }
-    const price = Math.max(1, Math.round(priceOfCard(id) * (1 - talentDiscount(this.talents))));
+    const price = Math.max(1, Math.round(priceOfCard(id) * (1 - talentDiscount(this.talents)) * (1 - this.memoryShopDiscount(id))));
     if (this.currency < price) {
       throw new ValidationError({
         code: ValidationErrorCode.GateIdCreateInvalid,

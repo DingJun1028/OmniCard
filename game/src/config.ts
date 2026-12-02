@@ -19,6 +19,7 @@ export interface GameConfig {
   aetherRainEveryTurns: number;
   levelReward: { currency: number; shards: number };
   shopSize: number;
+  shopMemoryFactionDiscount: number;
   proficiencyRankThresholds: readonly number[];
   proficiencyMaxLevel: number;
   proficiencyBonusPerLevel: number;
@@ -79,6 +80,7 @@ export const DEFAULT_GAME_CONFIG: GameConfig = {
   aetherRainEveryTurns: 3,
   levelReward: { currency: 100, shards: 2 },
   shopSize: 5,
+  shopMemoryFactionDiscount: 0.2,
   proficiencyRankThresholds: [10, 100, 1000, 10000, 100000],
   proficiencyMaxLevel: 4,
   proficiencyBonusPerLevel: 1,

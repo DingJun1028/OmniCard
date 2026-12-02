@@ -508,4 +508,44 @@ describe("omni spirit: self-learning memory (永恆覺醒 in gameplay loop)", ()
     expect(g3.currencyAmount).toBe(150);
     resetSpiritMemory();
   });
+
+  it("shop prices discount memory-recommended faction color cards", async () => {
+    const { autoPlayTurn, resetSpiritMemory } = await import("../src/omni-spirit.js");
+    resetSpiritMemory();
+    for (let i = 0; i < 3; i += 1) {
+      const game = new OmniCardGame({
+        handSize: 4, deckSize: 12, deckSeed: 161 + i, startingMana: 3,
+        enemyAttackEveryTurns: 2, config: { enemyHp: 5, enemyAttackPower: 0, startingHp: 30 }
+      });
+      game.chooseFaction("\u8d64");
+      game.chooseClass("warrior");
+      game.completeQuest("NEWBIE-001");
+      let guard = 0;
+      while (game.status === "in_progress" && guard < 30) {
+        try {
+          game.startTurn();
+          game.advancePhase();
+          autoPlayTurn(game);
+          game.endTurn();
+        } catch {
+          break;
+        }
+        guard += 1;
+      }
+    }
+    const g = new OmniCardGame({ handSize: 0, deckSize: 1, deckSeed: 171, currency: 100 });
+    g.chooseFaction("\u8d64");
+    g.buyCard("BASIC-001");
+    expect(g.currencyAmount).toBe(60);
+    g.buyCard("BASIC-002");
+    expect(g.currencyAmount).toBe(10);
+    const g2 = new OmniCardGame({
+      handSize: 0, deckSize: 1, deckSeed: 172, currency: 100,
+      config: { shopMemoryFactionDiscount: 0 }
+    });
+    g2.chooseFaction("\u8d64");
+    g2.buyCard("BASIC-001");
+    expect(g2.currencyAmount).toBe(50);
+    resetSpiritMemory();
+  });
 });
