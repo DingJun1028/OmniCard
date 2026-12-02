@@ -95,4 +95,15 @@ describe("omni spirit: situational awareness", () => {
     expect(assessSituation(game).imbalanceDanger).toBe(true);
   });
 
+  it("reports daily quest progress and hints when one step away", () => {
+    const game = newGame([], 0);
+    const quests = game.dailyQuests(2); // seed 2 includes a damage quest (target 20)
+    const dmg = quests.find((q) => q.condition?.kind === "damage");
+    if (dmg === undefined) throw new Error("seed 2 must include a damage quest");
+    game.attackEnemy(19);
+    const s = assessSituation(game);
+    expect(s.questHints.some((h) => h.includes(`19/${dmg.condition!.target}`))).toBe(true);
+    expect(s.hints.some((h) => h.includes(dmg.name))).toBe(true); // one step away
+  });
+
 });

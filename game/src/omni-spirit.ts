@@ -81,6 +81,7 @@ export interface SituationAwareness {
   imbalanceDanger: boolean;
   entropyNearWin: boolean;
   questsPending: number;
+  questHints: string[];
   expeditionInProgress: boolean;
   enemyPhaseAhead: boolean;
   hints: string[];
@@ -104,6 +105,18 @@ export function assessSituation(game: OmniCardGame): SituationAwareness {
   if (enemyLethal) hints.push("\u654d\u65b9\u5c31\u7d00\uff0c\u53ef\u76f4\u63a5\u8f38\u51fa\u6b7a\u6bb5\uff01");
   if (snap.questsAvailable > 0) hints.push("\u6709\u65b0\u624b\u4efb\u52d9\u53ef\u5b8c\u6210\u9818\u734e\u52f5\u3002");
   if (snap.expedition !== null) hints.push("\u51fa\u5f81\u9032\u884c\u4e2d\uff0c\u5c1a\u672a\u5b8c\u6210\u3002");
+  const questHints: string[] = [];
+  for (const q of game.availableQuests()) {
+    if (q.condition !== undefined) {
+      const p = game.questProgress(q.id);
+      if (p !== null && !p.completed) {
+        questHints.push(`${q.name} ${p.current}/${p.target}`);
+        if (p.target - p.current === 1) {
+          hints.push(`任務「${q.name}」差一步達成！`);
+        }
+      }
+    }
+  }
   return {
     lethalThreat,
     enemyLethal,
@@ -112,6 +125,7 @@ export function assessSituation(game: OmniCardGame): SituationAwareness {
     imbalanceDanger,
     entropyNearWin,
     questsPending: snap.questsAvailable,
+    questHints,
     expeditionInProgress: snap.expedition !== null,
     enemyPhaseAhead: game.gameConfig.enemyTurnEnabled && snap.phase === "MAIN",
     hints

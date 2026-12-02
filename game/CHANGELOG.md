@@ -1,3 +1,6 @@
+## v1.27.0
+- 精靈情境感知增加任務進度：`assessSituation` 新增 `questHints`（各每日任務進度 current/target），差一步達成時給出提示；測試 +1
+
 ## v1.26.0
 - 敍方行動擴充：`drain_mana:N`（奪法力）與 `shield:N`（敍方 enemyArmor 護盾）；CombatState 增加 enemyArmor，隔擊攻擊時優先扣減；附快照存檔還原；測試 +2，設計文件更新
 
