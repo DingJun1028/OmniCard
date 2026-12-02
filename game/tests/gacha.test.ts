@@ -52,6 +52,19 @@ describe("gacha: pull mechanism shares rarity weights with the deck", () => {
   });
 });
 
+describe("gacha pity: every 10-pull guarantees at least one 稀有+ card", () => {
+  it("never returns a 10-pull without a card at or above the pity rarity", () => {
+    const pityIndex = RARITY_ORDER.indexOf(DEFAULT_GAME_CONFIG.gachaPityRarity);
+    const game = new OmniCardGame({ handSize: 0, deckSize: 1, deckSeed: 31, currency: 1_000_000 });
+    for (let p = 0; p < 30; p += 1) {
+      const batch = game.gachaPull(1);
+      expect(batch).toHaveLength(10);
+      const best = Math.max(...batch.map((id) => RARITY_ORDER.indexOf((findCardDefAny(id)?.rarity ?? "普通") as never)));
+      expect(best).toBeGreaterThanOrEqual(pityIndex);
+    }
+  });
+});
+
 describe("rarity is proportional to card strength", () => {
   it("average card power strictly increases with rarity tier", () => {
     const avgPower = (r: string) => {

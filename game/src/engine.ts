@@ -14,7 +14,7 @@ import { buildShop, LEVEL_REWARD, priceOfCard, shardCostOfCard } from "./collect
 import { applyEffectToState, enemyAttack, type CombatState } from "./combat.js";
 import { parseEffect } from "./effects.js";
 import { dailyQuests, findQuest, NEWBIE_QUESTS, type QuestConditionKind, type QuestDef } from "./quests.js";
-import { pullCardId, pullRarity } from "./gacha.js";
+import { pullCardId, pullCardIdAtLeast, pullRarity, RARITY_ORDER } from "./gacha.js";
 import { findTalent, heroExpMultiplier, heroMaxHpBonus, talentDiscount, type TalentDef } from "./talents.js";
 import { DEFAULT_GAME_CONFIG, DIFFICULTY_PRESETS, mergeGameConfig, type Difficulty, type GameConfig, type GameConfigOverride } from "./config.js";
 import { proficiencyRankName } from "./proficiency.js";
@@ -1168,20 +1168,38 @@ export class OmniCardGame {
     }
     this.currency -= cost;
     const pulled: string[] = [];
-    for (let i = 0; i < count * cardsPerPull; i += 1) {
-      let x = (this.deckSeedValue * 7919 + this.pullCounter * 104729) >>> 0;
-      this.pullCounter += 1;
-      const rng = () => {
-        x = (x * 1664525 + 1013904223) >>> 0;
-        return x / 4294967296;
-      };
-      const rarity = pullRarity(rng, this.config);
-      const id = pullCardId(rng, ALL_CARDS, rarity);
-      pulled.push(id);
-      if (!this.collection.includes(id)) {
-        this.collection.push(id);
+    const pityIndex = RARITY_ORDER.indexOf(this.config.gachaPityRarity);
+    const rarityOf = (id: string) => findCardDefAny(id)?.rarity ?? "\u666e\u901a";
+    for (let p = 0; p < count; p += 1) {
+      const batch: string[] = [];
+      for (let i = 0; i < cardsPerPull; i += 1) {
+        let x = (this.deckSeedValue * 7919 + this.pullCounter * 104729) >>> 0;
+        this.pullCounter += 1;
+        const rng = () => {
+          x = (x * 1664525 + 1013904223) >>> 0;
+          return x / 4294967296;
+        };
+        const rarity = pullRarity(rng, this.config);
+        batch.push(pullCardId(rng, ALL_CARDS, rarity));
       }
-      this.log.push(`抽卡：${id} (${rarity})`);
+      const bestIndex = Math.max(...batch.map((id) => RARITY_ORDER.indexOf(rarityOf(id) as never)));
+      if (bestIndex < pityIndex && pityIndex >= 0) {
+        let x = (this.deckSeedValue * 7919 + this.pullCounter * 104729) >>> 0;
+        this.pullCounter += 1;
+        const rng = () => {
+          x = (x * 1664525 + 1013904223) >>> 0;
+          return x / 4294967296;
+        };
+        batch[batch.length - 1] = pullCardIdAtLeast(rng, ALL_CARDS, this.config, this.config.gachaPityRarity);
+        this.log.push("保底：本次十連至少至少" + this.config.gachaPityRarity + "以上");
+      }
+      for (const id of batch) {
+        pulled.push(id);
+        if (!this.collection.includes(id)) {
+          this.collection.push(id);
+        }
+        this.log.push(`抽卡：${id} (${rarityOf(id)})`);
+      }
     }
     this.checkCollectionAchievements();
     this.log.push(`抽卡 x${count} 完成：-${cost} 萬能幣，現 ${this.currency}`);

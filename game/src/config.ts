@@ -45,6 +45,7 @@ export interface GameConfig {
   rarityWeight: Record<CardRarity, number>;
   gachaCostPerPull: number;
   gachaCardsPerPull: number;
+  gachaPityRarity: CardRarity;
   heroExpPerWin: number;
   heroExpPerQuest: number;
   heroExpPerExpedition: number;
@@ -100,6 +101,7 @@ export const DEFAULT_GAME_CONFIG: GameConfig = {
   rarityWeight: { "普通": 8, "稀有": 6, "貴重": 4, "聖骸": 2, "聖典": 1 },
   gachaCostPerPull: 100,
   gachaCardsPerPull: 10,
+  gachaPityRarity: "稀有",
   heroExpPerWin: 50,
   heroExpPerQuest: 20,
   heroExpPerExpedition: 40,

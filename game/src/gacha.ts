@@ -37,6 +37,28 @@ export function pullCardId(
   return (pick ?? catalog[0]!).cardId;
 }
 
+export function pullCardIdAtLeast(
+  rng: () => number,
+  catalog: readonly OmniCardDef[],
+  config: GameConfig,
+  minRarity: CardRarity
+): string {
+  const minIndex = RARITY_ORDER.indexOf(minRarity);
+  const tier = RARITY_ORDER.slice(Math.max(0, minIndex));
+  const weights = tier.map((r) => config.rarityWeight[r]);
+  const total = weights.reduce((a, b) => a + b, 0);
+  let x = rng() * total;
+  let rarity = tier[tier.length - 1]!;
+  for (let i = 0; i < tier.length; i += 1) {
+    x -= weights[i]!;
+    if (x < 0) {
+      rarity = tier[i]!;
+      break;
+    }
+  }
+  return pullCardId(rng, catalog, rarity);
+}
+
 const EFFECT_POWER: Record<string, number> = {
   damage: 1,
   piercing: 1,
