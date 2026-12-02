@@ -1,3 +1,6 @@
+## v1.47.0
+- 精靈記憶持久化：新增 exportSpiritMemory / loadSpiritMemory（存檔導出/載入，非法 JSON 安全拒絕），spiritMemoryStats 露出 awakeningLevelName，spiritGuide 顯示覺醒等級行；測試 +1
+
 ## v1.46.0
 - 精靈自主動輸出自我學習建議行（基於歷史對戰記錄勝率推薦最佳陣營+职業配置）；測試 +1
 

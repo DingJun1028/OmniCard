@@ -200,4 +200,50 @@ describe("omni spirit: self-learning memory (永恆覺醒 in gameplay loop)", ()
     resetSpiritMemory();
     expect(spiritMemoryStats().sampleCount).toBe(0);
   });
+
+  it("spirit memory persists via export/load and guide shows awakening level", async () => {
+    const { autoPlayTurn, spiritGuide, spiritMemoryStats, exportSpiritMemory, loadSpiritMemory, resetSpiritMemory } = await import("../src/omni-spirit.js");
+    resetSpiritMemory();
+    for (let i = 0; i < 3; i += 1) {
+      const game = new OmniCardGame({
+        handSize: 4, deckSize: 12, deckSeed: 31 + i, startingMana: 3,
+        enemyAttackEveryTurns: 2, config: { enemyHp: 5, enemyAttackPower: 0, startingHp: 30 }
+      });
+      game.chooseFaction("\u8d64");
+      game.chooseClass("warrior");
+      game.completeQuest("NEWBIE-001");
+      let guard = 0;
+      while (game.status === "in_progress" && guard < 30) {
+        try {
+          game.startTurn();
+          game.advancePhase();
+          autoPlayTurn(game);
+          game.endTurn();
+        } catch {
+          break;
+        }
+        guard += 1;
+      }
+    }
+    expect(spiritMemoryStats().sampleCount).toBeGreaterThanOrEqual(3);
+    const saved = exportSpiritMemory();
+    resetSpiritMemory();
+    expect(spiritMemoryStats().sampleCount).toBe(0);
+    expect(loadSpiritMemory(saved)).toBe(true);
+    expect(spiritMemoryStats().sampleCount).toBeGreaterThanOrEqual(3);
+    expect(spiritMemoryStats().awakeningLevelName).toBe("dormant");
+    expect(loadSpiritMemory("{bad json")).toBe(false);
+    expect(loadSpiritMemory(JSON.stringify({ samples: "x", wins: 0, byConfig: {} }))).toBe(false);
+    expect(spiritMemoryStats().sampleCount).toBeGreaterThanOrEqual(3);
+    const g2 = new OmniCardGame({
+      handSize: 4, deckSize: 12, deckSeed: 41, startingMana: 3,
+      config: { enemyHp: 20, enemyAttackPower: 1, startingHp: 30 }
+    });
+    g2.completeQuest("NEWBIE-001");
+    g2.startTurn();
+    const hints = spiritGuide(g2);
+    expect(hints.some((h) => h.includes("\u89ba\u9192\u7b49\u7d1a"))).toBe(true);
+    expect(hints.some((h) => h.includes("FANG-RED"))).toBe(true);
+    resetSpiritMemory();
+  });
 });
