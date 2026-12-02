@@ -92,6 +92,8 @@ const played = game.playCard("OMNI-001", [1, 2]);  // 選擇 1 → 其子選擇 
 | 3 | 大師 | 1000 |
 | 4 | 典範 | 10000 |
 
+進階標準為 10 / 100 / 1000 / 10000 / 100000 出戰次數（`proficiencyRankThresholds`，上限封頂於最高頭銜 典範）。
+
 可用 `game.proficiencyOf(id)` / `game.proficiencyRank(id)` 查詢；門檻與加成集中在 `config.ts`（`proficiencyRankThresholds` / `proficiencyBonusPerLevel` / `proficiencyMaxLevel`）。
 
 ## 7. 出征（耐玩度）
