@@ -265,6 +265,13 @@ export class OmniCardGame {
     this.log.push(`\u6210\u5c31\u5fbd\u7ae0\uff1a${id}（\u672c\u5c40\u50b7\u5bb3 +${this.config.achievementDamageBonus}/\u679a\uff09`);
   }
 
+  private checkCollectionAchievements(): void {
+    const canonIds = ALL_CARDS.filter((c) => c.cardId.startsWith("DC03-")).map((c) => c.cardId);
+    if (canonIds.length > 0 && canonIds.every((id) => this.collection.includes(id))) {
+      this.awardBadge("ACH-CANON-12");
+    }
+  }
+
   get badgesEarned(): readonly string[] {
     return [...this.badges];
   }
@@ -802,10 +809,14 @@ export class OmniCardGame {
       this.activeExpedition = null;
       this.currency += def.reward.currency;
       this.shards += def.reward.shards;
+      if (def.id === "EXP-04") {
+        this.awardBadge("ACH-EXP-04");
+      }
       this.log.push(`\u51fa\u5f81\u5b8c\u6210\uff1a${def.name} \u7531 ${cardId} \u5e36\u56de\uff0c+${def.reward.currency}\u842c\u80fd\u5e63\uff0c+${def.reward.shards}\u788e\u7247`);
       if (def.reward.card !== undefined && !this.collection.includes(def.reward.card)) {
         this.collection.push(def.reward.card);
         this.shop = this.shop.filter((c) => c !== def.reward.card);
+        this.checkCollectionAchievements();
         this.log.push(`\u51fa\u5f81\u734e\u52f5\u5361\uff1a${def.reward.card}`);
       }
     }
@@ -887,6 +898,7 @@ export class OmniCardGame {
     this.currency -= price;
     this.collection.push(id);
     this.shop = this.shop.filter((c) => c !== id);
+    this.checkCollectionAchievements();
     this.log.push(`購買 ${def.name}（${id}，稀有度 ${def.rarity ?? "普通"}，元素 ${def.color ?? "無"}）：-${price} 萬能幣，現 ${this.currency}`);
   }
 
@@ -921,6 +933,7 @@ export class OmniCardGame {
     this.shards -= cost;
     this.collection.push(id);
     this.shop = this.shop.filter((c) => c !== id);
+    this.checkCollectionAchievements();
     this.log.push(`合成 ${def.name}（${id}，稀有度 ${def.rarity ?? "普通"}，元素 ${def.color ?? "無"}）：-${cost} 碎片，現 ${this.shards}`);
   }
 
@@ -938,6 +951,7 @@ export class OmniCardGame {
     if (rewardCard !== undefined) {
       this.collection.push(rewardCard);
       this.shop = this.shop.filter((c) => c !== rewardCard);
+      this.checkCollectionAchievements();
       this.log.push(`引導通關獎勵：獲得卡牌 ${rewardCard}`);
     }
     this.log.push(`關卡完成：+${LEVEL_REWARD.currency} 萬能幣，+${LEVEL_REWARD.shards} 萬能卡牌碎片（現 ${this.currency} 幣 / ${this.shards} 碎片）`);
@@ -989,6 +1003,7 @@ export class OmniCardGame {
           this.collection.push(cardId);
         }
       }
+      this.checkCollectionAchievements();
       this.log.push(`任務完成【${quest.name}】：獲得新手牌組 ${quest.reward.cards.join(", ")}`);
     }
     if (quest.reward.currency !== undefined) {

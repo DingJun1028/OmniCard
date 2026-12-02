@@ -5,6 +5,17 @@ import { ALL_CARDS } from "../src/deck.js";
 import { buildShop, LEVEL_REWARD, priceOfCard, rarityOfCard, shardCostOfCard, SHOP_SIZE } from "../src/collection.js";
 import { ValidationError } from "../../src/index.js";
 
+describe("achievements: badges", () => {
+  it("grants ACH-CANON-12 once all 12 OMNI-CANON cards are owned", () => {
+    const canonIds = ALL_CARDS.filter((c) => c.cardId.startsWith("DC03-")).map((c) => c.cardId);
+    expect(canonIds).toHaveLength(12);
+    const game = new OmniCardGame({ collection: [...canonIds.slice(0, 11)], currency: 10000 });
+    expect(game.badgesEarned).not.toContain("ACH-CANON-12");
+    game.buyCard(canonIds[11]!);
+    expect(game.badgesEarned).toContain("ACH-CANON-12");
+  });
+});
+
 describe("collection: fixed rarity and color", () => {
   it("rarity and color come from the card definition, not from drawing", () => {
     expect(rarityOfCard("JAK-ART-01")).toBe("聖骸");

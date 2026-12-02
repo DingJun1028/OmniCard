@@ -103,5 +103,6 @@ describe("expedition: gating and rewards", () => {
     expect(game.snapshot().currency).toBe(before + 800);
     expect(game.snapshot().shards).toBe(12);
     expect(game.snapshot().collection).toContain("DC03-010");
+    expect(game.snapshot().badges).toContain("ACH-EXP-04");
   });
 });
