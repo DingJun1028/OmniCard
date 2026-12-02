@@ -1,3 +1,6 @@
+## v1.37.0
+- 陣營對決 playtest：十大陣營各 10 局 autoPlay 全勝，SelfAwakeningMonitor 記錄/推議最佳陣營；測試 +1，PLAYTEST-RESULTS.md 記錄
+
 ## v1.36.0
 - 陣營專屬成就徽章：ACH-FANG（選擇陣營）與 ACH-FANG-03（陣營 3 勝）；factionWins 存檔還原；ACH-ALL 測試動態列舉；測試 +1
 
