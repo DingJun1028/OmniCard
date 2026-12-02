@@ -1,39 +1,38 @@
-import { execFileSync } from "node:child_process";
+#!/usr/bin/env node
 import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
+import { execFileSync } from "node:child_process";
 import semver from "semver";
 
-const root = join(dirname(fileURLToPath(import.meta.url)), "..");
+const packageJson = JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8"));
+const version = packageJson.version;
 
-const pkg = JSON.parse(readFileSync(join(root, "package.json"), "utf8"));
-
-let tags = [];
-try {
-  const out = execFileSync("git", ["tag", "--list"], { cwd: root, encoding: "utf8" });
-  tags = out.split("\n").map((tag) => tag.trim()).filter((tag) => tag.length > 0);
-} catch {
-  console.log("check-release-version: SKIP (git is not available or this is not a git repository)");
-  process.exit(0);
-}
-
-const versionTags = tags
-  .map((tag) => ({ tag, version: semver.clean(tag) }))
-  .filter((entry) => entry.version !== null)
-  .sort((a, b) => semver.rcompare(a.version, b.version));
-
-if (versionTags.length === 0) {
-  console.log("check-release-version: SKIP (no version tags found)");
-  process.exit(0);
-}
-
-const latest = versionTags[0];
-if (!semver.eq(pkg.version, latest.version)) {
-  console.error(
-    `check-release-version: FAILED — package.json version "${pkg.version}" does not match ` +
-      `the latest git tag "${latest.tag}" (${latest.version})`
-  );
+if (!semver.valid(version)) {
+  console.error(`package.json version "${version}" is not valid semver.`);
   process.exit(1);
 }
 
-console.log(`check-release-version: OK (package.json ${pkg.version} === tag ${latest.tag})`);
+let tags = [];
+try {
+  const out = execFileSync("git", ["tag", "--list", "v*"], { encoding: "utf8" });
+  tags = out.split("\n").map((t) => t.trim()).filter(Boolean);
+} catch {
+  console.log("No git tags found; skipping tag comparison.");
+  process.exit(0);
+}
+
+const tagVersions = tags
+  .map((tag) => tag.slice(1))
+  .filter((v) => semver.valid(v))
+  .sort(semver.rcompare);
+
+const latestTag = tagVersions[0];
+if (latestTag === undefined) {
+  console.log("No semver git tags found; skipping tag comparison.");
+  process.exit(0);
+}
+
+if (semver.neq(version, latestTag)) {
+  console.error(`Version mismatch: package.json is ${version} but latest git tag is v${latestTag}.`);
+  process.exit(1);
+}
+console.log(`Version OK: package.json ${version} matches git tag v${latestTag}.`);

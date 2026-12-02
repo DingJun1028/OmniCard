@@ -1,34 +1,44 @@
-import type { ValidationError } from "../errors/validation-error.js";
+export interface GitHubAnnotationLocation {
+  file?: string;
+  line?: number;
+  column?: number;
+  path?: string;
+}
 
-function escapeAnnotationData(value: string): string {
+function escapeData(value: string): string {
   return value.replace(/%/g, "%25").replace(/\r/g, "%0D").replace(/\n/g, "%0A");
 }
 
-function escapeAnnotationProperty(value: string): string {
-  return escapeAnnotationData(value).replace(/:/g, "%3A").replace(/,/g, "%2C");
+function escapeProperty(value: string): string {
+  return escapeData(value).replace(/,/g, "%2C").replace(/:/g, "%3A");
 }
 
-export function formatGitHubErrorAnnotation(error: ValidationError): string {
-  const properties: string[] = [];
-  const location = error.location;
-  if (location !== undefined) {
-    if (location.file !== undefined) {
-      properties.push(`file=${escapeAnnotationProperty(location.file)}`);
-    }
-    if (location.line !== undefined) {
-      properties.push(`line=${location.line}`);
-    }
-    if (location.column !== undefined) {
-      properties.push(`col=${location.column}`);
-    }
-    if (location.path !== undefined) {
-      properties.push(`path=${escapeAnnotationProperty(location.path)}`);
-    }
+export function formatGitHubAnnotation(
+  level: "error" | "warning" | "notice",
+  message: string,
+  location?: GitHubAnnotationLocation
+): string {
+  const props: string[] = [];
+  if (location?.file !== undefined) {
+    props.push(`file=${escapeProperty(location.file)}`);
   }
-  properties.push(`title=${escapeAnnotationProperty(`${error.code}: ${error.title}`)}`);
-  return `::error ${properties.join(",")}::${escapeAnnotationData(error.message)}`;
+  if (location?.line !== undefined) {
+    props.push(`line=${location.line}`);
+  }
+  if (location?.column !== undefined) {
+    props.push(`col=${escapeProperty(String(location.column))}`);
+  }
+  if (location?.path !== undefined) {
+    props.push(`path=${escapeProperty(location.path)}`);
+  }
+  const prefix = props.length > 0 ? `${props.join(",")}::` : "";
+  return `::${level} ${prefix}${escapeData(message)}`;
 }
 
-export function formatGitHubAnnotations(errors: readonly ValidationError[]): string[] {
-  return errors.map((error) => formatGitHubErrorAnnotation(error));
+export function formatGitHubError(message: string, location?: GitHubAnnotationLocation): string {
+  return formatGitHubAnnotation("error", message, location);
+}
+
+export function formatGitHubWarning(message: string, location?: GitHubAnnotationLocation): string {
+  return formatGitHubAnnotation("warning", message, location);
 }

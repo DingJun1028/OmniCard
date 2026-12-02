@@ -1,0 +1,58 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`diff fixtures > loads and snapshots "context-diff" 1`] = `
+"diff --git a/before.txt b/after.txt
+index a3fb829..7f9eb3b 100644
+--- a/before.txt
++++ b/after.txt
+@@ -1,6 +1,7 @@
+ alpha
+-beta
++BETA
+ gamma
+ delta
+-epsilon
++EPSILON
+ zeta
++eta
+"
+`;
+
+exports[`diff fixtures > loads and snapshots "multiple-hunks" 1`] = `
+"diff --git a/before.txt b/after.txt
+index bea6346..e32a412 100644
+--- a/before.txt
++++ b/after.txt
+@@ -1,4 +1,4 @@
+-one
++ONE
+ two
+ three
+ four
+@@ -12,4 +12,4 @@ eleven
+ twelve
+ thirteen
+ fourteen
+-fifteen
++FIFTEEN
+"
+`;
+
+exports[`diff fixtures > loads and snapshots "trailing-newline" 1`] = `
+"diff --git a/before.txt b/after.txt
+index b0e73ba..076ea4c 100644
+--- a/before.txt
++++ b/after.txt
+@@ -1,6 +1,6 @@
+ alpha
+-beta
++BETA
+ gamma
+ delta
+ epsilon
+-zeta
+\\ No newline at end of file
++zeta!
+\\ No newline at end of file
+"
+`;

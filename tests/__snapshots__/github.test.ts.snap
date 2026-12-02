@@ -1,0 +1,30 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`renderGitHubSummary > renders pass/fail/skip entries with details and diff blocks 1`] = `
+"## ✅ Choice Gate Report
+
+- ✅ **Gate IDs** — PASS
+- ❌ **Choice Tree** — FAIL
+- ⏭️ **Git Compat** — SKIP
+- ❌ **Diff** — FAIL
+
+**Total:** 4 | ✅ 1 | ❌ 2 | ⏭️ 1
+
+<details>
+<summary>❌ Failure details</summary>
+
+### Choice Tree
+
+cycle detected
+
+### Diff
+
+\`\`\`diff
+@@ -1 +1 @@
+-a
++b
+\`\`\`
+
+</details>
+"
+`;

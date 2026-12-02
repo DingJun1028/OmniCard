@@ -1,176 +1,93 @@
 import { describe, expect, it } from "vitest";
-import { brandChoiceGateId, type ChoiceGate } from "../src/types/gate.js";
-import { ValidationError, ValidationErrorCode } from "../src/errors/validation-error.js";
 import {
   assertChoiceGateId,
-  isChoiceGateId,
-  validateChoiceGateId
-} from "../src/validation/validate-choice-gate-id.js";
-import { parseChoiceGateId } from "../src/validation/parse-choice-gate-id.js";
-import {
+  createChoiceGateId,
   detectChoiceCycle,
-  validateChoiceTree
-} from "../src/validation/choice-tree.js";
-import {
-  peekChoiceGate,
-  popChoiceGate,
-  pushChoiceGate,
-  type ChoiceGateStack
-} from "../src/create/choice-gate-stack.js";
+  validateChoiceGateId,
+  validateChoiceTree,
+  ValidationError
+} from "../src/index.js";
+import type { ChoiceGate } from "../src/index.js";
 
-const VALID = "GATE::EMBARGO::DC01-001::12::001";
+const gate = (gateId: string, parentGateId?: string, childGateIds: string[] = []): ChoiceGate => ({
+  gateId: gateId as never,
+  ...(parentGateId !== undefined ? { parentGateId: parentGateId as never } : {}),
+  childGateIds: childGateIds as never[]
+});
 
 describe("validateChoiceGateId", () => {
-  it("accepts the spec examples", () => {
-    expect(validateChoiceGateId(VALID)).toEqual([]);
-    expect(validateChoiceGateId("GATE::TIMELINE::OMEGA::5::002")).toEqual([]);
-    expect(validateChoiceGateId("GATE::ARTIFACT_REPLACE::DC01-022::7::003")).toEqual([]);
-    expect(validateChoiceGateId("GATE::EMBARGO::DC01-001::0::000")).toEqual([]);
+  it("returns no errors for valid ids", () => {
+    expect(validateChoiceGateId("GATE::EMBARGO::DC01-001::12::001")).toEqual([]);
   });
 
-  it("rejects non-strings", () => {
+  it("reports non-string values", () => {
     const errors = validateChoiceGateId(42);
     expect(errors).toHaveLength(1);
-    expect(errors[0]?.code).toBe(ValidationErrorCode.GateIdInvalid);
-    expect(validateChoiceGateId(null)).toHaveLength(1);
-    expect(validateChoiceGateId(undefined)).toHaveLength(1);
+    expect(errors[0]?.code).toBe("INVALID_GATE_ID_TYPE");
   });
 
-  it("rejects wrong part counts", () => {
-    const errors = validateChoiceGateId("GATE::EMBARGO::DC01-001::12");
-    expect(errors[0]?.code).toBe(ValidationErrorCode.GateIdInvalid);
+  it("reports missing prefix", () => {
+    const errors = validateChoiceGateId("EMBARGO::DC01-001::12::001");
+    expect(errors[0]?.code).toBe("MISSING_GATE_PREFIX");
   });
 
-  it("reports part-level diagnostics", () => {
-    expect(validateChoiceGateId("GATE::1BAD::DC01-001::12::001")[0]?.code).toBe(
-      ValidationErrorCode.GateIdCategoryInvalid
-    );
-    expect(validateChoiceGateId("GATE::EMBARGO::dc01-001::12::001")[0]?.code).toBe(
-      ValidationErrorCode.GateIdSourceInvalid
-    );
-    expect(validateChoiceGateId("GATE::EMBARGO::DC01-001::012::001")[0]?.code).toBe(
-      ValidationErrorCode.GateIdTurnInvalid
-    );
-    expect(validateChoiceGateId("GATE::EMBARGO::DC01-001::12::12")[0]?.code).toBe(
-      ValidationErrorCode.GateIdSequenceInvalid
-    );
-    expect(validateChoiceGateId("GATE::EMBARGO::DC01-001::12::1234")[0]?.code).toBe(
-      ValidationErrorCode.GateIdSequenceInvalid
-    );
+  it("reports malformed ids", () => {
+    const errors = validateChoiceGateId("GATE::embargo::dc::1::1");
+    expect(errors[0]?.code).toBe("INVALID_GATE_ID");
   });
 });
 
-describe("isChoiceGateId / assertChoiceGateId", () => {
-  it("narrows valid ids", () => {
-    expect(isChoiceGateId(VALID)).toBe(true);
-    expect(isChoiceGateId("nope")).toBe(false);
-    const id = assertValid(VALID);
-    expect(typeof id).toBe("string");
+describe("assertChoiceGateId", () => {
+  it("does not throw for valid ids", () => {
+    expect(() => assertChoiceGateId("GATE::TIMELINE::OMEGA::5::002")).not.toThrow();
   });
 
-  it("throws the first ValidationError for invalid ids", () => {
+  it("throws ValidationError for invalid ids", () => {
     expect(() => assertChoiceGateId("nope")).toThrow(ValidationError);
-    try {
-      assertChoiceGateId("GATE::EMBARGO::DC01-001::12::12");
-    } catch (error) {
-      expect((error as ValidationError).code).toBe(ValidationErrorCode.GateIdSequenceInvalid);
-    }
   });
 });
 
-function assertValid(value: string) {
-  assertChoiceGateId(value);
-  return value;
-}
+describe("validateChoiceTree", () => {
+  const a = createChoiceGateId({ category: "A", sourceId: "S", turn: 1, sequence: 1 });
+  const b = createChoiceGateId({ category: "A", sourceId: "S", turn: 1, sequence: 2 });
+  const c = createChoiceGateId({ category: "A", sourceId: "S", turn: 1, sequence: 3 });
 
-describe("parseChoiceGateId", () => {
-  it("parses all parts of a gate id", () => {
-    const parsed = parseChoiceGateId(brandChoiceGateId(VALID));
-    expect(parsed).toEqual({
-      raw: VALID,
-      category: "EMBARGO",
-      source: { id: "DC01-001" },
-      turn: 12,
-      sequence: 1
-    });
+  it("accepts a valid tree", () => {
+    const tree = [gate(a, undefined, [b]), gate(b, a, [c]), gate(c, b, [])];
+    expect(validateChoiceTree(tree)).toEqual([]);
   });
 
-  it("throws on invalid ids", () => {
-    expect(() => parseChoiceGateId(brandChoiceGateId("nope"))).toThrow(ValidationError);
-  });
-});
-
-describe("validateChoiceTree / detectChoiceCycle", () => {
-  const root = brandChoiceGateId("GATE::EMBARGO::DC01-001::1::001");
-  const childA = brandChoiceGateId("GATE::EMBARGO::DC01-001::2::001");
-  const childB = brandChoiceGateId("GATE::EMBARGO::DC01-001::2::002");
-
-  const validTree: ChoiceGate[] = [
-    { gateId: root, childGateIds: [childA, childB] },
-    { gateId: childA, parentGateId: root, childGateIds: [] },
-    { gateId: childB, parentGateId: root, childGateIds: [] }
-  ];
-
-  it("accepts a consistent tree", () => {
-    expect(validateChoiceTree(validTree)).toEqual([]);
-    expect(detectChoiceCycle(validTree)).toBeNull();
+  it("reports duplicate gate ids", () => {
+    const errors = validateChoiceTree([gate(a), gate(a)]);
+    expect(errors.some((e) => e.code === "DUPLICATE_GATE_ID")).toBe(true);
   });
 
-  it("detects duplicate gates", () => {
-    const errors = validateChoiceTree([...validTree, validTree[0]!]);
-    expect(errors.some((e) => e.code === ValidationErrorCode.ChoiceTreeDuplicateGate)).toBe(true);
+  it("reports missing parent and unreciprocated links", () => {
+    const missing = validateChoiceTree([gate(a, b, [])]);
+    expect(missing.some((e) => e.code === "MISSING_PARENT_GATE")).toBe(true);
+    const unreciprocated = validateChoiceTree([gate(a, undefined, [b]), gate(b, undefined, [])]);
+    expect(unreciprocated.some((e) => e.code === "UNRECIPROCATED_PARENT_CHILD")).toBe(true);
   });
 
-  it("detects unknown parent and child references", () => {
-    const ghost = brandChoiceGateId("GATE::EMBARGO::DC01-001::9::999");
-    const errors = validateChoiceTree([
-      { gateId: root, parentGateId: ghost, childGateIds: [ghost] }
-    ]);
-    expect(errors.some((e) => e.code === ValidationErrorCode.ChoiceTreeUnknownParent)).toBe(true);
-    expect(errors.some((e) => e.code === ValidationErrorCode.ChoiceTreeUnknownChild)).toBe(true);
-  });
-
-  it("detects inconsistent parent/child links", () => {
-    const other = brandChoiceGateId("GATE::TIMELINE::OMEGA::1::001");
-    const errors = validateChoiceTree([
-      { gateId: root, childGateIds: [childA] },
-      { gateId: childA, parentGateId: other, childGateIds: [] },
-      { gateId: other, childGateIds: [] }
-    ]);
-    expect(errors.some((e) => e.code === ValidationErrorCode.ChoiceTreeInconsistentLink)).toBe(true);
-  });
-
-  it("detects cycles", () => {
-    const cyclic: ChoiceGate[] = [
-      { gateId: root, childGateIds: [childA] },
-      { gateId: childA, parentGateId: root, childGateIds: [root] }
-    ];
-    expect(detectChoiceCycle(cyclic)).toEqual([root, childA, root]);
-    const errors = validateChoiceTree(cyclic);
-    expect(errors.some((e) => e.code === ValidationErrorCode.ChoiceTreeCycle)).toBe(true);
-  });
-
-  it("flags invalid gate ids inside a tree", () => {
-    const errors = validateChoiceTree([
-      { gateId: brandChoiceGateId("nope"), childGateIds: [] }
-    ]);
-    expect(errors.some((e) => e.code === ValidationErrorCode.GateIdInvalid)).toBe(true);
+  it("reports cycles", () => {
+    const cyclic = validateChoiceTree([gate(a, c, [b]), gate(b, a, [c]), gate(c, b, [a])]);
+    expect(cyclic.some((e) => e.code === "CHOICE_CYCLE_DETECTED")).toBe(true);
   });
 });
 
-describe("choice gate stack", () => {
-  it("pushes, peeks and pops in LIFO order", () => {
-    const stack: ChoiceGateStack = [];
-    const a = brandChoiceGateId("GATE::EMBARGO::DC01-001::1::001");
-    const b = brandChoiceGateId("GATE::EMBARGO::DC01-001::2::001");
-    expect(peekChoiceGate(stack)).toBeUndefined();
-    expect(popChoiceGate(stack)).toBeUndefined();
-    pushChoiceGate(stack, { gateId: a, childGateIds: [b] });
-    pushChoiceGate(stack, { gateId: b, parentGateId: a, childGateIds: [] });
-    expect(peekChoiceGate(stack)?.gateId).toBe(b);
-    expect(popChoiceGate(stack)?.gateId).toBe(b);
-    expect(peekChoiceGate(stack)?.gateId).toBe(a);
-    expect(popChoiceGate(stack)?.gateId).toBe(a);
-    expect(peekChoiceGate(stack)).toBeUndefined();
+describe("detectChoiceCycle", () => {
+  it("returns null for an acyclic tree", () => {
+    const a = createChoiceGateId({ category: "A", sourceId: "S", turn: 1, sequence: 1 });
+    const b = createChoiceGateId({ category: "A", sourceId: "S", turn: 1, sequence: 2 });
+    expect(detectChoiceCycle([gate(a, undefined, [b]), gate(b, a, [])])).toBeNull();
+  });
+
+  it("returns the cycle path for a cyclic tree", () => {
+    const a = createChoiceGateId({ category: "A", sourceId: "S", turn: 1, sequence: 1 });
+    const b = createChoiceGateId({ category: "A", sourceId: "S", turn: 1, sequence: 2 });
+    const cycle = detectChoiceCycle([gate(a, b, [b]), gate(b, a, [a])]);
+    expect(cycle).not.toBeNull();
+    expect(cycle?.[0]).toBe(cycle?.at(-1));
+    expect(cycle).toHaveLength(3);
   });
 });

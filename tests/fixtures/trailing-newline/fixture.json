@@ -1,5 +1,1 @@
-{
-  "name": "Trailing Newline",
-  "gitCompatible": true,
-  "contextLines": 3
-}
+{"name": "Trailing Newline", "gitCompatible": true, "contextLines": 3}

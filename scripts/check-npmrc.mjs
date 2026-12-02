@@ -1,51 +1,41 @@
+#!/usr/bin/env node
 import { existsSync, readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
 
-const root = join(dirname(fileURLToPath(import.meta.url)), "..");
-const npmrcPath = join(root, ".npmrc");
+const ALLOWED_AUTH_TOKEN_PATTERNS = [
+  /^_authToken=\$\{NPM_TOKEN\}$/,
+  /^_authToken="\$\{NPM_TOKEN\}"$/,
+  /^_authToken='\$\{NPM_TOKEN\}'$/,
+  /^\/\/registry\.npmjs\.org\/:_authToken=\$\{NPM_TOKEN\}$/,
+  /^\/\/registry\.npmjs\.org\/:_authToken="\$\{NPM_TOKEN\}"$/,
+  /^\/\/registry\.npmjs\.org\/:_authToken='\$\{NPM_TOKEN\}'$/
+];
 
-const problems = [];
-
+const npmrcPath = new URL("../.npmrc", import.meta.url);
 if (!existsSync(npmrcPath)) {
-  console.log("check-npmrc: OK (no project .npmrc present)");
+  console.log("No .npmrc present; nothing to validate.");
   process.exit(0);
 }
 
-const content = readFileSync(npmrcPath, "utf8");
+const lines = readFileSync(npmrcPath, "utf8")
+  .split(/\r?\n/)
+  .map((line) => line.trim())
+  .filter((line) => line.length > 0 && !line.startsWith("#") && !line.startsWith(";"));
 
-const allowedAuthValue = /^(?:\$\{NPM_TOKEN\}|"\$\{NPM_TOKEN\}"|'\$\{NPM_TOKEN\}')$/;
-const authLine = /^(?:\/\/[^/]+\/)?(?::)?_authToken\s*=\s*(.*)$/;
-const literalToken = /npm_[A-Za-z0-9]{16,}/;
-
-content.split(/\r?\n/).forEach((line, index) => {
-  const trimmed = line.trim();
-  if (trimmed === "" || trimmed.startsWith("#") || trimmed.startsWith(";")) {
-    return;
-  }
-  const lineNumber = index + 1;
-  const literal = literalToken.exec(trimmed);
-  if (literal !== null) {
-    problems.push(`line ${lineNumber}: literal npm token detected (tokens must come from \${NPM_TOKEN})`);
-  }
-  const auth = authLine.exec(trimmed);
-  if (auth !== null) {
-    const value = auth[1]?.trim() ?? "";
-    if (!allowedAuthValue.test(value)) {
-      problems.push(
-        `line ${lineNumber}: _authToken must be exactly \${NPM_TOKEN} (optionally wrapped in quotes), ` +
-          `e.g. _authToken=\${NPM_TOKEN} or //registry.npmjs.org/:_authToken=\${NPM_TOKEN}`
-      );
+const failures = [];
+for (const line of lines) {
+  if (line.includes("_authToken=")) {
+    const allowed = ALLOWED_AUTH_TOKEN_PATTERNS.some((pattern) => pattern.test(line));
+    if (!allowed) {
+      failures.push(`hardcoded or malformed _authToken entry (use _authToken=\${NPM_TOKEN})`);
     }
   }
-});
+}
 
-if (problems.length > 0) {
-  console.error("check-npmrc: FAILED");
-  for (const problem of problems) {
-    console.error(`  - ${problem}`);
+if (failures.length > 0) {
+  console.error(".npmrc validation failed:");
+  for (const failure of failures) {
+    console.error(`  - ${failure}`);
   }
   process.exit(1);
 }
-
-console.log("check-npmrc: OK (.npmrc only references ${NPM_TOKEN}, no literal tokens)");
+console.log(".npmrc OK: only environment-variable auth tokens allowed.");

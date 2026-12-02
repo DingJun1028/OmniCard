@@ -5,29 +5,46 @@ on:
     types: [published]
 
 permissions:
-  id-token: write
   contents: read
+  id-token: write
 
 jobs:
   publish:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v4
 
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
+      - uses: actions/setup-node@v4
         with:
           node-version: 22
+          cache: npm
           registry-url: https://registry.npmjs.org/
 
       - name: Install dependencies
         run: npm ci
 
+      - name: Validate .npmrc
+        run: npm run check:npmrc
+
+      - name: Validate lockfile
+        run: npm run check:lockfile
+
+      - name: Validate release version
+        run: npm run check:version
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Typecheck tests
+        run: npm run typecheck:test
+
+      - name: Test
+        run: npm run test
+
       - name: Build
         run: npm run build
 
-      - name: Publish to npm with Trusted Publishing and provenance
+      - name: Publish to npm with Trusted Publishing
         run: npm publish --provenance --access public
         env:
-          NODE_AUTH_TOKEN: ""
+          NPM_TOKEN: ${{ secrets.NPM_TOKEN }}

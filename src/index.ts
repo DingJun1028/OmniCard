@@ -1,56 +1,46 @@
+export type { ChoiceGateId, ChoiceGate, ParsedGateId, ParsedSource } from "./types/index.js";
+export { CHOICE_GATE_ID_BRAND, isChoiceGateId } from "./types/index.js";
+
+export { createChoiceGateId } from "./create/index.js";
+export type { CreateChoiceGateIdOptions } from "./create/index.js";
+
+export { normalizeGatePart, normalizeSourceId, normalizeGateId } from "./normalize/index.js";
+
+export { parseChoiceGateId } from "./parse/index.js";
+
 export {
-  createChoiceGateId,
-  peekChoiceGate,
-  popChoiceGate,
-  pushChoiceGate,
-  type ChoiceGateStack,
-  type CreateChoiceGateIdOptions
-} from "./create/index.js";
-export {
-  isValidationError,
-  ValidationError,
-  ValidationErrorCode,
-  type ValidationErrorCodeValue,
-  type ValidationErrorInit,
-  type ValidationErrorLocation
-} from "./errors/index.js";
-export {
-  appendGitHubSummary,
-  formatGitHubAnnotations,
-  formatGitHubErrorAnnotation,
-  renderGitHubSummary,
-  type GitHubCheckStatus,
-  type GitHubSummaryEntry
-} from "./github/index.js";
-export {
-  normalizeGateId,
-  normalizeGatePart,
-  normalizeSourceId
-} from "./normalize/index.js";
-export {
-  createContextDiff,
-  DiffFixtureSchema,
-  parseJsonWithSourceMap,
-  pointerToLocation,
-  typeboxErrorsToValidationErrors,
-  validateDiffFixture,
-  type ContextDiffOptions,
-  type DiffFixture,
-  type JsonSourceMap,
-  type SourceLocation
-} from "./report/index.js";
-export {
-  brandChoiceGateId,
-  type ChoiceGate,
-  type ChoiceGateId,
-  type ParsedGateId,
-  type ParsedGateIdSource
-} from "./types/index.js";
-export {
-  assertChoiceGateId,
-  detectChoiceCycle,
-  isChoiceGateId,
-  parseChoiceGateId,
   validateChoiceGateId,
-  validateChoiceTree
+  isValidChoiceGateId,
+  assertChoiceGateId,
+  validateChoiceTree,
+  detectChoiceCycle
 } from "./validation/index.js";
+export type { ChoiceGateIndex } from "./validation/index.js";
+
+export {
+  ChoiceGateStack,
+  pushChoiceGate,
+  peekChoiceGate,
+  popChoiceGate
+} from "./stack/index.js";
+
+export { ValidationError, isValidationError } from "./errors/index.js";
+export type { ValidationErrorLocation, ValidationErrorOptions } from "./errors/index.js";
+
+export { createContextDiff } from "./diff/index.js";
+export type { ContextDiffOptions } from "./diff/index.js";
+
+export {
+  formatGitHubAnnotation,
+  formatGitHubError,
+  formatGitHubWarning,
+  renderGitHubSummary
+} from "./github/index.js";
+export type {
+  GitHubAnnotationLocation,
+  SummaryEntry,
+  SummaryStatus
+} from "./github/index.js";
+
+export { createGateReport, reportResultFromErrors, renderGateReport } from "./report/index.js";
+export type { GateReport, GateReportResult } from "./report/index.js";
