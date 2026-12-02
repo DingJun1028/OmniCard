@@ -1,3 +1,6 @@
+## v1.35.0
+- 十大陣營：10 種元素法色對應 10 位英雄主神（DC05），`chooseFaction()` 開局可選一次，場地同色 +1 傷害；精靈化身陣營主神（`spiritPersona`，`spiritGuide` 字首為主祝名稱+格言）；存檔還原；測試 +4，手冊更新
+
 ## v1.34.0
 - 精靈配裝建議：`assessSituation` 新增 `loadoutHints`（未選職業/裝備空槽/未購天賦時提示），`spiritGuide` 同步輸出；測試 +2
 

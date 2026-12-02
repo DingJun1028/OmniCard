@@ -1,6 +1,7 @@
 import { findCardDefAny } from "./deck.js";
 import { parseEffect } from "./effects.js";
 import type { OmniCardGame } from "./engine.js";
+import { findFaction } from "./factions.js";
 import type { OmniCardDef } from "./types.js";
 
 /**
@@ -119,6 +120,9 @@ export function assessSituation(game: OmniCardGame): SituationAwareness {
     }
   }
   const loadoutHints: string[] = [];
+  if (game.factionInfo === null) {
+    loadoutHints.push("尚未選擇陣營，請選擇 chooseFaction(赤/橙/黃/綠/青/碧/藍/靛/紫/黑 共 10 色)，精靈會化身該陣營主神。");
+  }
   if (game.heroClassInfo === null) {
     loadoutHints.push("尚未選擇職業，請選擇 chooseClass(\"warrior\"/\"mage\"/\"rogue\")。");
   }
@@ -151,9 +155,34 @@ export function assessSituation(game: OmniCardGame): SituationAwareness {
 }
 
 /** 依目前場上狀態給出新手引導文字。 */
+export interface SpiritPersona {
+  factionId: string;
+  factionName: string;
+  godId: string;
+  godName: string;
+  motto: string;
+  style: string;
+}
+
+/** 精靈化身為玩家所選陣營的英雄主神。 */
+export function spiritPersona(game: OmniCardGame): SpiritPersona | null {
+  const f = game.factionInfo;
+  if (f === null) return null;
+  const god = findCardDefAny(f.heroGodId);
+  return {
+    factionId: f.id,
+    factionName: f.name,
+    godId: f.heroGodId,
+    godName: god?.name ?? f.heroGodId,
+    motto: f.motto,
+    style: f.style
+  };
+}
+
 export function spiritGuide(game: OmniCardGame): string[] {
   const snap = game.snapshot();
-  const hints: string[] = ["【萬能卡牌精靈】"];
+  const persona = spiritPersona(game);
+  const hints: string[] = [persona !== null ? "【" + persona.godName + "】 " + persona.motto : "【萬能卡牌精靈】"];
   if (snap.status !== "in_progress") {
     hints.push(snap.status === "won" ? "勝利！恭喜通關。" : "本局已結束，可重新開局挑戰更高關卡。");
     return hints;

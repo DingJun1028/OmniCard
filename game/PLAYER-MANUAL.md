@@ -193,6 +193,8 @@ console.log(game.snapshot());
 
 - 英雄職業：`game.chooseClass("warrior" | "mage" | "rogue")` 開局可選一次，永久加成（戰士 +5 HP +1 傷害，法師 +2 法力，盜賊 +2 HP +1 法力 +1 傷害）。
 
+- 十大陣營：`game.chooseFaction(colorOrId)` 選一種元素法色（赤/橙/黃/綠/青/碧/藍/靛/紫/黑），永久陣營，場地色與陣營同色時攻擊 +1；精靈會化身該陣營對應英雄主神（`spiritPersona`/`spiritGuide` 會以主祝名稱輸出指導）。
+
 ## 11. RPG 養成（英雄經驗 + 天賦）
 
 - 英雄經驗：勝利 +50 EXP、完成任務 +20 EXP、完成遠征 +40 EXP（`config.heroExp*`）；累積達標準 [100, 300, 600, 1000, 2000] 升級，每級 +3 HP 回滿 +50 萬能幣。查詢：`game.heroProgress`。

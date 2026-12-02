@@ -1,0 +1,70 @@
+import { describe, expect, it } from "vitest";
+
+import { OmniCardGame } from "../src/engine.js";
+import { FACTIONS, findFaction, factionOfColor, assertFactionCoverage } from "../src/factions.js";
+import { CARD_COLORS } from "../src/types.js";
+import { spiritPersona, spiritGuide, assessSituation } from "../src/omni-spirit.js";
+import { findCardDefAny } from "../src/deck.js";
+import { ValidationError } from "../../src/index.js";
+
+describe("ten factions (十大陣營)", () => {
+  it("covers all 10 element colors, each mapped to a hero god", () => {
+    expect(FACTIONS).toHaveLength(10);
+    assertFactionCoverage();
+    expect(new Set(FACTIONS.map((f) => f.color)).size).toBe(CARD_COLORS.length);
+    for (const f of FACTIONS) {
+      const god = findCardDefAny(f.heroGodId);
+      expect(god).toBeDefined();
+      expect(god!.rarity).toBe("聖典");
+    }
+    expect(findFaction("赤")?.id).toBe("FANG-RED");
+    expect(findFaction("fang-black")?.heroGodId).toBe("DC05-008");
+    expect(factionOfColor("靛")?.heroGodId).toBe("DC05-010");
+  });
+
+  it("chooseFaction locks once and grants field-color bonus damage", () => {
+    const game = new OmniCardGame({
+      handSize: 0, deckSize: 30, deckSeed: 1, enemyAttackEveryTurns: 99,
+      config: { enemyHp: 50, enemyAttackPower: 0, startingHp: 30 }
+    });
+    const f = game.chooseFaction("黑");
+    expect(f.id).toBe("FANG-BLACK");
+    expect(game.factionInfo?.id).toBe("FANG-BLACK");
+    expect(() => game.chooseFaction("赤")).toThrow(ValidationError);
+    expect(() => game.chooseFaction("nope")).toThrow(ValidationError);
+    game.startTurn(); // turn 1 fieldColor = 赤
+    game.attackEnemy(1);
+    expect(game.snapshot().enemyHp).toBe(49); // no faction match on 赤
+    const black = new OmniCardGame({
+      handSize: 0, deckSize: 30, deckSeed: 1, enemyAttackEveryTurns: 99,
+      config: { enemyHp: 50, enemyAttackPower: 0, startingHp: 30 }
+    });
+    black.chooseFaction("黑");
+    for (let t = 0; t < 9; t += 1) { black.startTurn(); black.endTurn(); } // advance to turn 10 (黑)
+    const before = black.snapshot().enemyHp;
+    black.attackEnemy(1);
+    expect(black.snapshot().enemyHp).toBe(before - 2); // faction color match +1
+  });
+
+  it("spirit becomes the faction hero god and guides in persona", () => {
+    const game = new OmniCardGame({ handSize: 0, deckSize: 1, deckSeed: 1 });
+    expect(spiritPersona(game)).toBeNull();
+    expect(assessSituation(game).loadoutHints.some((h) => h.includes("chooseFaction"))).toBe(true);
+    game.chooseFaction("紫");
+    const p = spiritPersona(game);
+    expect(p?.factionId).toBe("FANG-PURPLE");
+    expect(p?.godId).toBe("DC05-007");
+    expect(p?.godName).toContain("Succubus");
+    const guide = spiritGuide(game);
+    expect(guide[0]).toContain(p!.godName);
+    expect(guide[0]).toContain(p!.motto);
+  });
+
+  it("persists faction through save/load", () => {
+    const game = new OmniCardGame({ handSize: 0, deckSize: 1, deckSeed: 1 });
+    game.chooseFaction("綠");
+    const restored = OmniCardGame.fromJSON(JSON.parse(JSON.stringify(game.toJSON())));
+    expect(restored.factionInfo?.id).toBe("FANG-GREEN");
+    expect(restored.snapshot().faction).toBe("FANG-GREEN");
+  });
+});
