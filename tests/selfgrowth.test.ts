@@ -148,6 +148,40 @@ describe("SelfAwakeningMonitor.suggestConfig", () => {
   });
 });
 
+describe("SelfAwakeningMonitor.suggestConfigDetail", () => {
+  it("returns null when no config reaches minSamples", () => {
+    const monitor = new SelfAwakeningMonitor();
+    recordMany(monitor, "a", 4, 1);
+    expect(monitor.suggestConfigDetail(5)).toBeNull();
+  });
+
+  it("returns full stats for the best config and stays consistent with suggestConfig", () => {
+    const monitor = new SelfAwakeningMonitor();
+    for (let i = 0; i < 10; i += 1) {
+      monitor.record({ configHash: "low", won: i < 2, score: 8 });
+      monitor.record({ configHash: "high", won: i < 9, score: 4 });
+    }
+    const detail = monitor.suggestConfigDetail(5);
+    expect(detail).not.toBeNull();
+    expect(detail?.configHash).toBe("high");
+    expect(detail?.n).toBe(10);
+    expect(detail?.wins).toBe(9);
+    expect(detail?.winRate).toBeCloseTo(0.9);
+    expect(detail?.avgScore).toBeCloseTo(4);
+    expect(monitor.suggestConfig(5)).toBe(detail?.configHash);
+  });
+
+  it("breaks win-rate ties by higher average score", () => {
+    const monitor = new SelfAwakeningMonitor();
+    for (let i = 0; i < 10; i += 1) {
+      monitor.record({ configHash: "low-score", won: i < 5, score: 10 });
+      monitor.record({ configHash: "high-score", won: i < 5, score: 99 });
+    }
+    expect(monitor.suggestConfigDetail(5)?.configHash).toBe("high-score");
+    expect(monitor.suggestConfigDetail(5)?.avgScore).toBeCloseTo(99);
+  });
+});
+
 describe("SelfAwakeningMonitor.diagnose (eternal vigilance)", () => {
   it("returns no errors for a valid tree", () => {
     const a = createChoiceGateId({ category: "A", sourceId: "S", turn: 1, sequence: 1 });

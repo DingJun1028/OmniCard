@@ -53,4 +53,4 @@ export {
   AWAKENING_LEVEL_AWAKEN,
   AWAKENING_LEVEL_ETERNAL
 } from "./selfgrowth/index.js";
-export type { GrowthSample, SelfAwakeningSnapshot } from "./selfgrowth/index.js";
+export type { GrowthSample, SelfAwakeningSnapshot, ConfigSuggestion } from "./selfgrowth/index.js";

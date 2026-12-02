@@ -276,6 +276,7 @@ describe("omni spirit: self-learning memory (永恆覺醒 in gameplay loop)", ()
     expect(rec?.factionId).toBe("FANG-RED");
     expect(rec?.classId).toBe("warrior");
     expect(rec?.winRate).toBe(1);
+    expect(rec?.avgScore).toBeGreaterThan(0);
     expect(rec?.samples).toBeGreaterThanOrEqual(3);
     const g2 = new OmniCardGame({
       handSize: 4, deckSize: 12, deckSeed: 61, startingMana: 3,
@@ -286,6 +287,7 @@ describe("omni spirit: self-learning memory (永恆覺醒 in gameplay loop)", ()
     const hints = spiritGuide(g2);
     expect(hints.some((h) => h.includes("\u958b\u5c40\u5efa\u8b70"))).toBe(true);
     expect(hints.some((h) => h.includes("FANG-RED") && h.includes("\u9078\u64c7"))).toBe(true);
+    expect(hints.some((h) => h.includes("\u5e73\u5747") && h.includes("\u56de\u5408"))).toBe(true);
     resetSpiritMemory();
     expect(spiritRecommendLoadout()).toBeNull();
   });

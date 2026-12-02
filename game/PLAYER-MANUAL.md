@@ -88,6 +88,7 @@ const played = game.playCard("OMNI-001", [1, 2]);  // 選擇 1 → 其子選擇 
   - 自我學習：`spiritGuide` 會依 autoPlayTurn 累積的對戰記錄，主動輸出勝率最高的陣營+职業推薦行（spiritSuggestFromMemory）。
   - 記憶持久化：`exportSpiritMemory()` / `loadSpiritMemory(json)` 可將自我學習記憶存入存檔並於居載回（非法資料安全拒絕）；`spiritGuide` 會顯示【覺醒等級】行。
   - 開局建議：`spiritRecommendLoadout()` 回傳記憶最佳 {factionId, classId, winRate, samples}；未選陣營時 `spiritGuide` 會輸出【開局建議】行。
+  - 雙維度統計：建議結果附 `avgScore`（平均回合數），勝率相同時以平均分高者優先；library 端可用 `suggestConfigDetail()` 取得完整統計。
   - `explainDeck(collection)` / `explainCard(id)` — 牌組完整解說
   - `assessSituation(game)` — 當下戰場覺察（致命威脅/封終將達標/失衡危險/敵方可斬殺/任務與出征狀態 + 提示）
   - `suggestBestPlay(game)` — 最佳實踐出牌提示（卡牌 + 路徑 + 原因），會依覺察結果調整權重（危急時優先護甲/治癒/減傷，封終將達標時優先 embargo/lockout_win 等）

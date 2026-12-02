@@ -195,7 +195,7 @@ export function spiritGuide(game: OmniCardGame): string[] {
       const color = f !== undefined ? f.color : rec.factionId;
       const pct = (rec.winRate * 100).toFixed(0);
       const cls = rec.classId === null ? "" : " + \u804c\u696d " + rec.classId;
-      hints.push("\u3010\u958b\u5c40\u5efa\u8b70\u3011\u4f9d\u6b77\u53f2\u8a18\u61b6\uff08\u52dd\u7387 " + pct + "%\uff09\uff0c\u5efa\u8b70\u9078\u64c7\u9663\u71df\u300c" + color + "\u300d(" + rec.factionId + ")" + cls + "\u3002");
+      hints.push("\u3010\u958b\u5c40\u5efa\u8b70\u3011\u4f9d\u6b77\u53f2\u8a18\u61b6\uff08\u52dd\u7387 " + pct + "%\uff09\uff0c\u5efa\u8b70\u9078\u64c7\u9663\u71df\u300c" + color + "\u300d(" + rec.factionId + ")" + cls + "\uff5c\u5e73\u5747 " + rec.avgScore.toFixed(1) + " \u56de\u5408\u3002");
     }
   }
   for (const h of assessSituation(game).loadoutHints) {
@@ -366,14 +366,16 @@ export interface SpiritLoadoutRecommendation {
   factionId: string | null;
   classId: string | null;
   winRate: number;
+  avgScore: number;
   samples: number;
 }
 
 export function spiritRecommendLoadout(minSamples = 3): SpiritLoadoutRecommendation | null {
-  const hash = spiritSuggestFromMemory(minSamples);
-  if (hash === null) {
+  const detail = spiritMemory.suggestConfigDetail(minSamples);
+  if (detail === null) {
     return null;
   }
+  const hash = detail.configHash;
   let factionId: string | null = null;
   let classId: string | null = null;
   for (const part of hash.split("|")) {
@@ -390,7 +392,7 @@ export function spiritRecommendLoadout(minSamples = 3): SpiritLoadoutRecommendat
       classId = value;
     }
   }
-  return { factionId, classId, winRate: spiritMemory.winRate, samples: spiritMemory.sampleCount };
+  return { factionId, classId, winRate: detail.winRate, avgScore: detail.avgScore, samples: detail.n };
 }
 
 export function autoPlayTurn(game: OmniCardGame): string[] {

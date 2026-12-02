@@ -35,6 +35,14 @@ export interface SelfAwakeningSnapshot {
   byConfig: Record<string, { n: number; wins: number; score: number }>;
 }
 
+export interface ConfigSuggestion {
+  configHash: string;
+  n: number;
+  wins: number;
+  winRate: number;
+  avgScore: number;
+}
+
 interface ConfigStats {
   n: number;
   wins: number;
@@ -96,8 +104,8 @@ export class SelfAwakeningMonitor {
   }
 
   /** 自我成長建議：勝率最高且樣本足夠的 configHash；勝率相同時以平均 score 取勝。 */
-  suggestConfig(minSamples = 5): string | null {
-    let best: string | null = null;
+  suggestConfigDetail(minSamples = 5): ConfigSuggestion | null {
+    let best: ConfigSuggestion | null = null;
     let bestRate = -1;
     let bestAvgScore = -Infinity;
     for (const [hash, entry] of this.byConfig) {
@@ -106,13 +114,17 @@ export class SelfAwakeningMonitor {
       }
       const rate = entry.wins / entry.n;
       const avgScore = entry.score / entry.n;
-      if (rate > bestRate || (rate === bestRate && avgScore > bestAvgScore)) {
+      if (best === null || rate > bestRate || (rate === bestRate && avgScore > bestAvgScore)) {
         bestRate = rate;
         bestAvgScore = avgScore;
-        best = hash;
+        best = { configHash: hash, n: entry.n, wins: entry.wins, winRate: rate, avgScore };
       }
     }
     return best;
+  }
+
+  suggestConfig(minSamples = 5): string | null {
+    return this.suggestConfigDetail(minSamples)?.configHash ?? null;
   }
 
   /** 永恆覺醒：持續自我診斷 choice tree（回傳錯誤清單）。 */

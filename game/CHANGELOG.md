@@ -1,3 +1,6 @@
+## v1.49.0
+- 雙維度開局建議：SelfAwakeningMonitor 新增 suggestConfigDetail()（configHash/n/wins/winRate/avgScore，suggestConfig 改為委派）；spiritRecommendLoadout 回傳 avgScore，開局建議行顯示平均回合數；測試 +3
+
 ## v1.48.0
 - 開局依記憶自動建議：新增 spiritRecommendLoadout() 將記憶推薦解析為結構化陣營+职業建議，未選陣營時 spiritGuide 輸出【開局建議】行；測試 +1
 
