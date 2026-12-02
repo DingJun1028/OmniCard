@@ -27,7 +27,7 @@ export { OmniCardGame, type OmniCardGameOptions } from "./engine.js";
 
 export { parseEffect, type EffectToken } from "./effects.js";
 
-export { autoPlayTurn, explainCard, explainDeck, spiritGuide, suggestBestPlay, type SpiritSuggestion } from "./omni-spirit.js";
+export { assessSituation, autoPlayTurn, explainCard, explainDeck, spiritGuide, suggestBestPlay, type SituationAwareness, type SpiritSuggestion } from "./omni-spirit.js";
 
 export { findQuest, NEWBIE_QUESTS, STARTER_DECK, type QuestDef, type QuestReward } from "./quests.js";
 

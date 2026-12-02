@@ -47,21 +47,73 @@ function scoreEffect(effect: string, colorBonus: number): number {
   return score;
 }
 
-function bestPathOf(def: OmniCardDef, colorBonus: number): { path: number[]; score: number } {
+function bestPathOf(def: OmniCardDef, colorBonus: number, weight: (key: string) => number = (k) => EFFECT_SCORE[k] ?? 0): { path: number[]; score: number } {
   const root = def.choices.find((c) => c.parentSequence === undefined) ?? def.choices[0];
   if (root === undefined) {
     return { path: [], score: 0 };
   }
-  let best = { path: [root.sequence], score: scoreEffect(root.effect, colorBonus) };
+  const scoreWith = (effect: string) => {
+    let total = 0;
+    for (const token of parseEffect(effect)) {
+      const v = token.value + (token.value > 0 ? colorBonus : 0);
+      total += weight(token.key) * v;
+    }
+    return total;
+  };
+  let best = { path: [root.sequence], score: scoreWith(root.effect) };
   for (const child of def.choices) {
     if (child.parentSequence === root.sequence) {
-      const s = scoreEffect(child.effect, colorBonus);
+      const s = scoreWith(child.effect);
       if (s > best.score) {
         best = { path: [root.sequence, child.sequence], score: s };
       }
     }
   }
   return best;
+}
+
+
+export interface SituationAwareness {
+  lethalThreat: boolean;
+  enemyLethal: boolean;
+  lowHp: boolean;
+  embargoNearWin: boolean;
+  imbalanceDanger: boolean;
+  entropyNearWin: boolean;
+  questsPending: number;
+  expeditionInProgress: boolean;
+  hints: string[];
+}
+
+/** 當下戰場覺察：彙整各種情境旗標與提示（零算力純規則）。 */
+export function assessSituation(game: OmniCardGame): SituationAwareness {
+  const snap = game.snapshot();
+  const cfg = game.gameConfig;
+  const lethalThreat = snap.status === "in_progress" && snap.enemyIntent >= snap.hp && snap.hp > 0;
+  const lowHp = snap.hp <= Math.max(5, Math.floor(cfg.startingHp / 3));
+  const embargoNearWin = snap.enemyEmbargoed >= cfg.embargoWinThreshold - 1;
+  const imbalanceDanger = snap.imbalance >= 0.7;
+  const entropyNearWin = snap.entropy <= cfg.entropyWin + 2;
+  const enemyLethal = snap.status === "in_progress" && snap.enemyHp <= snap.mana * 3 + 5;
+  const hints: string[] = [];
+  if (lethalThreat) hints.push("\u81f4\u547d\u5a01\u8105\uff1a\u4e0b\u56de\u5408\u654d\u5bb3\u5c31\u8f38\uff0c\u512a\u5148\u8b77\u7532/\u6cbb\u7652\uff01");
+  if (embargoNearWin) hints.push("\u5c01\u7d42\u5c31\u7dda\uff0c\u512a\u5148\u6253 embargo / lockout_win \u5361\uff01");
+  if (imbalanceDanger) hints.push("\u5931\u8861\u5371\u96aa\uff0c\u512a\u5148\u6253 remedy \u5361\uff01");
+  if (entropyNearWin) hints.push("\u71b5\u6e1b\u51c8\u5316\u5c31\u7dda\uff0c\u53ef\u6253\u964d\u71b5\u5361\u76f4\u52dd\uff01");
+  if (enemyLethal) hints.push("\u654d\u65b9\u5c31\u7d00\uff0c\u53ef\u76f4\u63a5\u8f38\u51fa\u6b7a\u6bb5\uff01");
+  if (snap.questsAvailable > 0) hints.push("\u6709\u65b0\u624b\u4efb\u52d9\u53ef\u5b8c\u6210\u9818\u734e\u52f5\u3002");
+  if (snap.expedition !== null) hints.push("\u51fa\u5f81\u9032\u884c\u4e2d\uff0c\u5c1a\u672a\u5b8c\u6210\u3002");
+  return {
+    lethalThreat,
+    enemyLethal,
+    lowHp,
+    embargoNearWin,
+    imbalanceDanger,
+    entropyNearWin,
+    questsPending: snap.questsAvailable,
+    expeditionInProgress: snap.expedition !== null,
+    hints
+  };
 }
 
 /** 依目前場上狀態給出新手引導文字。 */
@@ -91,6 +143,7 @@ export function spiritGuide(game: OmniCardGame): string[] {
     hints.push(`失衡值危險（${snap.imbalance.toFixed(2)} / 1.00 會崩潰敗北），優先打出 remedy 卡牌。`);
   }
   hints.push(`場地色為「${snap.fieldColor}」，打出同色卡效果 +1。`);
+  hints.push(...assessSituation(game).hints);
   return hints;
 }
 
@@ -125,13 +178,23 @@ export function suggestBestPlay(game: OmniCardGame): SpiritSuggestion | null {
     const def = findCardDefAny(id);
     return def !== undefined && def.color !== undefined && def.color === snap.fieldColor ? 1 : 0;
   };
+  const situation = assessSituation(game);
+  const w = (key: string): number => {
+    let mult = EFFECT_SCORE[key] ?? 0;
+    if (situation.lethalThreat && (key === "armor" || key === "heal" || key === "damage_reduce")) mult *= 3;
+    if (situation.embargoNearWin && (key === "embargo" || key === "lockout_win")) mult *= 3;
+    if (situation.imbalanceDanger && key === "remedy") mult *= 3;
+    if (situation.enemyLethal && (key === "damage" || key === "piercing")) mult *= 2;
+    if (situation.lowHp && key === "heal") mult *= 2;
+    return mult;
+  };
   let best: SpiritSuggestion | null = null;
   for (const cardId of snap.hand) {
     const def = findCardDefAny(cardId);
     if (def === undefined || def.cost > snap.mana) {
       continue;
     }
-    const { path, score } = bestPathOf(def, colorBonus(cardId));
+    const { path, score } = bestPathOf(def, colorBonus(cardId), w);
     const total = score + colorBonus(cardId) * 0.5;
     if (best === null || total > best.score) {
       best = {

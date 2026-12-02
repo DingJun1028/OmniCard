@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { OmniCardGame } from "../src/engine.js";
-import { autoPlayTurn, explainCard, explainDeck, spiritGuide, suggestBestPlay } from "../src/omni-spirit.js";
+import { assessSituation, autoPlayTurn, explainCard, explainDeck, spiritGuide, suggestBestPlay } from "../src/omni-spirit.js";
 
 function newGame(hand: string[], mana: number): OmniCardGame {
   return new OmniCardGame({
@@ -63,4 +63,36 @@ describe("omni spirit: best-play suggestion and auto-play", () => {
     expect(snap.phase).toBe("END");
     expect(snap.playedGateIds.length).toBeGreaterThan(0);
   });
+});
+
+describe("omni spirit: situational awareness", () => {
+  it("flags quests pending and gives base hints", () => {
+    const game = newGame(["OMNI-003"], 3);
+    game.startTurn();
+    const s = assessSituation(game);
+    expect(s.questsPending).toBeGreaterThan(0);
+    expect(s.hints.length).toBeGreaterThan(0);
+    expect(s.lethalThreat).toBe(false);
+  });
+
+  it("flags embargo near win and still suggests a play", () => {
+    const game = newGame(["DC03-009", "OMNI-002"], 8);
+    game.startTurn();
+    game.advancePhase();
+    game.playCard("DC03-009", [1]); // embargo 3, threshold 4 -> near win
+    const s = assessSituation(game);
+    expect(s.embargoNearWin).toBe(true);
+    expect(suggestBestPlay(game)).not.toBeNull();
+  });
+
+  it("flags imbalance danger above 0.7", () => {
+    const game = newGame(["JAK-PB-02", "JAK-PB-02"], 4);
+    game.startTurn();
+    game.advancePhase();
+    game.playCard("JAK-PB-02", [1]); // imbalance 0.5
+    expect(assessSituation(game).imbalanceDanger).toBe(false);
+    game.playCard("JAK-PB-02", [1]); // imbalance 1.0 (capped)
+    expect(assessSituation(game).imbalanceDanger).toBe(true);
+  });
+
 });
