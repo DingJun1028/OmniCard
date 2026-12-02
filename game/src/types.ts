@@ -65,6 +65,7 @@ export interface OmniCardSnapshot {
   completedQuests: string[];
   proficiencies: Record<string, { uses: number; level: number }>;
   expedition: { id: string; cardId: string; turnsLeft: number } | null;
+  enemyIntent: number;
   questsAvailable: number;
   fieldColor: CardColor;
 }

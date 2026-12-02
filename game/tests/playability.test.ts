@@ -310,3 +310,16 @@ describe("playability: DC01 mechanics v3", () => {
     expect(game.discardCount).toBe(1); // DC01-006 itself
   });
 });
+
+describe("enemy intent (StS-style telegraph)", () => {
+  it("shows next-turn attack damage and respects pending drains", () => {
+    const game = new OmniCardGame({ handSize: 0, deckSize: 5, deckSeed: 1, enemyAttackPower: 5, enemyAttackEveryTurns: 2, startingHp: 100 });
+    expect(game.enemyIntent).toBe(0); // turn 0 -> next turn 1, 1 % 2 != 0
+    game.startTurn(); // turn 1
+    expect(game.snapshot().enemyIntent).toBe(5); // turn 2 will attack for 5
+    game.endTurn();
+    game.startTurn(); // turn 2, enemy attacks for 5
+    expect(game.hp).toBe(95);
+    expect(game.snapshot().enemyIntent).toBe(0); // turn 3 no attack
+  });
+});

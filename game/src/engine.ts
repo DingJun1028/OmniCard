@@ -594,6 +594,17 @@ export class OmniCardGame {
     return buildExpeditions(this.config);
   }
 
+  get enemyIntent(): number {
+    if (this.gameStatus !== "in_progress") {
+      return 0;
+    }
+    const nextTurn = this.turn + 1;
+    if (nextTurn % this.enemyAttackEveryTurns !== 0) {
+      return 0;
+    }
+    return Math.max(0, this.enemyAttackPower - this.pendingManaDrain - this.pendingDamageReduce);
+  }
+
   get expedition(): { id: string; cardId: string; turnsLeft: number } | null {
     if (this.activeExpedition === null) {
       return null;
@@ -867,6 +878,7 @@ export class OmniCardGame {
         completedQuests: [...this.completedQuests],
         proficiencies: Object.fromEntries(this.proficiencies),
         expedition: this.expedition,
+        enemyIntent: this.enemyIntent,
         questsAvailable: this.availableQuests().length,
         fieldColor: this.fieldColor
     };

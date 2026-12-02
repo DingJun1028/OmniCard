@@ -26,21 +26,21 @@ async function playToMaxRank(game: OmniCardGame, cardId: string, times: number):
 }
 
 describe("expedition: required rank is the maximum", () => {
-  it("all expeditions require the highest proficiency rank (典範)", () => {
+  it("expeditions are tiered: EXP-01/02 mid ranks, EXP-03 at max (典範)", () => {
     const game = newGame();
     const defs = game.availableExpeditions();
-    expect(defs.length).toBeGreaterThanOrEqual(3);
-    for (const def of defs) {
-      expect(def.requiredRank).toBe(expeditionRequiredRank(game.gameConfig));
-      expect(def.requiredRank).toBe(game.gameConfig.proficiencyMaxLevel);
-    }
+    const byId = Object.fromEntries(defs.map((d) => [d.id, d]));
+    expect(byId["EXP-01"]!.requiredRank).toBe(1);
+    expect(byId["EXP-02"]!.requiredRank).toBe(3);
+    expect(byId["EXP-03"]!.requiredRank).toBe(game.gameConfig.proficiencyMaxLevel);
+    expect(expeditionRequiredRank(game.gameConfig)).toBe(game.gameConfig.proficiencyMaxLevel);
   });
 });
 
 describe("expedition: gating and rewards", () => {
   it("rejects expedition when card is not at max rank", () => {
     const game = newGame();
-    expect(() => game.startExpedition("EXP-01", "OMNI-001")).toThrow(ValidationError);
+    expect(() => game.startExpedition("EXP-03", "OMNI-001")).toThrow(ValidationError);
     expect(game.expedition).toBeNull();
   });
 
