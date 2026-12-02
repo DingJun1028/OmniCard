@@ -15,7 +15,25 @@ export interface GrowthSample {
   score?: number;
 }
 
-export const AWAKENING_LEVELS: readonly number[] = [10, 50, 200, 1000];
+export const AWAKENING_LEVEL_SPARK = 10;
+export const AWAKENING_LEVEL_BLOOM = 50;
+export const AWAKENING_LEVEL_AWAKEN = 200;
+export const AWAKENING_LEVEL_ETERNAL = 1000;
+
+export const AWAKENING_LEVELS: readonly number[] = [
+  AWAKENING_LEVEL_SPARK,
+  AWAKENING_LEVEL_BLOOM,
+  AWAKENING_LEVEL_AWAKEN,
+  AWAKENING_LEVEL_ETERNAL
+];
+
+const AWAKENING_LEVEL_NAMES = ["dormant", "spark", "bloom", "awaken", "eternal"] as const;
+
+export interface SelfAwakeningSnapshot {
+  samples: number;
+  wins: number;
+  byConfig: Record<string, { n: number; wins: number }>;
+}
 
 export class SelfAwakeningMonitor {
   private samples = 0;
@@ -59,6 +77,10 @@ export class SelfAwakeningMonitor {
     return this.awakeningLevel >= AWAKENING_LEVELS.length;
   }
 
+  get awakeningLevelName(): string {
+    return AWAKENING_LEVEL_NAMES[this.awakeningLevel] ?? "dormant";
+  }
+
   /** 自我成長建議：勝率最高且樣本足夠的 configHash。 */
   suggestConfig(minSamples = 5): string | null {
     let best: string | null = null;
@@ -79,5 +101,23 @@ export class SelfAwakeningMonitor {
   /** 永恆覺醒：持續自我診斷 choice tree（回傳錯誤清單）。 */
   diagnose(gates: readonly ChoiceGate[]): ValidationError[] {
     return validateChoiceTree(gates);
+  }
+
+  toJSON(): SelfAwakeningSnapshot {
+    const byConfig: Record<string, { n: number; wins: number }> = {};
+    for (const [hash, entry] of this.byConfig) {
+      byConfig[hash] = { n: entry.n, wins: entry.wins };
+    }
+    return { samples: this.samples, wins: this.wins, byConfig };
+  }
+
+  static fromJSON(snapshot: SelfAwakeningSnapshot): SelfAwakeningMonitor {
+    const monitor = new SelfAwakeningMonitor();
+    monitor.samples = snapshot.samples;
+    monitor.wins = snapshot.wins;
+    for (const [hash, entry] of Object.entries(snapshot.byConfig)) {
+      monitor.byConfig.set(hash, { n: entry.n, wins: entry.wins });
+    }
+    return monitor;
   }
 }

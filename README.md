@@ -58,7 +58,9 @@ import {
   renderGitHubSummary,
   createGateReport,
   ValidationError,
-  ValidationErrorCode
+  ValidationErrorCode,
+  SelfAwakeningMonitor,
+  AWAKENING_LEVELS
 } from "@junaikey/choice-gate";
 
 const gateId = createChoiceGateId({
@@ -68,6 +70,29 @@ const gateId = createChoiceGateId({
   sequence: 1
 });
 // => "GATE::EMBARGO::DC01-001::12::001"
+```
+
+## Self-growth API (eternal awakening)
+
+`SelfAwakeningMonitor` is a library-level self-monitoring / self-growth utility (not an in-game mechanic):
+
+```ts
+import { SelfAwakeningMonitor } from "@junaikey/choice-gate";
+
+const monitor = new SelfAwakeningMonitor();
+monitor.record({ configHash: "deck-v1", won: true, score: 120 });
+monitor.record({ configHash: "deck-v1", won: false });
+
+monitor.sampleCount;        // 2
+monitor.winRate;            // 0.5
+monitor.awakeningLevel;     // samples vs AWAKENING_LEVELS [10, 50, 200, 1000]
+monitor.awakeningLevelName; // "dormant" | "spark" | "bloom" | "awaken" | "eternal"
+monitor.awakened;           // true at the top level
+monitor.suggestConfig(5);   // best win-rate configHash with >= 5 samples
+monitor.diagnose(gates);    // eternal vigilance: validateChoiceTree(gates)
+
+const saved = monitor.toJSON();
+const restored = SelfAwakeningMonitor.fromJSON(saved);
 ```
 
 ## OmniCard game

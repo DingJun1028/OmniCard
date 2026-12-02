@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   AWAKENING_LEVELS,
+  AWAKENING_LEVEL_ETERNAL,
   createChoiceGateId,
   SelfAwakeningMonitor,
   validateChoiceTree
@@ -60,6 +61,40 @@ describe("SelfAwakeningMonitor awakening levels", () => {
     recordMany(monitor, "a", 800, 1);
     expect(monitor.awakeningLevel).toBe(4);
     expect(monitor.awakened).toBe(true);
+  });
+
+  it("names each awakening level", () => {
+    const monitor = new SelfAwakeningMonitor();
+    expect(monitor.awakeningLevelName).toBe("dormant");
+    recordMany(monitor, "a", AWAKENING_LEVEL_ETERNAL, 1);
+    expect(monitor.awakeningLevelName).toBe("eternal");
+  });
+});
+
+describe("SelfAwakeningMonitor serialization", () => {
+  it("round-trips through toJSON/fromJSON preserving all state", () => {
+    const monitor = new SelfAwakeningMonitor();
+    recordMany(monitor, "low", 10, 0.2);
+    recordMany(monitor, "high", 12, 0.9);
+
+    const restored = SelfAwakeningMonitor.fromJSON(monitor.toJSON());
+    expect(restored.sampleCount).toBe(monitor.sampleCount);
+    expect(restored.winRate).toBeCloseTo(monitor.winRate);
+    expect(restored.awakeningLevel).toBe(monitor.awakeningLevel);
+    expect(restored.awakeningLevelName).toBe(monitor.awakeningLevelName);
+    expect(restored.suggestConfig(5)).toBe(monitor.suggestConfig(5));
+
+    restored.record({ configHash: "high", won: true });
+    expect(restored.sampleCount).toBe(monitor.sampleCount + 1);
+    expect(monitor.sampleCount).toBe(22);
+  });
+
+  it("survives a JSON string round-trip", () => {
+    const monitor = new SelfAwakeningMonitor();
+    recordMany(monitor, "a", 60, 0.5);
+    const restored = SelfAwakeningMonitor.fromJSON(JSON.parse(JSON.stringify(monitor.toJSON())));
+    expect(restored.sampleCount).toBe(60);
+    expect(restored.awakeningLevel).toBe(2);
   });
 });
 

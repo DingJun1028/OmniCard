@@ -1,3 +1,6 @@
+## v1.17.0
+- 永恆覺醒增強：具名門檢常數 AWAKENING_LEVEL_SPARK/BLOOM/AWAKEN/ETERNAL + awakeningLevelName，增加 toJSON()/fromJSON() 序列化，README 新增 Self-growth API 篇例，GrowthSample/SelfAwakeningSnapshot type test
+
 ## v1.16.0
 - 永恆覺醒・自我成長（函式機制，非遊戲內機制）：函式庫新增 SelfAwakeningMonitor（record / winRate / awakeningLevel / awakened / suggestConfig / diagnose），AWAKENING_LEVELS = [10, 50, 200, 1000]
 

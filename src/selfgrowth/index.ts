@@ -1,2 +1,9 @@
-export { SelfAwakeningMonitor, AWAKENING_LEVELS } from "./self-awakening.js";
-export type { GrowthSample } from "./self-awakening.js";
+export {
+  SelfAwakeningMonitor,
+  AWAKENING_LEVELS,
+  AWAKENING_LEVEL_SPARK,
+  AWAKENING_LEVEL_BLOOM,
+  AWAKENING_LEVEL_AWAKEN,
+  AWAKENING_LEVEL_ETERNAL
+} from "./self-awakening.js";
+export type { GrowthSample, SelfAwakeningSnapshot } from "./self-awakening.js";
