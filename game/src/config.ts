@@ -19,7 +19,7 @@ export interface GameConfig {
   aetherRainEveryTurns: number;
   levelReward: { currency: number; shards: number };
   shopSize: number;
-  proficiencyUsesPerLevel: number;
+  proficiencyRankThresholds: readonly number[];
   proficiencyMaxLevel: number;
   proficiencyBonusPerLevel: number;
   rarityPrice: Record<CardRarity, number>;
@@ -37,7 +37,7 @@ export const DEFAULT_GAME_CONFIG: GameConfig = {
   startingHp: 30,
   enemyHp: 30,
   handSize: 4,
-  handLimit: 7,
+  handLimit: 10,
   maxManaCap: 10,
   deckSize: 12,
   enemyAttackPower: 3,
@@ -48,7 +48,7 @@ export const DEFAULT_GAME_CONFIG: GameConfig = {
   aetherRainEveryTurns: 3,
   levelReward: { currency: 100, shards: 2 },
   shopSize: 5,
-  proficiencyUsesPerLevel: 3,
+  proficiencyRankThresholds: [10, 100, 1000, 10000, 100000],
   proficiencyMaxLevel: 4,
   proficiencyBonusPerLevel: 1,
   rarityPrice: { "\u666e\u901a": 50, "\u7a00\u6709": 120, "\u8cb4\u91cd": 300, "\u8056\u9ab8": 800, "聖典": 2000 },

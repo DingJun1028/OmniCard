@@ -12,7 +12,7 @@ function newGame(): OmniCardGame {
     deckSeed: 3,
     collection: ["OMNI-001"],
     enemyAttackEveryTurns: 99,
-    config: { proficiencyUsesPerLevel: 1, proficiencyMaxLevel: 4, proficiencyBonusPerLevel: 1 }
+    config: { proficiencyRankThresholds: [1, 2, 3, 4], proficiencyMaxLevel: 4, proficiencyBonusPerLevel: 1 }
   });
 }
 

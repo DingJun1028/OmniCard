@@ -26,7 +26,7 @@ DRAW → MAIN → BATTLE → END
 ```
 
 - **法力（mana）**：第 N 回合的最大法力 = N，上限 **10**。回合開始時回滿並重置護甲。
-- **抽牌**：每回合開始抽 1 張；開局手牌 **4 張**，手牌上限 **7 張**。
+- **抽牌**：每回合開始抽 1 張；開局手牌 **4 張**，手牌上限 **10 張**。
 - **牌庫**：預設 12 張，依稀有度權重 4/3/2/1（普通/稀有/貴重/聖骸）隨機組成；牌庫抽完會將棄牌堆洗回。
 
 ## 3. 卡牌與選擇樹
@@ -87,12 +87,12 @@ const played = game.playCard("OMNI-001", [1, 2]);  // 選擇 1 → 其子選擇 
 | 等級 |頭銜 | 累積出戰次數 |
 |---|---|---|
 | 0 | 新手 | 0 |
-| 1 | 專家 | 3 |
-| 2 | 楷模 | 6 |
-| 3 | 大師 | 9 |
-| 4 | 典範 | 12 |
+| 1 | 專家 | 10 |
+| 2 | 楷模 | 100 |
+| 3 | 大師 | 1000 |
+| 4 | 典範 | 10000 |
 
-可用 `game.proficiencyOf(id)` / `game.proficiencyRank(id)` 查詢；門檻與加成集中在 `config.ts`（`proficiencyUsesPerLevel` / `proficiencyBonusPerLevel` / `proficiencyMaxLevel`）。
+可用 `game.proficiencyOf(id)` / `game.proficiencyRank(id)` 查詢；門檻與加成集中在 `config.ts`（`proficiencyRankThresholds` / `proficiencyBonusPerLevel` / `proficiencyMaxLevel`）。
 
 ## 7. 出征（耐玩度）
 

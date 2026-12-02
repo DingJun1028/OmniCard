@@ -29,7 +29,7 @@ describe("proficiency: uses and promotion", () => {
     const game = newGame(
       ["OMNI-002", "OMNI-002", "OMNI-002"],
       10,
-      { config: { proficiencyUsesPerLevel: 2, proficiencyMaxLevel: 5, proficiencyBonusPerLevel: 1 } }
+      { config: { proficiencyRankThresholds: [2, 4], proficiencyMaxLevel: 4, proficiencyBonusPerLevel: 1 } }
     );
     game.startTurn();
     game.advancePhase();
@@ -48,7 +48,7 @@ describe("proficiency: uses and promotion", () => {
     const game = newGame(
       Array(8).fill("OMNI-001"),
       10,
-      { config: { proficiencyUsesPerLevel: 1, proficiencyMaxLevel: 2, proficiencyBonusPerLevel: 1 } }
+      { config: { proficiencyRankThresholds: [1, 2, 3, 4, 5], proficiencyMaxLevel: 2, proficiencyBonusPerLevel: 1 } }
     );
     game.startTurn();
     game.advancePhase();
@@ -75,12 +75,9 @@ describe("proficiency: ranks", () => {
   });
 
   it("card rank follows battle uses", () => {
-    const game = newGame(["OMNI-001", "OMNI-001", "OMNI-001"], 10, { config: { proficiencyUsesPerLevel: 2 } });
+    const game = newGame(Array(25).fill("OMNI-001"), 10, { config: { proficiencyRankThresholds: [2] } });
     expect(game.proficiencyRank("OMNI-001")).toBe("\u65b0\u624b");
-    game.startTurn();
-    game.advancePhase();
-    game.playCard("OMNI-001", [1]);
-    game.playCard("OMNI-001", [1]);
+    for (let i = 0; i < 10; i += 1) { game.startTurn(); game.advancePhase(); game.playCard("OMNI-001", [1]); game.endTurn(); }
     expect(game.proficiencyRank("OMNI-001")).toBe("\u5c08\u5bb6");
   });
 });

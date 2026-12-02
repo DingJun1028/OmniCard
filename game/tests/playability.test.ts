@@ -254,18 +254,18 @@ describe("playability: DC01 mechanics v3", () => {
     expect(game.snapshot().status).toBe("lost");
   });
 
-  it("hand limit discards down to 7 at end of turn", () => {
+  it("hand limit discards down to 10 at end of turn", () => {
     const game = new OmniCardGame({
-      startingHand: ["OMNI-001","OMNI-001","OMNI-001","OMNI-001","OMNI-001","OMNI-001","OMNI-001","OMNI-002","OMNI-002"],
+      startingHand: Array(12).fill("OMNI-001"),
       startingMana: 0,
       handSize: 0,
       deckSize: 1,
       deckSeed: 1
     });
-    game.startTurn(); // draws 1 more -> 10 in hand
-    expect(game.handCards.length).toBe(10);
+    game.startTurn(); // draws 1 more -> 13 in hand
+    expect(game.handCards.length).toBe(13);
     game.endTurn();
-    expect(game.handCards.length).toBe(7);
+    expect(game.handCards.length).toBe(10);
     expect(game.discardCount).toBe(3);
   });
 

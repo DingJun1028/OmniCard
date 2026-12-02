@@ -581,10 +581,11 @@ export class OmniCardGame {
   private recordUse(cardId: string): void {
     const entry = this.proficiencies.get(cardId) ?? { uses: 0, level: 0 };
     entry.uses += 1;
-    const maxLevel = this.config.proficiencyMaxLevel;
-    while (entry.level < maxLevel && entry.uses >= (entry.level + 1) * this.config.proficiencyUsesPerLevel) {
+    const maxLevel = Math.min(this.config.proficiencyMaxLevel, this.config.proficiencyRankThresholds.length);
+    const newLevel = this.config.proficiencyRankThresholds.filter((t) => entry.uses >= t).length;
+    while (entry.level < maxLevel && entry.level < newLevel) {
       entry.level += 1;
-      this.log.push(`\u5361\u724c\u6649\u7d1a\uff1a${cardId} \u2192 ${proficiencyRankName(entry.level)}${entry.level}`);
+      this.log.push(`\\u5361\\u724c\\u6649\\u7d1a\\uff1a${cardId} \\u2192 ${proficiencyRankName(entry.level)}(${entry.level})`);
     }
     this.proficiencies.set(cardId, entry);
   }
