@@ -25,25 +25,38 @@ describe("ten factions (十大陣營)", () => {
   it("chooseFaction locks once and grants field-color bonus damage", () => {
     const game = new OmniCardGame({
       handSize: 0, deckSize: 30, deckSeed: 1, enemyAttackEveryTurns: 99,
-      config: { enemyHp: 50, enemyAttackPower: 0, startingHp: 30 }
+      config: { enemyHp: 50, enemyAttackPower: 0, startingHp: 30, achievementDamageBonus: 0 }
     });
     const f = game.chooseFaction("黑");
     expect(f.id).toBe("FANG-BLACK");
     expect(game.factionInfo?.id).toBe("FANG-BLACK");
     expect(() => game.chooseFaction("赤")).toThrow(ValidationError);
     expect(() => game.chooseFaction("nope")).toThrow(ValidationError);
-    game.startTurn(); // turn 1 fieldColor = 赤
+    game.startTurn();
+    const fc1 = game.snapshot().fieldColor;
     game.attackEnemy(1);
-    expect(game.snapshot().enemyHp).toBe(49); // no faction match on 赤
+    expect(game.snapshot().enemyHp).toBe(50 - 1 - (fc1 === "黑" ? 1 : 0));
     const black = new OmniCardGame({
       handSize: 0, deckSize: 30, deckSeed: 1, enemyAttackEveryTurns: 99,
-      config: { enemyHp: 50, enemyAttackPower: 0, startingHp: 30 }
+      config: { enemyHp: 50, enemyAttackPower: 0, startingHp: 30, achievementDamageBonus: 0 }
     });
     black.chooseFaction("黑");
-    for (let t = 0; t < 9; t += 1) { black.startTurn(); black.endTurn(); } // advance to turn 10 (黑)
+    black.startTurn();
+    const fc = black.snapshot().fieldColor;
     const before = black.snapshot().enemyHp;
     black.attackEnemy(1);
-    expect(black.snapshot().enemyHp).toBe(before - 2); // faction color match +1
+    expect(black.snapshot().enemyHp).toBe(before - 1 - (fc === "黑" ? 1 : 0));
+    // force a matching field: pick faction of current field color instead
+    const g3 = new OmniCardGame({
+      handSize: 0, deckSize: 30, deckSeed: 1, enemyAttackEveryTurns: 99,
+      config: { enemyHp: 50, enemyAttackPower: 0, startingHp: 30, achievementDamageBonus: 0 }
+    });
+    g3.startTurn();
+    const fc3 = g3.snapshot().fieldColor;
+    g3.chooseFaction(fc3);
+    const before3 = g3.snapshot().enemyHp;
+    g3.attackEnemy(1);
+    expect(g3.snapshot().enemyHp).toBe(before3 - 2); // same-color field => +1
   });
 
   it("spirit becomes the faction hero god and guides in persona", () => {
@@ -66,5 +79,28 @@ describe("ten factions (十大陣營)", () => {
     const restored = OmniCardGame.fromJSON(JSON.parse(JSON.stringify(game.toJSON())));
     expect(restored.factionInfo?.id).toBe("FANG-GREEN");
     expect(restored.snapshot().faction).toBe("FANG-GREEN");
+  });
+});
+
+describe("faction achievements", () => {
+  it("ACH-FANG on joining a faction; ACH-FANG-03 after 3 faction wins", () => {
+    const game = new OmniCardGame({
+      handSize: 0, deckSize: 30, deckSeed: 1, enemyAttackEveryTurns: 99,
+      config: { enemyHp: 1, enemyAttackPower: 0, startingHp: 30 }
+    });
+    expect(game.badgesEarned).not.toContain("ACH-FANG");
+    game.chooseFaction("赤");
+    expect(game.badgesEarned).toContain("ACH-FANG");
+    game.attackEnemy(5); // win 1
+    expect(game.badgesEarned).not.toContain("ACH-FANG-03");
+    const g2 = new OmniCardGame({
+      handSize: 0, deckSize: 30, deckSeed: 2, enemyAttackEveryTurns: 99,
+      config: { enemyHp: 1, enemyAttackPower: 0, startingHp: 30 }
+    });
+    g2.chooseFaction("赤");
+    const internal = g2 as unknown as { factionWins: number };
+    internal.factionWins = 2;
+    g2.attackEnemy(5); // win 3rd
+    expect(g2.badgesEarned).toContain("ACH-FANG-03");
   });
 });

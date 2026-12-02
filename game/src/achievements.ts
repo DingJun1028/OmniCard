@@ -13,7 +13,9 @@ export const ACHIEVEMENTS: readonly AchievementDef[] = [
   { id: "ACH-COMEBACK", name: "\u9006\u8f49", description: "\u843d\u5f8c 10 \u8840\u7ffb\u76e4\u52dd" },
   { id: "ACH-EXP-04", name: "終烉征服者", description: "完成終極遠征 EXP-04" },
   { id: "ACH-CANON-12", name: "聖典收藏家", description: "集齊全部 12 張 OMNI-CANON 聖典卡牌" },
-  { id: "ACH-ALL", name: "成就大師", description: "集齊所有其他成就徽章" }
+  { id: "ACH-ALL", name: "成就大師", description: "集齊所有其他成就徽章" },
+  { id: "ACH-FANG", name: "結盟", description: "選擇一個陣營，精靈化身該陣營主神" },
+  { id: "ACH-FANG-03", name: "陣營忠誠", description: "以所選陣營色色得 3 場勝利" }
 ];
 
 export function findAchievement(id: string): AchievementDef | undefined {

@@ -86,6 +86,7 @@ export class OmniCardGame {
   private readonly relics = new Map<RelicSlot, string>();
   private heroClass: HeroClassDef | null = null;
   private faction: FactionDef | null = null;
+  private factionWins = 0;
   private readonly deckSeedValue: number;
   private readonly proficiencies = new Map<string, { uses: number; level: number }>();
   private activeExpedition: { def: ExpeditionDef; cardId: string; turnsLeft: number } | null = null;
@@ -377,6 +378,8 @@ export class OmniCardGame {
       });
     }
     this.faction = faction;
+    this.awardBadge("ACH-FANG");
+    this.factionWins = 0;
     this.log.push(`faction: ${faction.name} (${faction.heroGodId}) - ${faction.motto}`);
     return faction;
   }
@@ -460,6 +463,10 @@ export class OmniCardGame {
       this.gameStatus = "won";
       this.tickQuestStat("win");
       this.grantHeroExp(this.config.heroExpPerWin);
+      if (this.faction !== null) {
+        this.factionWins += 1;
+        if (this.factionWins >= 3) { this.awardBadge("ACH-FANG-03"); }
+      }
       this.combat.hp += relicTotals(this.relics).healOnWin;
       this.log.push("勝利：敵方 HP 已歸零");
     } else if (embargo >= this.config.embargoWinThreshold) {
@@ -468,6 +475,10 @@ export class OmniCardGame {
       this.gameStatus = "won";
       this.tickQuestStat("win");
       this.grantHeroExp(this.config.heroExpPerWin);
+      if (this.faction !== null) {
+        this.factionWins += 1;
+        if (this.factionWins >= 3) { this.awardBadge("ACH-FANG-03"); }
+      }
       this.combat.hp += relicTotals(this.relics).healOnWin;
       this.log.push(`勝利：通訊中斷（敵方封緘 ${embargo} 張達標）`);
     } else if (this.combat.hp <= 0) {
@@ -482,6 +493,10 @@ export class OmniCardGame {
       this.gameStatus = "won";
       this.tickQuestStat("win");
       this.grantHeroExp(this.config.heroExpPerWin);
+      if (this.faction !== null) {
+        this.factionWins += 1;
+        if (this.factionWins >= 3) { this.awardBadge("ACH-FANG-03"); }
+      }
       this.combat.hp += relicTotals(this.relics).healOnWin;
       this.log.push(`勝利：熵減淨化（熵值 ${this.entropy} 達 ${this.config.entropyWin}）`);
     }
@@ -521,6 +536,10 @@ export class OmniCardGame {
         this.gameStatus = "won";
       this.tickQuestStat("win");
       this.grantHeroExp(this.config.heroExpPerWin);
+      if (this.faction !== null) {
+        this.factionWins += 1;
+        if (this.factionWins >= 3) { this.awardBadge("ACH-FANG-03"); }
+      }
       this.combat.hp += relicTotals(this.relics).healOnWin;
         this.log.push(`\u56de\u5408\u4e0a\u9650\uff1aHP ${this.combat.hp} > \u6575\u65b9 ${this.combat.enemyHp}\uff0c\u52dd\u5229`);
       } else {
@@ -1385,6 +1404,7 @@ export class OmniCardGame {
       relics: Object.fromEntries(this.relics),
       heroClass: this.heroClass?.id ?? null,
       faction: this.faction?.id ?? null,
+      factionWins: this.factionWins,
       proficiencies: Object.fromEntries(this.proficiencies),
       expedition: this.expedition,
       activeExpedition: this.activeExpedition !== null ? { def: this.activeExpedition.def, cardId: this.activeExpedition.cardId, turnsLeft: this.activeExpedition.turnsLeft } : null,
@@ -1441,6 +1461,7 @@ export class OmniCardGame {
     if (typeof cls === "string") game.heroClass = findHeroClass(cls) ?? null;
     const fac = data["faction"] as string | null;
     if (typeof fac === "string") game.faction = findFaction(fac) ?? null;
+    game.factionWins = (data["factionWins"] as number) ?? 0;
     for (const [k, v] of Object.entries((data["questStats"] as Record<string, number>) ?? {})) {
       if (k in game.questStats) game.questStats[k as QuestConditionKind] = v;
     }
@@ -1476,6 +1497,7 @@ export class OmniCardGame {
       relics: Object.fromEntries(this.relics),
       heroClass: this.heroClass?.id ?? null,
       faction: this.faction?.id ?? null,
+      factionWins: this.factionWins,
       phase: this.currentPhase,
       mana: this.mana,
       activePath: this.stack.map((gate) => gate.gateId),

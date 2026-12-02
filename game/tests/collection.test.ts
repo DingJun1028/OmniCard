@@ -4,6 +4,7 @@ import { OmniCardGame } from "../src/engine.js";
 import { ALL_CARDS } from "../src/deck.js";
 import { buildShop, LEVEL_REWARD, priceOfCard, rarityOfCard, shardCostOfCard, SHOP_SIZE } from "../src/collection.js";
 import { ValidationError } from "../../src/index.js";
+import { ACHIEVEMENTS } from "../src/achievements.js";
 
 describe("achievements: badges", () => {
   it("grants ACH-CANON-12 once all 12 OMNI-CANON cards are owned", () => {
@@ -116,14 +117,14 @@ describe("achievements: ACH-ALL completionist badge", () => {
   it("grants ACH-ALL once every other badge is earned", () => {
     const game = new OmniCardGame({ handSize: 0, deckSize: 1, deckSeed: 1 });
     const internal = game as unknown as { badges: Set<string> };
-    for (const id of ["ACH-WIN-01", "ACH-EMBARGO-04", "ACH-COMEBACK", "ACH-EXP-04", "ACH-CANON-12"]) {
+    for (const id of ACHIEVEMENTS.map((a) => a.id).filter((id) => id !== "ACH-ALL")) {
       internal.badges.add(id);
     }
     expect(game.badgesEarned).not.toContain("ACH-ALL");
     game.attackEnemy(0); // triggers awardBadge path via checkEnd? no-op; use win path
     const g2 = new OmniCardGame({ handSize: 0, deckSize: 1, deckSeed: 1, config: { enemyHp: 1, enemyAttackPower: 0, startingHp: 30 } });
     const i2 = g2 as unknown as { badges: Set<string> };
-    for (const id of ["ACH-EMBARGO-04", "ACH-COMEBACK", "ACH-EXP-04", "ACH-CANON-12"]) {
+    for (const id of ACHIEVEMENTS.map((a) => a.id).filter((id) => id !== "ACH-ALL" && id !== "ACH-WIN-01")) {
       i2.badges.add(id);
     }
     g2.attackEnemy(5); // win -> awardBadge(ACH-WIN-01) -> all earned -> ACH-ALL

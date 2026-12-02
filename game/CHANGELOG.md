@@ -1,3 +1,6 @@
+## v1.36.0
+- 陣營專屬成就徽章：ACH-FANG（選擇陣營）與 ACH-FANG-03（陣營 3 勝）；factionWins 存檔還原；ACH-ALL 測試動態列舉；測試 +1
+
 ## v1.35.0
 - 十大陣營：10 種元素法色對應 10 位英雄主神（DC05），`chooseFaction()` 開局可選一次，場地同色 +1 傷害；精靈化身陣營主神（`spiritPersona`，`spiritGuide` 字首為主祝名稱+格言）；存檔還原；測試 +4，手冊更新
 
