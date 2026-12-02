@@ -895,6 +895,10 @@ export class OmniCardGame {
         if (token.value > 0 && token.key !== "embargo" && token.key !== "entropy") {
           token.value = token.value + chainBonus + evolveBonus;
         }
+        if (def.cardId.startsWith("DC05-") && def.color !== undefined && def.color === this.fieldColor && (token.key === "damage" || token.key === "piercing")) {
+          token.value += 1; // 主神場地共鳴 +1
+          notes.push("主神場地共鳴：效果 +1");
+        }
         if (token.key === "damage") {
           notes.push(...this.attackEnemy(token.value));
         } else if (token.key === "piercing") {

@@ -51,3 +51,27 @@ describe("DC05: ten hero gods (十大英雄主神)", () => {
     expect(game.snapshot().enemyHp).toBe(100 - 6 - 3);
   });
 });
+
+describe("DC05 god field resonance (主神場地共鳴)", () => {
+  it("god card deals +1 damage on its own color field", () => {
+    const mk = () => new OmniCardGame({
+      handSize: 0, deckSize: 30, deckSeed: 4, startingMana: 10, maxMana: 10,
+      startingHand: ["DC05-001"], collection: ["DC05-001"], enemyAttackEveryTurns: 99,
+      config: { enemyHp: 100, enemyAttackPower: 0, startingHp: 50, achievementDamageBonus: 0 }
+    });
+    // DC05-001 is 赤; find a turn where fieldColor is 赤 (turn % 10 == 0)
+    const g = mk();
+    g.startTurn();
+    while (g.snapshot().fieldColor !== "赤" && g.status === "in_progress") { g.endTurn(); g.startTurn(); }
+    expect(g.snapshot().fieldColor).toBe("赤");
+    g.advancePhase();
+    g.playCard("DC05-001", [1]); // damage:4 + field bonus +1 + resonance +1 = 6
+    expect(g.snapshot().enemyHp).toBe(100 - 6);
+
+    const g2 = mk();
+    g2.startTurn(); // turn 1 -> 橙, no resonance
+    g2.advancePhase();
+    g2.playCard("DC05-001", [1]);
+    expect(g2.snapshot().enemyHp).toBe(100 - 4);
+  });
+});
