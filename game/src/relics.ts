@@ -5,6 +5,8 @@ import type { GameConfig } from "./config.js";
  */
 export type RelicSlot = "weapon" | "armor" | "charm";
 
+export const RELIC_MAX_LEVEL = 5;
+
 export interface RelicDef {
   id: string;
   name: string;
@@ -30,7 +32,7 @@ export function findRelic(id: string): RelicDef | undefined {
   return RELICS.find((r) => r.id === n);
 }
 
-export function relicTotals(relics: ReadonlyMap<RelicSlot, string>): {
+export function relicTotals(relics: ReadonlyMap<RelicSlot, string>, levels?: ReadonlyMap<RelicSlot, number>): {
   bonusDamage: number;
   bonusArmor: number;
   bonusMaxMana: number;
@@ -43,10 +45,11 @@ export function relicTotals(relics: ReadonlyMap<RelicSlot, string>): {
   for (const id of relics.values()) {
     const r = findRelic(id);
     if (r !== undefined) {
-      bonusDamage += r.bonusDamage;
-      bonusArmor += r.bonusArmor;
-      bonusMaxMana += r.bonusMaxMana;
-      healOnWin += r.healOnWin;
+      const lv = levels?.get(r.slot) ?? 1;
+      bonusDamage += r.bonusDamage * lv;
+      bonusArmor += r.bonusArmor * lv;
+      bonusMaxMana += r.bonusMaxMana * lv;
+      healOnWin += r.healOnWin * lv;
     }
   }
   return { bonusDamage, bonusArmor, bonusMaxMana, healOnWin };

@@ -16,7 +16,7 @@ import { parseEffect } from "./effects.js";
 import { dailyQuests, findQuest, NEWBIE_QUESTS, type QuestConditionKind, type QuestDef } from "./quests.js";
 import { pullCardId, pullCardIdAtLeast, pullRarity, RARITY_ORDER } from "./gacha.js";
 import { findTalent, heroExpMultiplier, heroMaxHpBonus, talentDiscount, type TalentDef } from "./talents.js";
-import { findRelic, relicTotals, type RelicDef, type RelicSlot } from "./relics.js";
+import { findRelic, relicTotals, RELIC_MAX_LEVEL, type RelicDef, type RelicSlot } from "./relics.js";
 import { findHeroClass, type HeroClassDef } from "./classes.js";
 import { FACTIONS, findFaction, type FactionDef } from "./factions.js";
 import { ACHIEVEMENTS } from "./achievements.js";
@@ -84,6 +84,7 @@ export class OmniCardGame {
   private heroLevel = 1;
   private readonly talents = new Map<string, number>();
   private readonly relics = new Map<RelicSlot, string>();
+  private readonly relicLevels = new Map<RelicSlot, number>();
   private heroClass: HeroClassDef | null = null;
   private faction: FactionDef | null = null;
   private factionWins = 0;
@@ -417,6 +418,47 @@ export class OmniCardGame {
     return this.relics;
   }
 
+  upgradeRelic(slot: string): number {
+    const s = slot.trim().toLowerCase() as RelicSlot;
+    const relicId = this.relics.get(s);
+    if (relicId === undefined) {
+      throw new ValidationError({
+        code: ValidationErrorCode.GateIdInvalid,
+        title: "Slot Empty",
+        message: `No relic equipped in slot ${slot}`,
+        details: { slot }
+      });
+    }
+    const relic = findRelic(relicId);
+    const level = this.relicLevels.get(s) ?? 1;
+    if (relic === undefined || level >= RELIC_MAX_LEVEL) {
+      throw new ValidationError({
+        code: ValidationErrorCode.GateIdCreateInvalid,
+        title: "Relic Maxed",
+        message: `Relic ${relicId} is already at max level ${RELIC_MAX_LEVEL}`,
+        details: { relicId, level }
+      });
+    }
+    const cost = relic.cost * level; // upgrade cost scales with current level
+    const price = Math.max(1, Math.round(cost * (1 - talentDiscount(this.talents))));
+    if (this.currency < price) {
+      throw new ValidationError({
+        code: ValidationErrorCode.GateIdCreateInvalid,
+        title: "Not Enough Currency",
+        message: `Upgrade ${relicId} costs ${price}, you have ${this.currency}`,
+        details: { relicId, cost: price, currency: this.currency }
+      });
+    }
+    this.currency -= price;
+    const newLevel = level + 1;
+    this.relicLevels.set(s, newLevel);
+    if (relic.bonusMaxMana > 0) {
+      this.maxMana += relic.bonusMaxMana;
+    }
+    this.log.push(`upgrade relic ${relicId} [${s}] to Lv.${newLevel} (-${price} coins)`);
+    return newLevel;
+  }
+
   equipRelic(relicId: string): RelicDef {
     const relic = findRelic(relicId);
     if (relic === undefined) {
@@ -438,6 +480,7 @@ export class OmniCardGame {
     }
     this.currency -= cost;
     this.relics.set(relic.slot, relic.id);
+    if (!this.relicLevels.has(relic.slot)) this.relicLevels.set(relic.slot, 1);
     if (relic.bonusMaxMana > 0) {
       this.maxMana += relic.bonusMaxMana;
     }
@@ -467,7 +510,7 @@ export class OmniCardGame {
         this.factionWins += 1;
         if (this.factionWins >= 3) { this.awardBadge("ACH-FANG-03"); }
       }
-      this.combat.hp += relicTotals(this.relics).healOnWin;
+      this.combat.hp += relicTotals(this.relics, this.relicLevels).healOnWin;
       this.log.push("勝利：敵方 HP 已歸零");
     } else if (embargo >= this.config.embargoWinThreshold) {
       this.awardBadge("ACH-WIN-01");
@@ -479,7 +522,7 @@ export class OmniCardGame {
         this.factionWins += 1;
         if (this.factionWins >= 3) { this.awardBadge("ACH-FANG-03"); }
       }
-      this.combat.hp += relicTotals(this.relics).healOnWin;
+      this.combat.hp += relicTotals(this.relics, this.relicLevels).healOnWin;
       this.log.push(`勝利：通訊中斷（敵方封緘 ${embargo} 張達標）`);
     } else if (this.combat.hp <= 0) {
       this.gameStatus = "lost";
@@ -497,7 +540,7 @@ export class OmniCardGame {
         this.factionWins += 1;
         if (this.factionWins >= 3) { this.awardBadge("ACH-FANG-03"); }
       }
-      this.combat.hp += relicTotals(this.relics).healOnWin;
+      this.combat.hp += relicTotals(this.relics, this.relicLevels).healOnWin;
       this.log.push(`勝利：熵減淨化（熵值 ${this.entropy} 達 ${this.config.entropyWin}）`);
     }
   }
@@ -506,7 +549,7 @@ export class OmniCardGame {
     if (this.gameStatus !== "in_progress") {
       return [];
     }
-    amount += this.badgeDamageBonus() + relicTotals(this.relics).bonusDamage + (this.heroClass?.damageBonus ?? 0) + (this.faction !== null && this.fieldColor === this.faction.color ? 1 : 0);
+    amount += this.badgeDamageBonus() + relicTotals(this.relics, this.relicLevels).bonusDamage + (this.heroClass?.damageBonus ?? 0) + (this.faction !== null && this.fieldColor === this.faction.color ? 1 : 0);
     const shieldAbsorbed = Math.min(this.combat.enemyArmor, amount);
     this.combat.enemyArmor -= shieldAbsorbed;
     const afterShield = amount - shieldAbsorbed;
@@ -540,7 +583,7 @@ export class OmniCardGame {
         this.factionWins += 1;
         if (this.factionWins >= 3) { this.awardBadge("ACH-FANG-03"); }
       }
-      this.combat.hp += relicTotals(this.relics).healOnWin;
+      this.combat.hp += relicTotals(this.relics, this.relicLevels).healOnWin;
         this.log.push(`\u56de\u5408\u4e0a\u9650\uff1aHP ${this.combat.hp} > \u6575\u65b9 ${this.combat.enemyHp}\uff0c\u52dd\u5229`);
       } else {
         this.gameStatus = "lost";
@@ -555,11 +598,11 @@ export class OmniCardGame {
     }
     this.turn += 1;
     this.phaseIndex = 0;
-      this.maxMana = Math.min(Math.max(this.turn, this.startingManaRef), this.maxManaCap + relicTotals(this.relics).bonusMaxMana);
+      this.maxMana = Math.min(Math.max(this.turn, this.startingManaRef), this.maxManaCap + relicTotals(this.relics, this.relicLevels).bonusMaxMana);
     this.mana = this.maxMana + this.bankedMana;
     this.bankedMana = 0;
     this.armorReset();
-    this.combat.armor += relicTotals(this.relics).bonusArmor;
+    this.combat.armor += relicTotals(this.relics, this.relicLevels).bonusArmor;
     if (this.config.foresightEnabled && this.deck.length > 0) {
       const top = this.deck[this.deck.length - 1];
       if (top !== undefined) this.log.push("\u9810\u77e5\uff1a\u724c\u5eab\u9802\u5c64\u70ba " + top);
@@ -1408,6 +1451,7 @@ export class OmniCardGame {
       heroExp: this.heroExp,
       talents: Object.fromEntries(this.talents),
       relics: Object.fromEntries(this.relics),
+      relicLevels: Object.fromEntries(this.relicLevels),
       heroClass: this.heroClass?.id ?? null,
       faction: this.faction?.id ?? null,
       factionWins: this.factionWins,
@@ -1463,6 +1507,9 @@ export class OmniCardGame {
     for (const [k, v] of Object.entries((data["relics"] as Record<string, string>) ?? {})) {
       game.relics.set(k as RelicSlot, v);
     }
+    for (const [k, v] of Object.entries((data["relicLevels"] as Record<string, number>) ?? {})) {
+      game.relicLevels.set(k as RelicSlot, v);
+    }
     const cls = data["heroClass"] as string | null;
     if (typeof cls === "string") game.heroClass = findHeroClass(cls) ?? null;
     const fac = data["faction"] as string | null;
@@ -1501,6 +1548,7 @@ export class OmniCardGame {
       heroExp: this.heroExp,
       talents: Object.fromEntries(this.talents),
       relics: Object.fromEntries(this.relics),
+      relicLevels: Object.fromEntries(this.relicLevels),
       heroClass: this.heroClass?.id ?? null,
       faction: this.faction?.id ?? null,
       factionWins: this.factionWins,

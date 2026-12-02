@@ -47,6 +47,7 @@ export interface OmniCardSnapshot {
   heroExp: number;
   talents: Record<string, number>;
   relics: Record<string, string>;
+  relicLevels: Record<string, number>;
   heroClass: string | null;
   faction: string | null;
   factionWins: number;
