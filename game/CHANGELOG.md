@@ -1,3 +1,6 @@
+## v1.54.0
+- 出征獎勵讀取記憶推薦：陣營與推薦一致時出征貨勵/碎片/英雄經驗乘 expeditionMemoryBonusMultiplier（預設 2，設 1 關閉）；測試 +1
+
 ## v1.53.0
 - 熟練度讀取記憶推薦：打出推薦陣營法色卡牌時熟練度乘 proficiencyMemoryColorMultiplier（預設 2，設 1 關閉）；測試 +1
 

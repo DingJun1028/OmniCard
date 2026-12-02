@@ -452,4 +452,60 @@ describe("omni spirit: self-learning memory (永恆覺醒 in gameplay loop)", ()
     expect(g2.proficiencyOf("BASIC-001").uses).toBe(1);
     resetSpiritMemory();
   });
+
+  it("expedition rewards get memory bonus when faction matches recommendation", async () => {
+    const { autoPlayTurn, resetSpiritMemory } = await import("../src/omni-spirit.js");
+    resetSpiritMemory();
+    for (let i = 0; i < 3; i += 1) {
+      const game = new OmniCardGame({
+        handSize: 4, deckSize: 12, deckSeed: 141 + i, startingMana: 3,
+        enemyAttackEveryTurns: 2, config: { enemyHp: 5, enemyAttackPower: 0, startingHp: 30 }
+      });
+      game.chooseFaction("\u8d64");
+      game.chooseClass("warrior");
+      game.completeQuest("NEWBIE-001");
+      let guard = 0;
+      while (game.status === "in_progress" && guard < 30) {
+        try {
+          game.startTurn();
+          game.advancePhase();
+          autoPlayTurn(game);
+          game.endTurn();
+        } catch {
+          break;
+        }
+        guard += 1;
+      }
+    }
+    const mk = (mult?: number) => new OmniCardGame({
+      handSize: 2, deckSize: 4, deckSeed: 151, startingMana: 9, currency: 0,
+      startingHand: ["BASIC-001"],
+      collection: ["BASIC-001"],
+      config: {
+        enemyHp: 20, enemyAttackPower: 0, startingHp: 30,
+        proficiencyRankThresholds: [0, 100, 1000, 10000, 100000],
+        ...(mult !== undefined ? { expeditionMemoryBonusMultiplier: mult } : {})
+      }
+    });
+    const run = (g: OmniCardGame) => {
+      g.startTurn();
+      g.advancePhase();
+      g.playCard("BASIC-001", [1]);
+      g.startExpedition("EXP-01", "BASIC-001");
+      g.endTurn();
+    };
+    const g = mk();
+    g.chooseFaction("\u8d64");
+    run(g);
+    expect(g.currencyAmount).toBe(300);
+    const g2 = mk();
+    g2.chooseFaction("\u9752");
+    run(g2);
+    expect(g2.currencyAmount).toBe(150);
+    const g3 = mk(1);
+    g3.chooseFaction("\u8d64");
+    run(g3);
+    expect(g3.currencyAmount).toBe(150);
+    resetSpiritMemory();
+  });
 });

@@ -52,6 +52,7 @@ export interface GameConfig {
   heroExpPerQuest: number;
   questMemoryBonusMultiplier: number;
   heroExpPerExpedition: number;
+  expeditionMemoryBonusMultiplier: number;
   heroLevelThresholds: readonly number[];
   heroLevelHpBonus: number;
   heroLevelCurrencyBonus: number;
@@ -111,6 +112,7 @@ export const DEFAULT_GAME_CONFIG: GameConfig = {
   heroExpPerQuest: 20,
   questMemoryBonusMultiplier: 2,
   heroExpPerExpedition: 40,
+  expeditionMemoryBonusMultiplier: 2,
   heroLevelThresholds: [100, 300, 600, 1000, 2000],
   heroLevelHpBonus: 3,
   heroLevelCurrencyBonus: 50

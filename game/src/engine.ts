@@ -1096,13 +1096,16 @@ export class OmniCardGame {
     if (this.activeExpedition.turnsLeft <= 0) {
       const { def, cardId } = this.activeExpedition;
       this.activeExpedition = null;
-      this.currency += def.reward.currency;
-      this.shards += def.reward.shards;
-      this.grantHeroExp(this.config.heroExpPerExpedition);
+      const mult = this.config.expeditionMemoryBonusMultiplier > 1 && this.memoryFactionBonusActive() ? this.config.expeditionMemoryBonusMultiplier : 1;
+      const currencyGain = Math.round(def.reward.currency * mult);
+      const shardGain = Math.round(def.reward.shards * mult);
+      this.currency += currencyGain;
+      this.shards += shardGain;
+      this.grantHeroExp(Math.round(this.config.heroExpPerExpedition * mult));
       if (def.id === "EXP-04") {
         this.awardBadge("ACH-EXP-04");
       }
-      this.log.push(`\u51fa\u5f81\u5b8c\u6210\uff1a${def.name} \u7531 ${cardId} \u5e36\u56de\uff0c+${def.reward.currency}\u842c\u80fd\u5e63\uff0c+${def.reward.shards}\u788e\u7247`);
+      this.log.push(`出征完成：${def.name} 由 ${cardId} 带回，+${currencyGain}萬能幣，+${shardGain}碎片` + (mult > 1 ? " (記憶加成 x" + mult + ")" : ""));
       const rewardCardId = def.reward.card === "FACTION_GOD" ? (this.faction?.heroGodId ?? "DC05-001") : def.reward.card;
       if (rewardCardId !== undefined && !this.collection.includes(rewardCardId)) {
         this.collection.push(rewardCardId);
@@ -1291,7 +1294,7 @@ export class OmniCardGame {
     return quest;
   }
 
-  private memoryQuestBonusActive(): boolean {
+  private memoryFactionBonusActive(): boolean {
     const rec = spiritRecommendLoadout();
     return rec !== null && rec.factionId !== null && this.factionInfo !== null && this.factionInfo.id === rec.factionId;
   }
@@ -1299,7 +1302,7 @@ export class OmniCardGame {
   private grantQuest(quest: QuestDef, fromDaily = false): void {
     this.completedQuests.push(quest.id);
     this.grantHeroExp(this.config.heroExpPerQuest);
-    const mult = fromDaily && this.config.questMemoryBonusMultiplier > 1 && this.memoryQuestBonusActive() ? this.config.questMemoryBonusMultiplier : 1;
+    const mult = fromDaily && this.config.questMemoryBonusMultiplier > 1 && this.memoryFactionBonusActive() ? this.config.questMemoryBonusMultiplier : 1;
     if (quest.reward.cards !== undefined) {
       for (const cardId of quest.reward.cards) {
         if (!this.collection.includes(cardId)) {
