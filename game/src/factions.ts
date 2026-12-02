@@ -21,9 +21,9 @@ export const FACTIONS: readonly FactionDef[] = [
   { id: "FANG-GREEN", color: "綠", name: "綠森陣營", heroGodId: "DC05-004", motto: "生命與成長，穩定如山", style: "defensive" , summonQuote: "生命之林，與你同在！" },
   { id: "FANG-CYAN", color: "青", name: "青海陣營", heroGodId: "DC05-002", motto: "潮海深闊，活力不息", style: "balanced" , summonQuote: "潮海中的力量，海不息！" },
   { id: "FANG-TEAL", color: "碧", name: "碧劍陣營", heroGodId: "DC05-005", motto: "劍必永決，必勝一劍", style: "aggressive" , summonQuote: "劍必永決！" },
-  { id: "FANG-BLUE", color: "藍", name: "藍星陣營", heroGodId: "DC05-006", motto: "星辰如纔，智慧為定", style: "resource" , summonQuote: "星辰之上，照耀你方！" },
-  { id: "FANG-INDIGO", color: "靛", name: "靛混沌陣營", heroGodId: "DC05-010", motto: "混沌為境，归之无無", style: "tricky" , summonQuote: "混沌之境，你的終結就是我！" },
-  { id: "FANG-PURPLE", color: "紫", name: "紫魔陣營", heroGodId: "DC05-007", motto: "魔性誩，奠夺生命與資源", style: "tricky" , summonQuote: "來吃吧魔女的嘘a，大胆讓你體！" },
+  { id: "FANG-BLUE", color: "藍", name: "藍星陣營", heroGodId: "DC05-006", motto: "星辰如才，智慧為定", style: "resource" , summonQuote: "星辰之上，照耀你方！" },
+  { id: "FANG-INDIGO", color: "靛", name: "靛混沌陣營", heroGodId: "DC05-010", motto: "混沌為境，歸之無無", style: "tricky" , summonQuote: "混沌之境，你的終結就是我！" },
+  { id: "FANG-PURPLE", color: "紫", name: "紫魔陣營", heroGodId: "DC05-007", motto: "魔性誩，奠奪生命與資源", style: "tricky" , summonQuote: "來吃吧魔女的噓a，大膽讓你體！" },
   { id: "FANG-BLACK", color: "黑", name: "黑死陣營", heroGodId: "DC05-008", motto: "死神召喚，收割生命", style: "aggressive", summonQuote: "死神已臨，收割吧的間閉！" }
 ];
 

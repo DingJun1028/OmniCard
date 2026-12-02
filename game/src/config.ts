@@ -1,8 +1,8 @@
 import type { CardRarity } from "./types.js";
 
 /**
- * 遊戲數值參數集中於此（唯一來源）。引擎、牌庫、商店、經濟系統全部從這裡取值，
- * 可透過 OmniCardGameOptions.config 局部覆寫。
+ * 遊戲數值引數集中於此（唯一來源）。引擎、牌庫、商店、經濟系統全部從這裡取值，
+ * 可透過 OmniCardGameOptions.config 區域性覆寫。
  */
 export interface GameConfig {
   startingHp: number;

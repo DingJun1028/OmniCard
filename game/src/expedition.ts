@@ -2,7 +2,7 @@ import type { GameConfig } from "./config.js";
 
 /**
  * 出征（expedition）：派卡牌出征換取獎勵，可重複挑戰以增加耐玩度。
- * 所有出征門檻為場次熟練度最高級（預設 典範 = config.proficiencyMaxLevel）。
+ * 所有出征門檻為場次熟練度最高階（預設 典範 = config.proficiencyMaxLevel）。
  */
 export interface ExpeditionDef {
   id: string;

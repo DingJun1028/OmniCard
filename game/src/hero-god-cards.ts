@@ -66,7 +66,7 @@ export const HERO_GOD_CARDS: readonly OmniCardDef[] = [
   },
   {
     cardId: "DC05-006",
-    name: "星占・Astro",
+    name: "星佔・Astro",
     cost: 2,
     color: "藍",
     rarity: "聖典",
@@ -109,7 +109,7 @@ export const HERO_GOD_CARDS: readonly OmniCardDef[] = [
     category: "神器",
     choices: [
       { sequence: 1, label: "治療", effect: "heal:4" },
-      { sequence: 2, parentSequence: 1, label: "炽陽", effect: "damage:3" }
+      { sequence: 2, parentSequence: 1, label: "熾陽", effect: "damage:3" }
     ]
   },
   {

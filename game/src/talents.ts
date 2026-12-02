@@ -15,7 +15,7 @@ export const TALENTS: readonly TalentDef[] = [
   { id: "TALENT-VITA", name: "生命強化", description: "每級 +3 最大生命", maxRank: 5, costPerRank: 150 },
   { id: "TALENT-MANA", name: "法力深湣", description: "每級 +1 法力上限", maxRank: 5, costPerRank: 150 },
   { id: "TALENT-MERCHANT", name: "商人精明", description: "每級購買/抽卡價折 10%", maxRank: 3, costPerRank: 200 },
-  { id: "TALENT-SCHOLAR", name: "學者素装", description: "每級 +20% 英雄經驗值", maxRank: 5, costPerRank: 120 }
+  { id: "TALENT-SCHOLAR", name: "學者素裝", description: "每級 +20% 英雄經驗值", maxRank: 5, costPerRank: 120 }
 ];
 
 export function findTalent(id: string): TalentDef | undefined {

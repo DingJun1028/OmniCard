@@ -1,7 +1,7 @@
-# 敵方回合制設計文件（P2）
+# 敵方回合制設計檔案（P2）
 
 > 目標：借鏡 Legends of Runeterra 的攻防輪替，讓敵方在自己的回合行動，增加策略深度。
-> 本文件為設計稿；實作時以 `config.enemyTurnEnabled` 開關，預設關閉，不影響現有行為。
+> 本檔案為設計稿；實作時以 `config.enemyTurnEnabled` 開關，預設關閉，不影響現有行為。
 
 ## 1. 現況問題
 
@@ -13,7 +13,7 @@
 DRAW → MAIN(玩家出牌) → ENEMY(敵方行動) → BATTLE(玩家攻擊/防禦) → END
 ```
 
-- `PHASES` 擴充為 5 段（或新增 `ENEMY` 游標），`enemyTurnEnabled: true` 時啟用。
+- `PHASES` 擴充為 5 段（或新增 `ENEMY` 遊標），`enemyTurnEnabled: true` 時啟用。
 - ENEMY 階段敵方行動：攻擊（傷害 = `enemyAttackPower`，受護甲/詛咒影響）＋ 可能的特殊行動（如敵方回復、增益，預留 `enemyActions` 表）。
 - 玩家可在 ENEMY 後的 BATTLE 使用反應牌（如 `retaliate`、`spell_shield`，DC01 已有雛形）。
 
@@ -43,10 +43,10 @@ DRAW → MAIN(玩家出牌) → ENEMY(敵方行動) → BATTLE(玩家攻擊/防�
 ## 6. 成本評估
 
 約 150–250 行 engine/timeline 變動 + 20–30 個新測試；建議分兩個 PR：
-1. PR-A：設計文件 + config 開關 + 流程骨架（預設關閉）
+1. PR-A：設計檔案 + config 開關 + 流程骨架（預設關閉）
 2. PR-B：敵方行動表 + 精靈整合 + 測試
 
 ## 擴充行動（v1.26.0+）
 
-- `drain_mana:N`：敍方在 ENEMY 階段奪走玩家 N 点法力
+- `drain_mana:N`：敍方在 ENEMY 階段奪走玩家 N 點法力
 - `shield:N`：敍方獲得 N 點甲 enemyArmor，可吸收下一次玩家攻擊（攻擊時優先扣減 enemyArmor）

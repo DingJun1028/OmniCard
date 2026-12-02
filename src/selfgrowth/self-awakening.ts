@@ -6,7 +6,7 @@ import type { ChoiceGate } from "../types/gate.js";
  * 永恆覺醒・自我成長（功能機制，非遊戲內機制）：
  * choice-gate 層級的自我監控學習器。
  * - 永恆覺醒：持續對 choice tree 做自我診斷（validate），並依累積樣本數晉級「覺醒等級」
- * - 自我成長：記錄 (configHash, 勝負) 樣本，自動學習勝率最高的 config 並給出優化建議
+ * - 自我成長：記錄 (configHash, 勝負) 樣本，自動學習勝率最高的 config 並給出最佳化建議
  */
 
 export interface GrowthSample {

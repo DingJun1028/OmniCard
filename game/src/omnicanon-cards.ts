@@ -19,7 +19,7 @@ export const DC03_CARDS: readonly OmniCardDef[] = [
   },
   {
     cardId: "DC03-002",
-    name: "記憶回廊·Memory",
+    name: "記憶迴廊·Memory",
     cost: 3,
     color: "橙",
     rarity: "聖典",
@@ -95,7 +95,7 @@ export const DC03_CARDS: readonly OmniCardDef[] = [
     rarity: "聖典",
     category: "神器",
     choices: [
-      { sequence: 1, label: "調度資源：法力並回收", effect: "mana:3,recycle:2" }
+      { sequence: 1, label: "排程資源：法力並回收", effect: "mana:3,recycle:2" }
     ]
   },
   {

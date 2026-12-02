@@ -1,5 +1,5 @@
 /**
- * 英雄職業（轉职）：開局或可選擇，永久答納加成。
+ * 英雄職業（轉職）：開局或可選擇，永久答納加成。
  */
 export interface HeroClassDef {
   id: string;

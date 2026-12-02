@@ -934,7 +934,7 @@ export class OmniCardGame {
           notes.push(`本回合減傷 +${token.value}`);
         } else if (token.key === "mana_drain") {
           this.pendingManaDrain += token.value;
-          notes.push(`费用剝奪：下次敵方攻擊 -${token.value}`);
+          notes.push(`費用剝奪：下次敵方攻擊 -${token.value}`);
         } else if (token.key === "event_trigger") {
           this.eventTriggers += token.value;
           notes.push(`事件觸發 +${token.value}（累計 ${this.eventTriggers}）`);
@@ -969,7 +969,7 @@ export class OmniCardGame {
     this.discard.push(def.cardId);
     if (envDiscount > 0) {
       this.envDiscountUsed = true;
-      this.log.push(`數據雨：本回合首張卡費用 -${envDiscount}`);
+      this.log.push(`資料雨：本回合首張卡費用 -${envDiscount}`);
     }
     if (colorBonus > 0) {
       this.log.push(`場域同色加成已套用（${this.fieldColor}）`);
@@ -1399,7 +1399,7 @@ export class OmniCardGame {
 
   refreshShop(seed?: number): void {
     this.shop = buildShop(ALL_CARDS.map((c) => c.cardId), this.collection, seed ?? this.turn * 17 + 5);
-    this.log.push(`商店刷新：${this.shop.length} 張未擁有卡牌上架`);
+    this.log.push(`商店重新整理：${this.shop.length} 張未擁有卡牌上架`);
   }
 
   endTurn(): void {

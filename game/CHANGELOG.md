@@ -1,5 +1,5 @@
 ## v1.45.0
-- 精靈自我學習（junaikey 學習循環）：autoPlayTurn 結果錄入 SelfAwakeningMonitor，新增 spiritMemoryStats / recordSpiritGameResult / spiritSuggestFromMemory / resetSpiritMemory；測試 +1，設計文件記錄
+- 精靈自我學習（junaikey 學習迴圈）：autoPlayTurn 結果錄入 SelfAwakeningMonitor，新增 spiritMemoryStats / recordSpiritGameResult / spiritSuggestFromMemory / resetSpiritMemory；測試 +1，設計檔案記錄
 
 ## v1.44.1
 - 手冊審查：補敵方 drain_mana/shield 說明與聖物升級
@@ -41,7 +41,7 @@
 - 新增成就徽章 ACH-ALL（成就大師）：集齊其他所有徽章時自動頒發；測試 +1
 
 ## v1.32.1
-- 文件審查（junaikey 準則）：機密掃測潔數、版本一致，訡2 game/README DC04 章節、手冊 DC04/DC05 卡包說明
+- 檔案審查（junaikey 準則）：機密掃測潔數、版本一致，訡2 game/README DC04 章節、手冊 DC04/DC05 卡包說明
 
 ## v1.32.0
 - 英雄職業（戰士/法師/盜賊）：`chooseClass()` 開局可選一次，永久職業加成，存檔還原；測試 +4，手冊更新
@@ -62,7 +62,7 @@
 - 精靈情境感知增加任務進度：`assessSituation` 新增 `questHints`（各每日任務進度 current/target），差一步達成時給出提示；測試 +1
 
 ## v1.26.0
-- 敍方行動擴充：`drain_mana:N`（奪法力）與 `shield:N`（敍方 enemyArmor 護盾）；CombatState 增加 enemyArmor，隔擊攻擊時優先扣減；附快照存檔還原；測試 +2，設計文件更新
+- 敍方行動擴充：`drain_mana:N`（奪法力）與 `shield:N`（敍方 enemyArmor 護盾）；CombatState 增加 enemyArmor，隔擊攻擊時優先扣減；附快照存檔還原；測試 +2，設計檔案更新
 
 ## v1.25.0
 - 每日任務增加條件進度追蹤（傷害/抽牌/封紲/勝場/出牌）：達成條件自動領獎，`questProgress(id)` 查詢，questStats 可存檔還原；測試 +3，手冊更新
@@ -71,7 +71,7 @@
 - 新增成就徽章 ACH-EXP-04（終烉征服者，完成 EXP-04）與 ACH-CANON-12（聖典收藏家，集齊 12 張 DC03）；手冊更新
 
 ## v1.23.0
-- 新增終極遠征 EXP-04（終烉深境）：需最高熟練度（典範）、5 回合，獎 800 萬能幣 + 12 碎片 + DC03-010；玩家手冊更新
+- 新增終極遠徵 EXP-04（終烉深境）：需最高熟練度（典範）、5 回合，獎 800 萬能幣 + 12 碎片 + DC03-010；玩家手冊更新
 
 ## v1.22.0
 - SelfAwakeningMonitor 的 `suggestConfig` 增加 score tie-break（勝率相同時以平均 score 取勝）；SelfAwakeningSnapshot 增加 score 欄位，fromJSON 對舊格式容；增加 tie-break 測試
@@ -80,7 +80,7 @@
 - SelfAwakeningMonitor 增加 `reset()`（明確標記新賽季，record 仍只累積不覆寫）
 
 ## v1.20.0
-- 文件：game/README.md 新增「開發者工具：自我成長分析」章節，記載 SelfAwakeningMonitor 用於 playtest 分析的用法
+- 檔案：game/README.md 新增「開發者工具：自我成長分析」章節，記載 SelfAwakeningMonitor 用於 playtest 分析的用法
 
 ## v1.19.0
 - 測試缺口補齊：新增 tests/edge-cases.test.ts 覆蓋 normalize 非字串輸入、ValidationError toJSON/isValidationError、堆擔空棧等邊界；整體覆蓋率 90.38% → 95%
@@ -110,7 +110,7 @@
 - 存檔/讀檔：`toJSON()` / `OmniCardGame.fromJSON()`
 
 ## v1.12.0
-- 十大獨創元素（config-gated，預設關閉）：共鳴鏈、低語、場地脈動、羈絆組合、鏡像護盾、時間回溯、典範進化、聖域祝福、封終詛咒、預知之眼
+- 十大獨創元素（config-gated，預設關閉）：共鳴鏈、低語、場地脈動、羈絆組合、映象護盾、時間回溯、典範進化、聖域祝福、封終詛咒、預知之眼
 - 移除下注（bet）機制
 
 ## v1.11.0
@@ -131,7 +131,7 @@
 
 ## v1.7.0
 - 敵方攻擊意圖預告 `enemyIntent`（StS-style）
-- 出征階梯門檻：EXP-01 專家 / EXP-02 大師 / EXP-03 典範（最高級）
+- 出征階梯門檻：EXP-01 專家 / EXP-02 大師 / EXP-03 典範（最高階）
 
 ## v1.6.0
 - 手牌上限 7 → 10
@@ -146,7 +146,7 @@
 ## v1.3.0
 - 新稀有度「聖典」（DC03 十二原型全部升級，價目 2000 幣 / 30 碎片 / 權重 1）
 - 普通基礎牌 BASIC-001~006（六色各一張）
-- 所有數值參數集中 `config.ts`（`DEFAULT_GAME_CONFIG`，可局部覆寫）
+- 所有數值引數集中 `config.ts`（`DEFAULT_GAME_CONFIG`，可區域性覆寫）
 
 ## v1.2.0
 - DC03 補齊 OMNI-CANON 十二原型（DC03-011 API、DC03-012 Healing）

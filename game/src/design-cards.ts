@@ -5,7 +5,7 @@
  * 設計來源：game/design/荷米斯角色與風格解析-gemini-02.txt（Set Checklist: DC01）
  *
  * 每張卡的 choices 即設計書中的技能分支，sequence 由小到大、parentSequence 表父子關係，
- *會被 buildCardChoiceTree 轉成 ChoiceGate 樹並通過 validateChoiceTree / detectChoiceCycle。
+ *會被 buildCardChoiceTree 轉成 ChoiceGate 樹並透過 validateChoiceTree / detectChoiceCycle。
  */
 export const DC01_CARDS: readonly OmniCardDef[] = [
   {
@@ -33,7 +33,7 @@ export const DC01_CARDS: readonly OmniCardDef[] = [
     name: "輝耀狙擊·阿波羅",
     cost: 4,
     choices: [
-      { sequence: 1, label: "日珥狙擊：遠程直擊敵方主將", effect: "damage:4" },
+      { sequence: 1, label: "日珥狙擊：遠端直擊敵方主將", effect: "damage:4" },
       { sequence: 2, parentSequence: 1, label: "貫穿狙擊：無視護甲直扣主將", effect: "piercing:4" },
       { sequence: 3, parentSequence: 1, label: "高風險高回報：自身生命值 2，傷害翻倍", effect: "glass_cannon:1" }
     ]
@@ -53,7 +53,7 @@ export const DC01_CARDS: readonly OmniCardDef[] = [
     name: "深淵智略·黑帝斯",
     cost: 6,
     choices: [
-      { sequence: 1, label: "墓地代碼重生：以全息怨靈(1HP 衝鋒) 特召", effect: "revive:1,summon:1" },
+      { sequence: 1, label: "墓地程式碼重生：以全息怨靈(1HP 衝鋒) 特召", effect: "revive:1,summon:1" },
       { sequence: 2, parentSequence: 1, label: "費用剝奪：敵方封緘卡每張扣 1 最大能量", effect: "mana_drain:1" },
       { sequence: 3, parentSequence: 1, label: "暗網封鎖：對手手牌 4+ 封緘時直接勝出", effect: "lockout_win:4" }
     ]
@@ -79,10 +79,10 @@ export const DC01_CARDS: readonly OmniCardDef[] = [
   },
   {
     cardId: "DC01-007",
-    name: "數據雨環境卡",
+    name: "資料雨環境卡",
     cost: 2,
     choices: [
-      { sequence: 1, label: "召喚數據雨：本回合首張卡費用 -1", effect: "aether_rain:1" }
+      { sequence: 1, label: "召喚資料雨：本回合首張卡費用 -1", effect: "aether_rain:1" }
     ]
   },
   {
@@ -96,11 +96,11 @@ export const DC01_CARDS: readonly OmniCardDef[] = [
   },
   {
     cardId: "DC01-009",
-    name: "通訊干擾器",
+    name: "通訊幹擾器",
     cost: 3,
     choices: [
       { sequence: 1, label: "堆疊封緘 2 張", effect: "embargo:2" },
-      { sequence: 2, parentSequence: 1, label: "干擾度滿載：封緘 4+ 直接勝出", effect: "lockout_win:4" }
+      { sequence: 2, parentSequence: 1, label: "幹擾度滿載：封緘 4+ 直接勝出", effect: "lockout_win:4" }
     ]
   },
   {

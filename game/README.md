@@ -22,7 +22,7 @@ console.log(game.snapshot());
 
 ## 設計資料與 DC01 卡池
 
-- `game/design/` 放世界觀與卡牌設計原始文件（AIOS 融合矩陣 v5.0、OMNI-CANON 聖典、荷米斯角色解析 ×2），見 `game/design/README.md`
+- `game/design/` 放世界觀與卡牌設計原始檔案（AIOS 融合矩陣 v5.0、OMNI-CANON 聖典、荷米斯角色解析 ×2），見 `game/design/README.md`
 - `game/src/design-cards.ts` 把首波卡池 DC01（《維度信使：特急專遞》）寫成 `OmniCardDef`：DC01-001 迅捷神使·荷米斯（3費）、DC01-002 雅典娜（5費）、DC01-003 阿波羅（4費）、DC01-004 阿瑞斯（5費）、DC01-005 黑帝斯（6費）、DC01-005A 界域超越者·荷米斯覺醒（5費）
 - engine 的 `playCard` 會先查 OMNI 卡表，再查 DC01 卡表，所以 `game.playCard("DC01-001", [1, 2])` 直接可用
 - 測試：`game/tests/design-cards.test.ts`（choice tree 合法無 cycle）、`game/tests/design-cards-engine.test.ts`（實際出牌產生 `GATE::CARD_PLAY::DC01-001::...`）
@@ -59,7 +59,7 @@ console.log(game.snapshot());
 | JAK-UNI-02 | 蜂群協調中樞 | 橙 | 普通 | 單位 | damage:1 + armor:1 |
 | JAK-ART-01 | 元鑰神器 | 赤 | 聖骸 | 神器 | damage:3 + entropy -2；可封緘壓制 embargo:1 |
 
-用法：`game.playCard("JAK-SL-01", [1])`。測試：`game/tests/junai.test.ts`（8 個：元資料、稀有度權重、場域色輪轉、同色 +1、事件/失衡/解決循環、崩潰判負、熵勝、事件計數）。
+用法：`game.playCard("JAK-SL-01", [1])`。測試：`game/tests/junai.test.ts`（8 個：元資料、稀有度權重、場域色輪轉、同色 +1、事件/失衡/解決迴圈、崩潰判負、熵勝、事件計數）。
 
 ## 集散式收集系統（v5）
 
@@ -69,7 +69,7 @@ console.log(game.snapshot());
   - `game.buyCard(id)`：用「萬能幣」購買，價錢依稀有度固定（普通 50 / 稀有 120 / 貴重 300 / 聖骸 800）
   - `game.synthesizeCard(id)`：用「萬能卡牌碎片」合成，碎片費依稀有度固定（3 / 6 / 10 / 16）
 - **關卡獎勵**：`game.completeLevel()`發 +100 萬能幣、+2 碎片（`LEVEL_REWARD`）
-- **商店**：`game.shopCards` 每局列出最多 5 張未擁有的卡（`buildShop`，依 seed 洗牌），買或合成後自動下架；`game.refreshShop(seed?)`可手動刷新
+- **商店**：`game.shopCards` 每局列出最多 5 張未擁有的卡（`buildShop`，依 seed 洗牌），買或合成後自動下架；`game.refreshShop(seed?)`可手動重新整理
 - **牌庫來自收藏**：開局 `collection: [...]` 選項決定收藏與牌庫內容（舊 `startingHand` 繼續當收藏種子用）
 - snapshot 新增 `collection` / `shards` / `currency` / `shop`
 
@@ -82,7 +82,7 @@ console.log(game.snapshot());
 | ID | 名稱 | 色 | 稀有度 | 主要效果 |
 |---|---|---|---|---|
 | DC03-001 | 奧米之基·OmniBase | 赤 | 普通 | draw:1 / mana:1 |
-| DC03-002 | 記憶回廊·Memory | 橙 | 普通 | recycle:2 / event_trigger:1 |
+| DC03-002 | 記憶迴廊·Memory | 橙 | 普通 | recycle:2 / event_trigger:1 |
 | DC03-003 | 時間軸·Time | 黃 | 稀有 | draw:1+damage:1 / entropy:-2 |
 | DC03-004 | 元件·Component | 綠 | 普通 | armor:2 / damage_reduce:1 |
 | DC03-005 | 標籤·Tag | 青 | 普通 | embargo:1 + event_trigger:1 |
