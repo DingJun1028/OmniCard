@@ -44,3 +44,6 @@ export type {
 
 export { createGateReport, reportResultFromErrors, renderGateReport } from "./report/index.js";
 export type { GateReport, GateReportResult } from "./report/index.js";
+
+export { SelfAwakeningMonitor, AWAKENING_LEVELS } from "./selfgrowth/index.js";
+export type { GrowthSample } from "./selfgrowth/index.js";

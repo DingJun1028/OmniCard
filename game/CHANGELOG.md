@@ -1,3 +1,6 @@
+## v1.16.0
+- 永恆覺醒・自我成長（函式機制，非遊戲內機制）：函式庫新增 SelfAwakeningMonitor（record / winRate / awakeningLevel / awakened / suggestConfig / diagnose），AWAKENING_LEVELS = [10, 50, 200, 1000]
+
 ## v1.15.0
 - PR-B：敵方行動表擴充（attack / heal_self:N / buff_attack:N），精靈 `assessSituation` 新增 `enemyPhaseAhead` 並於 MAIN 提示 ENEMY 防禦
 
