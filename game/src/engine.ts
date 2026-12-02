@@ -15,6 +15,7 @@ import { applyEffectToState, enemyAttack, type CombatState } from "./combat.js";
 import { parseEffect } from "./effects.js";
 import { findQuest, NEWBIE_QUESTS, type QuestDef } from "./quests.js";
 import { DEFAULT_GAME_CONFIG, mergeGameConfig, type GameConfig, type GameConfigOverride } from "./config.js";
+import { proficiencyRankName } from "./proficiency.js";
 import { buildTurnTimeline, validateTimeline } from "./timeline.js";
 import { CARD_COLORS, PHASES, type CardColor, type GamePhase, type GameStatus, type OmniCardDef, type OmniCardSnapshot } from "./types.js";
 
@@ -66,6 +67,7 @@ export class OmniCardGame {
   private currency = 0;
   private shop: string[] = [];
   private readonly completedQuests: string[] = [];
+  private readonly proficiencies = new Map<string, { uses: number; level: number }>();
 
   constructor(options?: OmniCardGameOptions) {
     this.config = mergeGameConfig(DEFAULT_GAME_CONFIG, options?.config);
@@ -420,6 +422,8 @@ export class OmniCardGame {
     }
     const envDiscount = this.turn % this.config.aetherRainEveryTurns === 0 && !this.envDiscountUsed ? 1 : 0;
     const colorBonus = def.color !== undefined && def.color === this.fieldColor ? 1 : 0;
+    const profLevel = this.proficiencyOf(def.cardId).level;
+    const profBonus = profLevel * this.config.proficiencyBonusPerLevel;
     const effectiveCost = Math.max(0, def.cost - envDiscount);
     if (effectiveCost > this.mana) {
       throw new ValidationError({
@@ -489,6 +493,9 @@ export class OmniCardGame {
       for (const token of parseEffect(node.effect)) {
         if (colorBonus > 0) {
           token.value = token.value + 1;
+        }
+        if (profBonus > 0) {
+          token.value = token.value + profBonus;
         }
         if (token.key === "damage") {
           notes.push(...this.attackEnemy(token.value));
@@ -564,8 +571,20 @@ export class OmniCardGame {
       this.log.push(`場域同色加成已套用（${this.fieldColor}）`);
     }
     this.mana -= effectiveCost;
+    this.recordUse(def.cardId);
     this.checkEnd();
     return played;
+  }
+
+  private recordUse(cardId: string): void {
+    const entry = this.proficiencies.get(cardId) ?? { uses: 0, level: 0 };
+    entry.uses += 1;
+    const maxLevel = this.config.proficiencyMaxLevel;
+    while (entry.level < maxLevel && entry.uses >= (entry.level + 1) * this.config.proficiencyUsesPerLevel) {
+      entry.level += 1;
+      this.log.push(`\u5361\u724c\u6649\u7d1a\uff1a${cardId} \u2192 ${proficiencyRankName(entry.level)}${entry.level}`);
+    }
+    this.proficiencies.set(cardId, entry);
   }
 
   buyCard(cardId: string): void {
@@ -650,6 +669,15 @@ export class OmniCardGame {
 
   availableQuests(): readonly QuestDef[] {
     return NEWBIE_QUESTS.filter((q) => !this.completedQuests.includes(q.id));
+  }
+
+  proficiencyRank(cardId: string): string {
+    return proficiencyRankName(this.proficiencyOf(cardId).level);
+  }
+
+  proficiencyOf(cardId: string): { uses: number; level: number } {
+    const normalized = cardId.trim().toUpperCase();
+    return this.proficiencies.get(normalized) ?? { uses: 0, level: 0 };
   }
 
   get questsDone(): readonly string[] {
@@ -754,6 +782,7 @@ export class OmniCardGame {
         currency: this.currency,
         shop: [...this.shop],
         completedQuests: [...this.completedQuests],
+        proficiencies: Object.fromEntries(this.proficiencies),
         questsAvailable: this.availableQuests().length,
         fieldColor: this.fieldColor
     };

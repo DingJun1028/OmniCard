@@ -63,6 +63,7 @@ export interface OmniCardSnapshot {
   currency: number;
   shop: string[];
   completedQuests: string[];
+  proficiencies: Record<string, { uses: number; level: number }>;
   questsAvailable: number;
   fieldColor: CardColor;
 }

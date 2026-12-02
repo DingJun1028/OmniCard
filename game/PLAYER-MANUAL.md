@@ -80,7 +80,21 @@ const played = game.playCard("OMNI-001", [1, 2]);  // 選擇 1 → 其子選擇 
 - **商店**：每局最多列出 5 張未擁有的卡（依 seed 洗牌），購買或合成後自動下架；可用 `game.refreshShop(seed?)` 手動刷新。
 - **收藏冊**：開局以 `collection: [...]`決定收藏內容（舊的起始手牌種子會繼續沿用於收藏子選項）。
 
-## 6. 效果關鍵字
+## 6. 卡牌熟練度（收藏要素）
+
+每張卡牌有熟練度，依**出戰場次**累積經驗值，達標後晉級，晉級卡效果數值 +1（每級）：
+
+| 等級 |頭銜 | 累積出戰次數 |
+|---|---|---|
+| 0 | 新手 | 0 |
+| 1 | 專家 | 3 |
+| 2 | 楷模 | 6 |
+| 3 | 大師 | 9 |
+| 4 | 典範 | 12 |
+
+可用 `game.proficiencyOf(id)` / `game.proficiencyRank(id)` 查詢；門檻與加成集中在 `config.ts`（`proficiencyUsesPerLevel` / `proficiencyBonusPerLevel` / `proficiencyMaxLevel`）。
+
+## 7. 效果關鍵字
 
 | 關鍵字 | 效果 |
 |---|---|
@@ -101,7 +115,7 @@ const played = game.playCard("OMNI-001", [1, 2]);  // 選擇 1 → 其子選擇 
 
 卡牌術語：速攻、先攻、封終 X、衝刺、劇幕、回手、渙空（見 `game/design/` 原始文件）。
 
-## 7. 行動追蹤（Gate ID）
+## 8. 行動追蹤（Gate ID）
 
 每個選擇與回合階段都有唯一 Gate ID，方便記錄與回放：
 
@@ -112,7 +126,7 @@ GATE::TIMELINE::OMEGA::<回合>::<序號>     // 回合階段 DRAW → MAIN → 
 
 可透過 `game.snapshot()` 取得完整狀況（回合、階段、法力、HP、手牌、場上選擇路徑 `activePath`、收藏、貨幣、商店等）。
 
-## 8. 快速上手
+## 9. 快速上手
 
 ```ts
 import { OmniCardGame } from "./game/src/index.js";
