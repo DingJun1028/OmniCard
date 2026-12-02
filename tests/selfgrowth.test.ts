@@ -137,6 +137,15 @@ describe("SelfAwakeningMonitor.suggestConfig", () => {
     recordMany(monitor, "big-mediocre", 10, 0.5);
     expect(monitor.suggestConfig(5)).toBe("big-mediocre");
   });
+
+  it("breaks win-rate ties by average score", () => {
+    const monitor = new SelfAwakeningMonitor();
+    for (let i = 0; i < 10; i += 1) {
+      monitor.record({ configHash: "low-score", won: i < 5, score: 10 });
+      monitor.record({ configHash: "high-score", won: i < 5, score: 99 });
+    }
+    expect(monitor.suggestConfig(5)).toBe("high-score");
+  });
 });
 
 describe("SelfAwakeningMonitor.diagnose (eternal vigilance)", () => {

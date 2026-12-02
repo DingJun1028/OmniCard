@@ -32,10 +32,10 @@ describe("type tests: SelfAwakeningSnapshot", () => {
     const snapshot: SelfAwakeningSnapshot = {
       samples: 10,
       wins: 7,
-      byConfig: { a: { n: 10, wins: 7 } }
+      byConfig: { a: { n: 10, wins: 7, score: 120 } }
     };
     expectTypeOf(snapshot.samples).toEqualTypeOf<number>();
-    expectTypeOf(snapshot.byConfig).toEqualTypeOf<Record<string, { n: number; wins: number }>>();
+    expectTypeOf(snapshot.byConfig).toEqualTypeOf<Record<string, { n: number; wins: number; score: number }>>();
     expect(snapshot.wins).toBe(7);
   });
 });

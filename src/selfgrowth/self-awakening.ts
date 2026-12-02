@@ -32,13 +32,19 @@ const AWAKENING_LEVEL_NAMES = ["dormant", "spark", "bloom", "awaken", "eternal"]
 export interface SelfAwakeningSnapshot {
   samples: number;
   wins: number;
-  byConfig: Record<string, { n: number; wins: number }>;
+  byConfig: Record<string, { n: number; wins: number; score: number }>;
+}
+
+interface ConfigStats {
+  n: number;
+  wins: number;
+  score: number;
 }
 
 export class SelfAwakeningMonitor {
   private samples = 0;
   private wins = 0;
-  private readonly byConfig = new Map<string, { n: number; wins: number }>();
+  private readonly byConfig = new Map<string, ConfigStats>();
 
   /** 記錄一筆觀察樣本（自我成長的經驗值）。 */
   record(sample: GrowthSample): void {
@@ -46,11 +52,12 @@ export class SelfAwakeningMonitor {
     if (sample.won) {
       this.wins += 1;
     }
-    const entry = this.byConfig.get(sample.configHash) ?? { n: 0, wins: 0 };
+    const entry = this.byConfig.get(sample.configHash) ?? { n: 0, wins: 0, score: 0 };
     entry.n += 1;
     if (sample.won) {
       entry.wins += 1;
     }
+    entry.score += sample.score ?? 0;
     this.byConfig.set(sample.configHash, entry);
   }
 
@@ -88,17 +95,20 @@ export class SelfAwakeningMonitor {
     return AWAKENING_LEVEL_NAMES[this.awakeningLevel] ?? "dormant";
   }
 
-  /** 自我成長建議：勝率最高且樣本足夠的 configHash。 */
+  /** 自我成長建議：勝率最高且樣本足夠的 configHash；勝率相同時以平均 score 取勝。 */
   suggestConfig(minSamples = 5): string | null {
     let best: string | null = null;
     let bestRate = -1;
+    let bestAvgScore = -Infinity;
     for (const [hash, entry] of this.byConfig) {
       if (entry.n < minSamples) {
         continue;
       }
       const rate = entry.wins / entry.n;
-      if (rate > bestRate) {
+      const avgScore = entry.score / entry.n;
+      if (rate > bestRate || (rate === bestRate && avgScore > bestAvgScore)) {
         bestRate = rate;
+        bestAvgScore = avgScore;
         best = hash;
       }
     }
@@ -111,9 +121,9 @@ export class SelfAwakeningMonitor {
   }
 
   toJSON(): SelfAwakeningSnapshot {
-    const byConfig: Record<string, { n: number; wins: number }> = {};
+    const byConfig: Record<string, { n: number; wins: number; score: number }> = {};
     for (const [hash, entry] of this.byConfig) {
-      byConfig[hash] = { n: entry.n, wins: entry.wins };
+      byConfig[hash] = { n: entry.n, wins: entry.wins, score: entry.score };
     }
     return { samples: this.samples, wins: this.wins, byConfig };
   }
@@ -123,7 +133,7 @@ export class SelfAwakeningMonitor {
     monitor.samples = snapshot.samples;
     monitor.wins = snapshot.wins;
     for (const [hash, entry] of Object.entries(snapshot.byConfig)) {
-      monitor.byConfig.set(hash, { n: entry.n, wins: entry.wins });
+      monitor.byConfig.set(hash, { n: entry.n, wins: entry.wins, score: entry.score ?? 0 });
     }
     return monitor;
   }

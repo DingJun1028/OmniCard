@@ -1,3 +1,6 @@
+## v1.22.0
+- SelfAwakeningMonitor 的 `suggestConfig` 增加 score tie-break（勝率相同時以平均 score 取勝）；SelfAwakeningSnapshot 增加 score 欄位，fromJSON 對舊格式容；增加 tie-break 測試
+
 ## v1.21.0
 - SelfAwakeningMonitor 增加 `reset()`（明確標記新賽季，record 仍只累積不覆寫）
 
