@@ -54,8 +54,11 @@ describe("daily quests: condition tracking and auto-completion", () => {
       enemyAttackEveryTurns: 99,
       config: { enemyHp: 100, enemyAttackPower: 0 }
     });
-    const playQuest = game.dailyQuests(3).find((q) => q.condition?.kind === "play");
-    if (playQuest === undefined) throw new Error("seed 3 must include a play quest");
+    let playQuest;
+    for (let seed = 1; seed <= 30 && playQuest === undefined; seed += 1) {
+      playQuest = game.dailyQuests(seed).find((q) => q.condition?.kind === "play");
+    }
+    if (playQuest === undefined) throw new Error("no seed in 1..30 includes a play quest");
     let played = 0;
     for (let turn = 0; turn < 8 && played < 5 && game.status === "in_progress"; turn += 1) {
       game.startTurn();
@@ -84,8 +87,11 @@ describe("daily quests: condition tracking and auto-completion", () => {
       deckSeed: 1,
       config: { enemyHp: 100, enemyAttackPower: 0, startingHp: 99 }
     });
-    const dmgQuest = game.dailyQuests(2).find((q) => q.condition?.kind === "damage");
-    expect(dmgQuest).toBeDefined();
+    let dmgQuest;
+    for (let seed = 1; seed <= 30 && dmgQuest === undefined; seed += 1) {
+      dmgQuest = game.dailyQuests(seed).find((q) => q.condition?.kind === "damage");
+    }
+    if (dmgQuest === undefined) throw new Error("no seed in 1..30 includes a damage quest");
     game.attackEnemy(7);
     expect(game.questProgress(dmgQuest!.id)!.current).toBe(7);
     const json = JSON.parse(JSON.stringify(game.toJSON()));
@@ -120,5 +126,26 @@ describe("economy: currencies and guided clear rewards", () => {
     game.synthesizeCard("OMNI-001");
     expect(game.snapshot().collection).toContain("OMNI-001");
     expect(game.snapshot().shards).toBe(0);
+  });
+});
+
+describe("daily quests: upgrade condition", () => {
+  it("tracks relic upgrades and auto-completes an upgrade quest", () => {
+    const game = new OmniCardGame({ handSize: 0, deckSize: 1, deckSeed: 1, currency: 5000 });
+    // find a seed whose daily quests include the upgrade quest
+    let quest;
+    for (let seed = 1; seed <= 30 && quest === undefined; seed += 1) {
+      quest = game.dailyQuests(seed).find((q) => q.condition?.kind === "upgrade");
+    }
+    if (quest === undefined) throw new Error("no seed in 1..30 has an upgrade quest");
+    game.equipRelic("RELIC-W1");
+    expect(game.questProgress(quest.id)!.current).toBe(0);
+    game.upgradeRelic("weapon");
+    expect(game.questProgress(quest.id)!.current).toBe(1);
+    game.upgradeRelic("weapon");
+    const p = game.questProgress(quest.id)!;
+    expect(p.current).toBe(2);
+    expect(p.completed).toBe(true);
+    expect(game.snapshot().completedQuests).toContain(quest.id);
   });
 });

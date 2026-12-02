@@ -1,3 +1,6 @@
+## v1.40.0
+- 每日任務新增「升級聖物」條件（DAILY-UPGRADE，目標 2 次）；upgradeRelic 觸發 tickQuestStat；測試 +1（與其他條件互動尋收散）
+
 ## v1.39.0
 - 聖物強化：`upgradeRelic(slot)` 變數升級（最大 5 級），加成數度隨級級增，耗費隨現級增長，存檔還原；測試 +3
 

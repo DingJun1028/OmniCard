@@ -78,7 +78,7 @@ export class OmniCardGame {
   private currency = 0;
   private shop: string[] = [];
   private readonly completedQuests: string[] = [];
-  private readonly questStats: Record<QuestConditionKind, number> = { damage: 0, draw: 0, embargo: 0, win: 0, play: 0 };
+  private readonly questStats: Record<QuestConditionKind, number> = { damage: 0, draw: 0, embargo: 0, win: 0, play: 0, upgrade: 0 };
   private pullCounter = 0;
   private heroExp = 0;
   private heroLevel = 1;
@@ -452,6 +452,7 @@ export class OmniCardGame {
     this.currency -= price;
     const newLevel = level + 1;
     this.relicLevels.set(s, newLevel);
+    this.tickQuestStat("upgrade");
     if (relic.bonusMaxMana > 0) {
       this.maxMana += relic.bonusMaxMana;
     }
