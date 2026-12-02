@@ -220,6 +220,11 @@ export function autoPlayTurn(game: OmniCardGame): string[] {
     notes.push(`精靈出牌：${suggestion.cardId} 路徑 [${suggestion.path.join("→")}]（${suggestion.reason}）→ ${played.join(", ")}`);
   }
   while (game.snapshot().phase !== "END" && game.snapshot().status === "in_progress") {
+    const phase = game.snapshot().phase;
+    if (phase === "BATTLE" && assessSituation(game).enemyLethal) {
+      const target = game.snapshot().enemyHp;
+      notes.push(...game.attackEnemy(target));
+    }
     game.advancePhase();
   }
   return notes;
