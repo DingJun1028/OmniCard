@@ -19,6 +19,10 @@
 
 ## 2. 回合結構
 
+- **短局上限**：`config.maxTurns`（預設 12 回合），達上限以雙方 HP 比較判勝負（`0` = 無上限）。
+- **保留法力**：回合結束依 `bankedManaRatio` 保留部分法力（上限 `bankedManaCap`），下回合開始加入（預設關閉 0）。
+- **成就徽章**：達成條件（首勝 / 單場封終 4 層 / 落後 10 血翻盤）獲得徽章，每枚徽章本局傷害 +`achievementDamageBonus`。見 `game/src/achievements.ts`。
+
 每回合依序經過四個階段（`PHASES`）：
 
 ```text
