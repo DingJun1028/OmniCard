@@ -54,4 +54,38 @@ describe("DC06 vigilance (audit) card pack", () => {
     game.completeQuest("NEWBIE-001");
     expect(game.snapshot().badges).toContain("ACH-DC06-ALL");
   });
+
+  it("EXP-06 ultimate expedition requires max rank and rewards DC06-004 + badge", () => {
+    const game = new OmniCardGame({
+      handSize: 2,
+      deckSize: 4,
+      deckSeed: 203,
+      startingMana: 9,
+      currency: 0,
+      startingHand: ["BASIC-001"],
+      collection: ["BASIC-001"],
+      config: { enemyHp: 20, enemyAttackPower: 0, startingHp: 30, maxTurns: 30, proficiencyRankThresholds: [0, 0, 0, 0, 0] }
+    });
+    const exp6 = game.availableExpeditions().find((d) => d.id === "EXP-06");
+    expect(exp6).toBeDefined();
+    expect(exp6?.reward.card).toBe("DC06-004");
+    expect(exp6?.requiredRank).toBe(game.gameConfig.proficiencyMaxLevel);
+    game.startTurn();
+    game.advancePhase();
+    game.playCard("BASIC-001", [1]);
+    expect(game.proficiencyOf("BASIC-001").level).toBe(game.gameConfig.proficiencyMaxLevel);
+    game.startExpedition("EXP-06", "BASIC-001");
+    let guard = 0;
+    while (game.expedition !== null && guard < 20) {
+      if (game.status === "in_progress") {
+        game.endTurn();
+      } else {
+        game.startTurn();
+      }
+      guard += 1;
+    }
+    expect(game.expedition).toBeNull();
+    expect(game.snapshot().collection).toContain("DC06-004");
+    expect(game.snapshot().badges).toContain("ACH-EXP-06");
+  });
 });

@@ -24,6 +24,7 @@ export function buildExpeditions(config: GameConfig): readonly ExpeditionDef[] {
     { id: "EXP-02", name: "\u6df1\u6df8\u56de\u5eca", description: "\u6df1\u5165\u63a2\u96aa\uff0c\u734e300\u842c\u80fd\u5e63+4\u788e\u7247", turns: 2, requiredRank: 3, reward: { currency: 300, shards: 4 } },
     { id: "EXP-03", name: "\u8056\u5178\u9060\u5f81", description: "\u6700\u9ad8\u6bbf\u5b9a\u9060\u5f81\uff0c\u734e500\u842c\u80fd\u5e63+8\u788e\u7247\u5361", turns: 3, requiredRank: rank, reward: { currency: 500, shards: 8, card: "DC03-009" } },
         { id: "EXP-04", name: "終烉深境", description: "超越聖典的終極挑戰，獎800萬能幣+12碎片+DC03-010", turns: 5, requiredRank: rank, reward: { currency: 800, shards: 12, card: "DC03-010" } },
-    { id: "EXP-05", name: "主神試煉", description: "十大陣營的終極試煉，獎所選陣營主神卡（DC05）", turns: 7, requiredRank: rank, reward: { currency: 1200, shards: 20, card: "FACTION_GOD" } }
+    { id: "EXP-05", name: "主神試煉", description: "十大陣營的終極試煉，獎所選陣營主神卡（DC05）", turns: 7, requiredRank: rank, reward: { currency: 1200, shards: 20, card: "FACTION_GOD" } },
+    { id: "EXP-06", name: "覺醒審判", description: "永恆覺醒的終極審判，獎1500萬能幣+24碎片+DC06-004", turns: 8, requiredRank: rank, reward: { currency: 1500, shards: 24, card: "DC06-004" } }
   ];
 }

@@ -1109,6 +1109,9 @@ export class OmniCardGame {
       if (def.id === "EXP-04") {
         this.awardBadge("ACH-EXP-04");
       }
+      if (def.id === "EXP-06") {
+        this.awardBadge("ACH-EXP-06");
+      }
       this.log.push(`出征完成：${def.name} 由 ${cardId} 带回，+${currencyGain}萬能幣，+${shardGain}碎片` + (mult > 1 ? " (記憶加成 x" + mult + ")" : ""));
       const rewardCardId = def.reward.card === "FACTION_GOD" ? (this.faction?.heroGodId ?? "DC05-001") : def.reward.card;
       if (rewardCardId !== undefined && !this.collection.includes(rewardCardId)) {
