@@ -12,6 +12,7 @@ function newGame(hand: string[], mana: number, extra?: ConstructorParameters<typ
     startingHand: hand,
     collection: hand,
     enemyAttackEveryTurns: 99,
+    enemyHp: 30,
     ...extra
   });
 }

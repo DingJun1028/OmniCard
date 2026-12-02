@@ -39,12 +39,12 @@ export type GameConfigOverride = {
 
 export const DEFAULT_GAME_CONFIG: GameConfig = {
   startingHp: 30,
-  enemyHp: 30,
+  enemyHp: 42,
   handSize: 4,
   handLimit: 10,
   maxManaCap: 10,
   deckSize: 12,
-  enemyAttackPower: 3,
+  enemyAttackPower: 5,
   enemyAttackEveryTurns: 2,
   embargoWinThreshold: 4,
   imbalanceLose: 1.0,

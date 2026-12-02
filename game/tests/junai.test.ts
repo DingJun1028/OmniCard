@@ -82,6 +82,7 @@ describe("junai: event / problem / solution loop", () => {
       startingHand: ["JAK-PB-02"],
       startingMana: 9,
       startingHp: 50,
+      enemyAttackPower: 3,
       handSize: 0,
       deckSize: 1,
       deckSeed: 1

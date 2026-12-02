@@ -33,10 +33,14 @@ export function simulateGames(count: number, seedBase = 1000): SimStats {
     game.completeQuest("NEWBIE-001");
     let guard = 0;
     while (game.status === "in_progress" && guard < 30) {
-      game.startTurn();
-      game.advancePhase();
-      autoPlayTurn(game);
-      game.endTurn();
+      try {
+        game.startTurn();
+        game.advancePhase();
+        autoPlayTurn(game);
+        game.endTurn();
+      } catch {
+        break; // 回合上限/勝負結束時 startTurn 會擲 Game Over
+      }
       guard += 1;
     }
     const snap = game.snapshot();

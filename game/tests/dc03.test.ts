@@ -14,7 +14,8 @@ function newGameWith(cardId: string, mana: number): OmniCardGame {
     deckSize: 2,
     deckSeed: 3,
     collection: [cardId],
-    enemyAttackEveryTurns: 99
+    enemyAttackEveryTurns: 99,
+    enemyHp: 30
   });
 }
 

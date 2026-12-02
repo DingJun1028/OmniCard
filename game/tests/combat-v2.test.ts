@@ -4,7 +4,7 @@ import { OmniCardGame } from "../src/engine.js";
 
 describe("playability: combat v2", () => {
   it("attackEnemy reduces enemy hp when no armor", () => {
-    const g = new OmniCardGame({ startingMana: 0, handSize: 0, deckSize: 1, deckSeed: 1 });
+    const g = new OmniCardGame({ startingMana: 0, handSize: 0, deckSize: 1, deckSeed: 1, enemyHp: 30 });
     g.startTurn();
     g.advancePhase();
     g.attackEnemy(5);
