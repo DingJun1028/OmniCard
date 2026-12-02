@@ -19,6 +19,13 @@
 
 ## 2. 回合結構
 
+### 更多功能
+- **難度預設**：`new OmniCardGame({ difficulty: "easy" | "normal" | "hard" })`（`DIFFICULTY_PRESETS`，可用 `config` 再覆寫）。
+- **關卡進階**：`completeLevel()` 升一級，敵方 HP/攻擊依 `levelHpPerLevel` / `levelAttackPerLevel` 成長；`snapshot().level` 可查。
+- **自訂牌組**：`new OmniCardGame({ deck: ["OMNI-001", ...] })` 指定牌組內容。
+- **每日任務**：`game.dailyQuests(daySeed)` 依日期種子輪換 3 個任務，可 `completeQuest` 完成領獎。
+- **存檔/讀檔**：`game.toJSON()` 序列化整局狀態，`OmniCardGame.fromJSON(json)` 完整還原繼續玩。
+
 ### 十大獨創元素（預設關閉，以 `config` 開啟）
 1. **共鳴鏈**：連續打出同色卡，每連鎖一次正效果 +1（上限 `resonanceMaxChain`）
 2. **低語**：每張棄牌可被「低語」一次，回到手牌且下次免費（`whisperCard`）

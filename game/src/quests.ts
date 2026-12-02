@@ -52,3 +52,27 @@ export function findQuest(questId: string): QuestDef {
   }
   return quest;
 }
+
+const DAILY_POOL: readonly QuestDef[] = [
+  { id: "DAILY-DMG", name: "每日輸出", description: "累計造成 20 傷害", reward: { currency: 60 } },
+  { id: "DAILY-DRAW", name: "每日博學", description: "累計抽 10 張牌", reward: { currency: 40, shards: 1 } },
+  { id: "DAILY-EMBARGO", name: "每日封鎖", description: "累計封終 3 層", reward: { shards: 2 } },
+  { id: "DAILY-WIN", name: "每日一勝", description: "贏得 1 場對局", reward: { currency: 100 } },
+  { id: "DAILY-PLAY", name: "每日出牌", description: "打出 5 張卡牌", reward: { currency: 50 } }
+];
+
+/** 依日期種子每日輪換 3 個每日任務（可重複完成領獎）。 */
+export function dailyQuests(daySeed: number): QuestDef[] {
+  let x = daySeed >>> 0;
+  const rng = () => {
+    x = (x * 1664525 + 1013904223) >>> 0;
+    return x / 4294967296;
+  };
+  const pool = [...DAILY_POOL];
+  const picked: QuestDef[] = [];
+  for (let i = 0; i < 3 && pool.length > 0; i += 1) {
+    const idx = Math.floor(rng() * pool.length) % pool.length;
+    picked.push(pool.splice(idx, 1)[0]!);
+  }
+  return picked.map((quest) => ({ ...quest, id: `D${daySeed}-${quest.id}` }));
+}

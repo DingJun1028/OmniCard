@@ -17,7 +17,7 @@ export { buildExpeditions, expeditionRequiredRank, type ExpeditionDef } from "./
 
 export { PROFICIENCY_RANKS, proficiencyRankName } from "./proficiency.js";
 
-export { DEFAULT_GAME_CONFIG, mergeGameConfig, type GameConfig, type GameConfigOverride } from "./config.js";
+export { DEFAULT_GAME_CONFIG, DIFFICULTY_PRESETS, mergeGameConfig, type Difficulty, type GameConfig, type GameConfigOverride } from "./config.js";
 
 export { buildCardChoiceTree, choiceGateIdOf } from "./choice-tree.js";
 
@@ -29,7 +29,7 @@ export { parseEffect, type EffectToken } from "./effects.js";
 
 export { assessSituation, autoPlayTurn, explainCard, explainDeck, spiritGuide, suggestBestPlay, type SituationAwareness, type SpiritSuggestion } from "./omni-spirit.js";
 
-export { findQuest, NEWBIE_QUESTS, STARTER_DECK, type QuestDef, type QuestReward } from "./quests.js";
+export { dailyQuests, findQuest, NEWBIE_QUESTS, STARTER_DECK, type QuestDef, type QuestReward } from "./quests.js";
 
 export { cardGateId, timelineGateId, CARD_CATEGORY, TIMELINE_CATEGORY, TIMELINE_SOURCE } from "./gates.js";
 

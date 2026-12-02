@@ -41,6 +41,7 @@ export type GameStatus = "in_progress" | "won" | "lost";
 
 export interface OmniCardSnapshot {
   turn: number;
+  level: number;
   phase: GamePhase | undefined;
   mana: number;
   activePath: ChoiceGateId[];

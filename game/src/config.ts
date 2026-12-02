@@ -36,6 +36,8 @@ export interface GameConfig {
   cursePerEmbargo: number;
   foresightEnabled: boolean;
   whisperEnabled: boolean;
+  levelHpPerLevel: number;
+  levelAttackPerLevel: number;
   rarityPrice: Record<CardRarity, number>;
   rarityShardCost: Record<CardRarity, number>;
   rarityWeight: Record<CardRarity, number>;
@@ -79,6 +81,8 @@ export const DEFAULT_GAME_CONFIG: GameConfig = {
   cursePerEmbargo: 0,
   foresightEnabled: false,
   whisperEnabled: true,
+  levelHpPerLevel: 10,
+  levelAttackPerLevel: 1,
   rarityPrice: { "\u666e\u901a": 50, "\u7a00\u6709": 120, "\u8cb4\u91cd": 300, "\u8056\u9ab8": 800, "聖典": 2000 },
   rarityShardCost: { "\u666e\u901a": 3, "\u7a00\u6709": 6, "\u8cb4\u91cd": 10, "\u8056\u9ab8": 16, "聖典": 30 },
   rarityWeight: { "\u666e\u901a": 8, "稀有": 6, "\u8cb4\u91cd": 4, "\u8056\u9ab8": 2, "\u8056\u5178": 1 }
@@ -91,3 +95,10 @@ export function mergeGameConfig(base: GameConfig, override?: GameConfigOverride)
   const merged: GameConfig = { ...base, ...override, levelReward: { ...base.levelReward, ...override.levelReward } };
   return merged;
 }
+
+export type Difficulty = "easy" | "normal" | "hard";
+export const DIFFICULTY_PRESETS: Record<Difficulty, GameConfigOverride> = {
+  easy: { enemyHp: 30, enemyAttackPower: 3, enemyAttackEveryTurns: 3, maxTurns: 15 },
+  normal: {},
+  hard: { enemyHp: 55, enemyAttackPower: 6, enemyAttackEveryTurns: 1, maxTurns: 10, startingHp: 25 }
+};

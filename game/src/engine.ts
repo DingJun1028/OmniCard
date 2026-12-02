@@ -13,8 +13,8 @@ import { findCardDefAny, ALL_CARDS, shuffle } from "./deck.js";
 import { buildShop, LEVEL_REWARD, priceOfCard, shardCostOfCard } from "./collection.js";
 import { applyEffectToState, enemyAttack, type CombatState } from "./combat.js";
 import { parseEffect } from "./effects.js";
-import { findQuest, NEWBIE_QUESTS, type QuestDef } from "./quests.js";
-import { DEFAULT_GAME_CONFIG, mergeGameConfig, type GameConfig, type GameConfigOverride } from "./config.js";
+import { dailyQuests, findQuest, NEWBIE_QUESTS, type QuestDef } from "./quests.js";
+import { DEFAULT_GAME_CONFIG, DIFFICULTY_PRESETS, mergeGameConfig, type Difficulty, type GameConfig, type GameConfigOverride } from "./config.js";
 import { proficiencyRankName } from "./proficiency.js";
 import { buildExpeditions, type ExpeditionDef } from "./expedition.js";
 import { buildTurnTimeline, validateTimeline } from "./timeline.js";
@@ -35,27 +35,31 @@ export interface OmniCardGameOptions {
   currency?: number;
   shards?: number;
   config?: GameConfigOverride;
+  difficulty?: Difficulty;
+  deck?: string[];
+  startingLevel?: number;
 }
 
 
 export class OmniCardGame {
   private turn = 0;
+  private level = 1;
   private phaseIndex = -1;
   private mana = 0;
   private maxMana = 0;
   private maxManaCap = DEFAULT_GAME_CONFIG.maxManaCap;
   private readonly config: GameConfig;
-  private readonly stack: ChoiceGate[] = [];
-  private readonly timeline: ChoiceGate[] = [];
-  private readonly playedGateIds: ChoiceGateId[] = [];
-  private readonly combat: CombatState;
-  private readonly deck: string[];
+  private stack: ChoiceGate[] = [];
+  private timeline: ChoiceGate[] = [];
+  private playedGateIds: ChoiceGateId[] = [];
+  private combat: CombatState;
+  private deck: string[];
   private hand: string[] = [];
-  private readonly discard: string[] = [];
-  private readonly log: string[] = [];
+  private discard: string[] = [];
+  private log: string[] = [];
   private gameStatus: GameStatus = "in_progress";
-  private readonly enemyAttackPower: number;
-  private readonly enemyAttackEveryTurns: number;
+  private enemyAttackPower: number;
+  private enemyAttackEveryTurns: number;
   private startingManaRef = 0;
   private envDiscountUsed = false;
   private pendingDamageReduce = 0;
@@ -63,7 +67,7 @@ export class OmniCardGame {
   private imbalance = 0;
   private entropy = 0;
   private eventTriggers = 0;
-  private readonly collection: string[] = [];
+  private collection: string[] = [];
   private shards = 0;
   private currency = 0;
   private shop: string[] = [];
@@ -80,7 +84,8 @@ export class OmniCardGame {
   private lastPlay: { cardId: string; cost: number } | null = null;
 
   constructor(options?: OmniCardGameOptions) {
-    this.config = mergeGameConfig(DEFAULT_GAME_CONFIG, options?.config);
+    const preset = options?.difficulty !== undefined ? DIFFICULTY_PRESETS[options.difficulty] : undefined;
+    this.config = mergeGameConfig(DEFAULT_GAME_CONFIG, { ...preset, ...options?.config } as GameConfigOverride);
     this.rewindsLeft = this.config.rewindUsesPerGame;
     const startingMana = options?.startingMana ?? 0;
     if (!Number.isSafeInteger(startingMana) || startingMana < 0) {
@@ -129,7 +134,7 @@ export class OmniCardGame {
     this.currency = options?.currency ?? 0;
     this.shards = options?.shards ?? 0;
     this.shop = buildShop(ALL_CARDS.map((c) => c.cardId), this.collection, options?.deckSeed ?? 1);
-    const deckSource = owned !== undefined && owned.length > 0 ? owned : ALL_CARDS.map((c) => c.cardId);
+    const deckSource = options?.deck !== undefined && options.deck.length > 0 ? options.deck : owned !== undefined && owned.length > 0 ? owned : ALL_CARDS.map((c) => c.cardId);
     const size = options?.deckSize ?? this.config.deckSize;
     const repeated: string[] = [];
     for (let i = 0; i < size; i += 1) repeated.push(deckSource[i % deckSource.length] as string);
@@ -883,7 +888,14 @@ export class OmniCardGame {
     this.log.push(`合成 ${def.name}（${id}，稀有度 ${def.rarity ?? "普通"}，元素 ${def.color ?? "無"}）：-${cost} 碎片，現 ${this.shards}`);
   }
 
+  get currentLevel(): number {
+    return this.level;
+  }
+
   completeLevel(): void {
+    this.level += 1;
+    this.combat.enemyHp += this.config.levelHpPerLevel;
+    this.enemyAttackPower += this.config.levelAttackPerLevel;
     this.currency += LEVEL_REWARD.currency;
     this.shards += LEVEL_REWARD.shards;
     const rewardCard = ALL_CARDS.map((c) => c.cardId).find((id) => !this.collection.includes(id));
@@ -895,8 +907,20 @@ export class OmniCardGame {
     this.log.push(`關卡完成：+${LEVEL_REWARD.currency} 萬能幣，+${LEVEL_REWARD.shards} 萬能卡牌碎片（現 ${this.currency} 幣 / ${this.shards} 碎片）`);
   }
 
+  private readonly extraQuests: QuestDef[] = [];
+
+  dailyQuests(daySeed: number): readonly QuestDef[] {
+    const quests = dailyQuests(daySeed);
+    for (const q of quests) {
+      if (!this.extraQuests.some((x) => x.id === q.id)) {
+        this.extraQuests.push(q);
+      }
+    }
+    return quests;
+  }
+
   availableQuests(): readonly QuestDef[] {
-    return NEWBIE_QUESTS.filter((q) => !this.completedQuests.includes(q.id));
+    return [...NEWBIE_QUESTS, ...this.extraQuests].filter((q) => !this.completedQuests.includes(q.id));
   }
 
   proficiencyRank(cardId: string): string {
@@ -913,7 +937,7 @@ export class OmniCardGame {
   }
 
   completeQuest(questId: string): QuestDef {
-    const quest = findQuest(questId);
+    const quest = this.extraQuests.find((q) => q.id === questId.trim().toUpperCase()) ?? findQuest(questId);
     if (this.completedQuests.includes(quest.id)) {
       throw new ValidationError({
         code: ValidationErrorCode.GateIdInvalid,
@@ -987,9 +1011,100 @@ export class OmniCardGame {
     return this.stack.pop();
   }
 
+  toJSON(): Record<string, unknown> {
+    return {
+      version: 1,
+      config: this.config,
+      turn: this.turn,
+      level: this.level,
+      phaseIndex: this.phaseIndex,
+      mana: this.mana,
+      maxMana: this.maxMana,
+      maxManaCap: this.maxManaCap,
+      stack: this.stack,
+      timeline: this.timeline,
+      playedGateIds: this.playedGateIds,
+      combat: this.combat,
+      deck: this.deck,
+      hand: this.hand,
+      discard: this.discard,
+      log: this.log,
+      gameStatus: this.gameStatus,
+      collection: this.collection,
+      currency: this.currency,
+      shards: this.shards,
+      shop: this.shop,
+      completedQuests: this.completedQuests,
+      proficiencies: Object.fromEntries(this.proficiencies),
+      expedition: this.expedition,
+      activeExpedition: this.activeExpedition !== null ? { def: this.activeExpedition.def, cardId: this.activeExpedition.cardId, turnsLeft: this.activeExpedition.turnsLeft } : null,
+      bankedMana: this.bankedMana,
+      badges: [...this.badges],
+      minHpThisGame: this.minHpThisGame,
+      lastColor: this.lastColor,
+      chainCount: this.chainCount,
+      rewindsLeft: this.rewindsLeft,
+      whispered: [...this.whispered],
+      lastPlay: this.lastPlay,
+      startingManaRef: this.startingManaRef,
+      enemyAttackPower: this.enemyAttackPower,
+      enemyAttackEveryTurns: this.enemyAttackEveryTurns,
+      envDiscountUsed: this.envDiscountUsed,
+      pendingManaDrain: this.pendingManaDrain,
+      pendingDamageReduce: this.pendingDamageReduce
+    };
+  }
+
+  static fromJSON(data: Record<string, unknown>): OmniCardGame {
+    const cfg = data["config"] as GameConfig;
+    const game = new OmniCardGame({ config: cfg });
+    const num = (k: string, d = 0) => (typeof data[k] === "number" ? (data[k] as number) : d);
+    game.turn = num("turn");
+    game.level = num("level", 1);
+    game.phaseIndex = num("phaseIndex", -1);
+    game.mana = num("mana");
+    game.maxMana = num("maxMana");
+    game.maxManaCap = num("maxManaCap", 10);
+    game.stack = (data["stack"] as ChoiceGate[]) ?? [];
+    game.timeline = (data["timeline"] as ChoiceGate[]) ?? [];
+    game.playedGateIds = (data["playedGateIds"] as ChoiceGateId[]) ?? [];
+    game.combat = (data["combat"] as CombatState) ?? { hp: 30, enemyHp: 42, armor: 0, damageDealt: 0, damageTaken: 0, status: {} };
+    game.deck = (data["deck"] as string[]) ?? [];
+    game.hand = (data["hand"] as string[]) ?? [];
+    game.discard = (data["discard"] as string[]) ?? [];
+    game.log = (data["log"] as string[]) ?? [];
+    game.gameStatus = (data["gameStatus"] as GameStatus) ?? "in_progress";
+    game.collection = (data["collection"] as string[]) ?? [];
+    game.currency = num("currency");
+    game.shards = num("shards");
+    game.shop = (data["shop"] as string[]) ?? [];
+    game.completedQuests.push(...((data["completedQuests"] as string[]) ?? []));
+    for (const [k, v] of Object.entries((data["proficiencies"] as Record<string, { uses: number; level: number }>) ?? {})) {
+      game.proficiencies.set(k, v);
+    }
+    const exp = data["activeExpedition"] as { def: ExpeditionDef; cardId: string; turnsLeft: number } | null;
+    game.activeExpedition = exp ?? null;
+    game.bankedMana = num("bankedMana");
+    for (const b of (data["badges"] as string[]) ?? []) game.badges.add(b);
+    game.minHpThisGame = num("minHpThisGame", Number.POSITIVE_INFINITY);
+    game.lastColor = (data["lastColor"] as string | null) ?? null;
+    game.chainCount = num("chainCount");
+    game.rewindsLeft = num("rewindsLeft", 1);
+    for (const w of (data["whispered"] as string[]) ?? []) game.whispered.add(w);
+    game.lastPlay = (data["lastPlay"] as { cardId: string; cost: number } | null) ?? null;
+    game.startingManaRef = num("startingManaRef");
+    game.enemyAttackPower = num("enemyAttackPower", 5);
+    game.enemyAttackEveryTurns = num("enemyAttackEveryTurns", 2);
+    game.envDiscountUsed = Boolean(data["envDiscountUsed"]);
+    game.pendingManaDrain = num("pendingManaDrain");
+    game.pendingDamageReduce = num("pendingDamageReduce");
+    return game;
+  }
+
   snapshot(): OmniCardSnapshot {
     return {
       turn: this.turn,
+      level: this.level,
       phase: this.currentPhase,
       mana: this.mana,
       activePath: this.stack.map((gate) => gate.gateId),
