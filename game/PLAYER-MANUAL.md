@@ -94,7 +94,19 @@ const played = game.playCard("OMNI-001", [1, 2]);  // 選擇 1 → 其子選擇 
 
 可用 `game.proficiencyOf(id)` / `game.proficiencyRank(id)` 查詢；門檻與加成集中在 `config.ts`（`proficiencyUsesPerLevel` / `proficiencyBonusPerLevel` / `proficiencyMaxLevel`）。
 
-## 7. 效果關鍵字
+## 7. 出征（耐玩度）
+
+派**達最高熟練度（典範，level 4）**的卡牌出征，經過數個回合後領取獎勵，可重複挑戰：
+
+| ID | 名稱 | 回合數 | 獎勵 |
+|---|---|---|---|
+| EXP-01 | 初階秘境 | 1 | +150 萬能幣 |
+| EXP-02 | 深淵回廊 | 2 | +300 萬能幣、+4 碎片 |
+| EXP-03 | 聖典遠征 | 3 | +500 萬能幣、+8 碎片、卡牌 DC03-009 |
+
+用法：`game.startExpedition("EXP-02", "OMNI-001")`（未達門檻會擲回 `Proficiency Too Low`）。所有出征門檻 = `config.proficiencyMaxLevel`（最高級）。
+
+## 8. 效果關鍵字
 
 | 關鍵字 | 效果 |
 |---|---|
@@ -115,7 +127,7 @@ const played = game.playCard("OMNI-001", [1, 2]);  // 選擇 1 → 其子選擇 
 
 卡牌術語：速攻、先攻、封終 X、衝刺、劇幕、回手、渙空（見 `game/design/` 原始文件）。
 
-## 8. 行動追蹤（Gate ID）
+## 9. 行動追蹤（Gate ID）
 
 每個選擇與回合階段都有唯一 Gate ID，方便記錄與回放：
 
@@ -126,7 +138,7 @@ GATE::TIMELINE::OMEGA::<回合>::<序號>     // 回合階段 DRAW → MAIN → 
 
 可透過 `game.snapshot()` 取得完整狀況（回合、階段、法力、HP、手牌、場上選擇路徑 `activePath`、收藏、貨幣、商店等）。
 
-## 9. 快速上手
+## 10. 快速上手
 
 ```ts
 import { OmniCardGame } from "./game/src/index.js";

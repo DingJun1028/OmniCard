@@ -16,6 +16,7 @@ import { parseEffect } from "./effects.js";
 import { findQuest, NEWBIE_QUESTS, type QuestDef } from "./quests.js";
 import { DEFAULT_GAME_CONFIG, mergeGameConfig, type GameConfig, type GameConfigOverride } from "./config.js";
 import { proficiencyRankName } from "./proficiency.js";
+import { buildExpeditions, type ExpeditionDef } from "./expedition.js";
 import { buildTurnTimeline, validateTimeline } from "./timeline.js";
 import { CARD_COLORS, PHASES, type CardColor, type GamePhase, type GameStatus, type OmniCardDef, type OmniCardSnapshot } from "./types.js";
 
@@ -68,6 +69,7 @@ export class OmniCardGame {
   private shop: string[] = [];
   private readonly completedQuests: string[] = [];
   private readonly proficiencies = new Map<string, { uses: number; level: number }>();
+  private activeExpedition: { def: ExpeditionDef; cardId: string; turnsLeft: number } | null = null;
 
   constructor(options?: OmniCardGameOptions) {
     this.config = mergeGameConfig(DEFAULT_GAME_CONFIG, options?.config);
@@ -587,6 +589,85 @@ export class OmniCardGame {
     this.proficiencies.set(cardId, entry);
   }
 
+  availableExpeditions(): readonly ExpeditionDef[] {
+    return buildExpeditions(this.config);
+  }
+
+  get expedition(): { id: string; cardId: string; turnsLeft: number } | null {
+    if (this.activeExpedition === null) {
+      return null;
+    }
+    return { id: this.activeExpedition.def.id, cardId: this.activeExpedition.cardId, turnsLeft: this.activeExpedition.turnsLeft };
+  }
+
+  startExpedition(expeditionId: string, cardId: string): ExpeditionDef {
+    const def = this.availableExpeditions().find((d) => d.id === expeditionId.trim().toUpperCase());
+    if (def === undefined) {
+      throw new ValidationError({
+        code: ValidationErrorCode.GateIdInvalid,
+        title: "Unknown Expedition",
+        message: `Unknown expedition: ${expeditionId}`,
+        details: { expeditionId }
+      });
+    }
+    const id = cardId.trim().toUpperCase();
+    if (findCardDefAny(id) === undefined) {
+      throw new ValidationError({
+        code: ValidationErrorCode.ChoiceTreeUnknownChild,
+        title: "Unknown Card",
+        message: `Unknown card: ${cardId}`,
+        details: { cardId }
+      });
+    }
+    if (!this.collection.includes(id)) {
+      throw new ValidationError({
+        code: ValidationErrorCode.GateIdCreateInvalid,
+        title: "Card Not Owned",
+        message: `Card ${id} is not in the collection`,
+        details: { cardId: id }
+      });
+    }
+    const prof = this.proficiencyOf(id);
+    if (prof.level < def.requiredRank) {
+      throw new ValidationError({
+        code: ValidationErrorCode.GateIdInvalid,
+        title: "Proficiency Too Low",
+        message: `Expedition ${def.id} requires rank level ${def.requiredRank} (${proficiencyRankName(def.requiredRank)}), card ${id} is level ${prof.level} (${proficiencyRankName(prof.level)})`,
+        details: { expeditionId: def.id, cardId: id, requiredRank: def.requiredRank, level: prof.level }
+      });
+    }
+    if (this.activeExpedition !== null) {
+      throw new ValidationError({
+        code: ValidationErrorCode.GateIdInvalid,
+        title: "Expedition In Progress",
+        message: `Expedition ${this.activeExpedition.def.id} is still in progress`,
+        details: { active: this.activeExpedition.def.id }
+      });
+    }
+    this.activeExpedition = { def, cardId: id, turnsLeft: def.turns };
+    this.log.push(`\u51fa\u5f81\u958b\u59cb\uff1a${def.name}（${def.id}）\u3001\u6d3e\u9063 ${id}\uff08${proficiencyRankName(prof.level)}\uff09\uff0c\u9810\u8a08 ${def.turns} \u56de\u5408`);
+    return def;
+  }
+
+  private tickExpedition(): void {
+    if (this.activeExpedition === null) {
+      return;
+    }
+    this.activeExpedition.turnsLeft -= 1;
+    if (this.activeExpedition.turnsLeft <= 0) {
+      const { def, cardId } = this.activeExpedition;
+      this.activeExpedition = null;
+      this.currency += def.reward.currency;
+      this.shards += def.reward.shards;
+      this.log.push(`\u51fa\u5f81\u5b8c\u6210\uff1a${def.name} \u7531 ${cardId} \u5e36\u56de\uff0c+${def.reward.currency}\u842c\u80fd\u5e63\uff0c+${def.reward.shards}\u788e\u7247`);
+      if (def.reward.card !== undefined && !this.collection.includes(def.reward.card)) {
+        this.collection.push(def.reward.card);
+        this.shop = this.shop.filter((c) => c !== def.reward.card);
+        this.log.push(`\u51fa\u5f81\u734e\u52f5\u5361\uff1a${def.reward.card}`);
+      }
+    }
+  }
+
   buyCard(cardId: string): void {
     const def = findCardDefAny(cardId);
     if (def === undefined) {
@@ -739,6 +820,7 @@ export class OmniCardGame {
     while (this.phaseIndex < PHASES.length - 1) {
       this.advancePhase();
     }
+    this.tickExpedition();
     while (this.hand.length > this.config.handLimit) {
       const c = this.hand.pop();
       if (c !== undefined) {
@@ -783,6 +865,7 @@ export class OmniCardGame {
         shop: [...this.shop],
         completedQuests: [...this.completedQuests],
         proficiencies: Object.fromEntries(this.proficiencies),
+        expedition: this.expedition,
         questsAvailable: this.availableQuests().length,
         fieldColor: this.fieldColor
     };

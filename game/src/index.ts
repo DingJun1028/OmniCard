@@ -11,6 +11,8 @@ export { JUNAI_CARDS, findJunaiCard } from "./junai-cards.js";
 
 export { DC03_CARDS, findDc03Card } from "./omnicanon-cards.js";
 
+export { buildExpeditions, expeditionRequiredRank, type ExpeditionDef } from "./expedition.js";
+
 export { PROFICIENCY_RANKS, proficiencyRankName } from "./proficiency.js";
 
 export { DEFAULT_GAME_CONFIG, mergeGameConfig, type GameConfig, type GameConfigOverride } from "./config.js";

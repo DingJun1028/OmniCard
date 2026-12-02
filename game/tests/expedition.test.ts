@@ -1,0 +1,84 @@
+import { describe, expect, it } from "vitest";
+
+import { OmniCardGame } from "../src/engine.js";
+import { buildExpeditions, expeditionRequiredRank } from "../src/expedition.js";
+import { ValidationError } from "../../src/index.js";
+
+function newGame(): OmniCardGame {
+  return new OmniCardGame({
+    startingMana: 10,
+    handSize: 0,
+    deckSize: 40,
+    deckSeed: 3,
+    collection: ["OMNI-001"],
+    enemyAttackEveryTurns: 99,
+    config: { proficiencyUsesPerLevel: 1, proficiencyMaxLevel: 4, proficiencyBonusPerLevel: 1 }
+  });
+}
+
+async function playToMaxRank(game: OmniCardGame, cardId: string, times: number): Promise<void> {
+  for (let i = 0; i < times; i += 1) {
+    game.startTurn();
+    game.advancePhase();
+    game.playCard(cardId, [1]);
+    game.endTurn();
+  }
+}
+
+describe("expedition: required rank is the maximum", () => {
+  it("all expeditions require the highest proficiency rank (典範)", () => {
+    const game = newGame();
+    const defs = game.availableExpeditions();
+    expect(defs.length).toBeGreaterThanOrEqual(3);
+    for (const def of defs) {
+      expect(def.requiredRank).toBe(expeditionRequiredRank(game.gameConfig));
+      expect(def.requiredRank).toBe(game.gameConfig.proficiencyMaxLevel);
+    }
+  });
+});
+
+describe("expedition: gating and rewards", () => {
+  it("rejects expedition when card is not at max rank", () => {
+    const game = newGame();
+    expect(() => game.startExpedition("EXP-01", "OMNI-001")).toThrow(ValidationError);
+    expect(game.expedition).toBeNull();
+  });
+
+  it("rejects unowned or unknown cards", () => {
+    const game = newGame();
+    expect(() => game.startExpedition("EXP-01", "DC03-001")).toThrow(ValidationError);
+    expect(() => game.startExpedition("EXP-99", "OMNI-001")).toThrow(ValidationError);
+  });
+
+  it("completes after the configured turns and grants rewards; repeatable for replayability", async () => {
+    const game = newGame();
+    await playToMaxRank(game, "OMNI-001", 4);
+    expect(game.proficiencyOf("OMNI-001").level).toBe(4);
+    const before = game.snapshot().currency;
+    const def = game.startExpedition("EXP-02", "OMNI-001");
+    expect(def.id).toBe("EXP-02");
+    expect(game.expedition).toEqual({ id: "EXP-02", cardId: "OMNI-001", turnsLeft: 2 });
+    game.endTurn();
+    expect(game.expedition).toEqual({ id: "EXP-02", cardId: "OMNI-001", turnsLeft: 1 });
+    game.startTurn();
+    game.endTurn();
+    expect(game.expedition).toBeNull();
+    expect(game.snapshot().currency).toBe(before + 300);
+    expect(game.snapshot().shards).toBe(4);
+    // repeatable: start again
+    game.startExpedition("EXP-02", "OMNI-001");
+    expect(game.expedition?.id).toBe("EXP-02");
+  });
+
+  it("EXP-03 can grant a reward card", async () => {
+    const game = newGame();
+    await playToMaxRank(game, "OMNI-001", 4);
+    game.startExpedition("EXP-03", "OMNI-001");
+    game.endTurn();
+    game.startTurn();
+    game.endTurn();
+    game.startTurn();
+    game.endTurn();
+    expect(game.snapshot().collection).toContain("DC03-009");
+  });
+});
