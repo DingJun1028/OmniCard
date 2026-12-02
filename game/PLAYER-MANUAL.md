@@ -19,6 +19,8 @@
 
 ## 2. 回合結構
 
+- **下注（風險加倍）**：出牌或攻擊時可下注 —— `playCard(id, [1], { bet: true })` 或 `attackEnemy(n, true)`，正效果數值（傷害/護甲/治癒/抽牌等）**加倍**，但失衡 +`betImbalanceCost`（預設 0.1，封終/熵值不適用加倍）。適合斬殺或危急搶勝。
+
 - **短局上限**：`config.maxTurns`（預設 12 回合），達上限以雙方 HP 比較判勝負（`0` = 無上限）。
 - **保留法力**：回合結束依 `bankedManaRatio` 保留部分法力（上限 `bankedManaCap`），下回合開始加入（預設關閉 0）。
 - **成就徽章**：達成條件（首勝 / 單場封終 4 層 / 落後 10 血翻盤）獲得徽章，每枚徽章本局傷害 +`achievementDamageBonus`。見 `game/src/achievements.ts`。

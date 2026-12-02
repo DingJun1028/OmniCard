@@ -286,11 +286,16 @@ export class OmniCardGame {
     }
   }
 
-  attackEnemy(amount: number): string[] {
+  attackEnemy(amount: number, bet = false): string[] {
     if (this.gameStatus !== "in_progress") {
       return [];
     }
     amount += this.badgeDamageBonus();
+    if (bet) {
+      amount *= 2;
+      this.imbalance = Math.min(1, this.imbalance + this.config.betImbalanceCost);
+      this.log.push(`\u4e0b\u6ce8\u653b\u64ca\uff1a\u50b7\u5bb3\u52a0\u500d\uff0c\u5931\u8861 +${this.config.betImbalanceCost}`);
+    }
     const absorbed = Math.min(this.combat.armor, amount);
     this.combat.armor -= absorbed;
     const through = amount - absorbed;
@@ -431,7 +436,7 @@ export class OmniCardGame {
     return phase.gateId;
   }
 
-  playCard(cardId: string, choiceSequences: readonly number[]): ChoiceGateId[] {
+  playCard(cardId: string, choiceSequences: readonly number[], options?: { bet?: boolean }): ChoiceGateId[] {
     if (this.gameStatus !== "in_progress") {
       throw new ValidationError({
         code: ValidationErrorCode.GateIdInvalid,
@@ -470,6 +475,11 @@ export class OmniCardGame {
     const colorBonus = def.color !== undefined && def.color === this.fieldColor ? 1 : 0;
     const profLevel = this.proficiencyOf(def.cardId).level;
     const profBonus = profLevel * this.config.proficiencyBonusPerLevel;
+    const bet = options?.bet === true;
+    if (bet) {
+      this.imbalance = Math.min(1, this.imbalance + this.config.betImbalanceCost);
+      this.log.push(`\u4e0b\u6ce8\uff1a\u672c\u6b21\u6548\u679c\u52a0\u500d\uff0c\u5931\u8861 +${this.config.betImbalanceCost}`);
+    }
     const effectiveCost = Math.max(0, def.cost - envDiscount);
     if (effectiveCost > this.mana) {
       throw new ValidationError({
@@ -542,6 +552,9 @@ export class OmniCardGame {
         }
         if (profBonus > 0) {
           token.value = token.value + profBonus;
+        }
+        if (bet && token.value > 0 && token.key !== "embargo" && token.key !== "entropy") {
+          token.value = token.value * 2;
         }
         if (token.key === "damage") {
           notes.push(...this.attackEnemy(token.value));
