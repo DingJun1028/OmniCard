@@ -4,16 +4,18 @@ import { OMNI_CARDS } from "./cards.js";
 import { DC01_CARDS } from "./design-cards.js";
 import { JUNAI_CARDS } from "./junai-cards.js";
 import { DC03_CARDS } from "./omnicanon-cards.js";
+import { BASIC_CARDS } from "./basic-cards.js";
+import { DEFAULT_GAME_CONFIG } from "./config.js";
 import type { OmniCardDef } from "./types.js";
 
-export const ALL_CARDS: readonly OmniCardDef[] = [...OMNI_CARDS, ...DC01_CARDS, ...JUNAI_CARDS, ...DC03_CARDS];
+export const ALL_CARDS: readonly OmniCardDef[] = [...OMNI_CARDS, ...DC01_CARDS, ...JUNAI_CARDS, ...DC03_CARDS, ...BASIC_CARDS];
 
 export function findCardDefAny(cardId: string): OmniCardDef | undefined {
   const normalized = cardId.trim().toUpperCase();
   return ALL_CARDS.find((card) => card.cardId === normalized);
 }
 
-const RARITY_WEIGHT: Record<string, number> = { 普通: 4, 稀有: 3, 貴重: 2, 聖骸: 1 };
+const RARITY_WEIGHT: Record<string, number> = DEFAULT_GAME_CONFIG.rarityWeight;
 
 function cardWeight(cardId: string): number {
   const def = findCardDefAny(cardId);

@@ -4,7 +4,7 @@ export const CARD_COLORS = ["赤", "橙", "黃", "綠", "青", "碧", "藍", "�
 
 export type CardColor = (typeof CARD_COLORS)[number];
 
-export type CardRarity = "普通" | "稀有" | "貴重" | "聖骸";
+export type CardRarity = "普通" | "稀有" | "貴重" | "聖骸" | "聖典";
 
 export type CardCategory =
   | "資源" | "單位" | "法術" | "神器" | "結界" | "鵬洛客"

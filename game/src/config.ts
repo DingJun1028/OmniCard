@@ -1,0 +1,59 @@
+import type { CardRarity } from "./types.js";
+
+/**
+ * 遊戲數值參數集中於此（唯一來源）。引擎、牌庫、商店、經濟系統全部從這裡取值，
+ * 可透過 OmniCardGameOptions.config 局部覆寫。
+ */
+export interface GameConfig {
+  startingHp: number;
+  enemyHp: number;
+  handSize: number;
+  handLimit: number;
+  maxManaCap: number;
+  deckSize: number;
+  enemyAttackPower: number;
+  enemyAttackEveryTurns: number;
+  embargoWinThreshold: number;
+  imbalanceLose: number;
+  entropyWin: number;
+  aetherRainEveryTurns: number;
+  levelReward: { currency: number; shards: number };
+  shopSize: number;
+  rarityPrice: Record<CardRarity, number>;
+  rarityShardCost: Record<CardRarity, number>;
+  rarityWeight: Record<CardRarity, number>;
+}
+
+export type GameConfigOverride = {
+  [K in keyof GameConfig]?: GameConfig[K] extends { currency: number; shards: number }
+    ? Partial<GameConfig[K]>
+    : GameConfig[K];
+};
+
+export const DEFAULT_GAME_CONFIG: GameConfig = {
+  startingHp: 30,
+  enemyHp: 30,
+  handSize: 4,
+  handLimit: 7,
+  maxManaCap: 10,
+  deckSize: 12,
+  enemyAttackPower: 3,
+  enemyAttackEveryTurns: 2,
+  embargoWinThreshold: 4,
+  imbalanceLose: 1.0,
+  entropyWin: -10,
+  aetherRainEveryTurns: 3,
+  levelReward: { currency: 100, shards: 2 },
+  shopSize: 5,
+  rarityPrice: { "\u666e\u901a": 50, "\u7a00\u6709": 120, "\u8cb4\u91cd": 300, "\u8056\u9ab8": 800, "聖典": 2000 },
+  rarityShardCost: { "\u666e\u901a": 3, "\u7a00\u6709": 6, "\u8cb4\u91cd": 10, "\u8056\u9ab8": 16, "聖典": 30 },
+  rarityWeight: { "\u666e\u901a": 8, "稀有": 6, "\u8cb4\u91cd": 4, "\u8056\u9ab8": 2, "\u8056\u5178": 1 }
+};
+
+export function mergeGameConfig(base: GameConfig, override?: GameConfigOverride): GameConfig {
+  if (override === undefined) {
+    return base;
+  }
+  const merged: GameConfig = { ...base, ...override, levelReward: { ...base.levelReward, ...override.levelReward } };
+  return merged;
+}

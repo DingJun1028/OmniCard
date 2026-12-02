@@ -22,7 +22,9 @@ describe("junai: card pool metadata", () => {
   it("rarity weights bias the deck toward 普通", () => {
     const deck = [...buildDeck({ size: 99, seed: 5 }), ...buildDeck({ size: 99, seed: 6 }), ...buildDeck({ size: 2, seed: 7 })];
     const byRarity = (rarity: string) => deck.filter((id) => findCardDefAny(id)?.rarity === rarity).length;
-    expect(byRarity("聖杯")).toBeLessThan(byRarity("貴重"));
+    expect(byRarity("聖骸")).toBeLessThan(byRarity("貴重"));
+    const tierSize = (r: string) => ALL_CARDS.filter((c) => c.rarity === r).length;
+    expect(byRarity("\u8056\u5178") / tierSize("\u8056\u5178")).toBeLessThan(byRarity("\u8056\u9ab8") / tierSize("\u8056\u9ab8"));
     expect(byRarity("貴重")).toBeLessThan(byRarity("稀有"));
     expect(byRarity("稀有")).toBeLessThan(byRarity("普通"));
   });

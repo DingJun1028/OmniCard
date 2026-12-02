@@ -14,6 +14,7 @@ import { buildShop, LEVEL_REWARD, priceOfCard, shardCostOfCard } from "./collect
 import { applyEffectToState, enemyAttack, type CombatState } from "./combat.js";
 import { parseEffect } from "./effects.js";
 import { findQuest, NEWBIE_QUESTS, type QuestDef } from "./quests.js";
+import { DEFAULT_GAME_CONFIG, mergeGameConfig, type GameConfig, type GameConfigOverride } from "./config.js";
 import { buildTurnTimeline, validateTimeline } from "./timeline.js";
 import { CARD_COLORS, PHASES, type CardColor, type GamePhase, type GameStatus, type OmniCardDef, type OmniCardSnapshot } from "./types.js";
 
@@ -31,22 +32,17 @@ export interface OmniCardGameOptions {
   collection?: string[];
   currency?: number;
   shards?: number;
+  config?: GameConfigOverride;
 }
 
-const DEFAULT_HAND_SIZE = 4;
-const HAND_LIMIT = 7;
-const EMBARGO_WIN_THRESHOLD = 4;
-const AETHER_RAIN_EVERY_TURNS = 3;
-const IMBALANCE_LOSE = 1.0;
-const ENTROPY_WIN = -10;
-const DEFAULT_DECK_SIZE = 12;
 
 export class OmniCardGame {
   private turn = 0;
   private phaseIndex = -1;
   private mana = 0;
   private maxMana = 0;
-  private maxManaCap = 10;
+  private maxManaCap = DEFAULT_GAME_CONFIG.maxManaCap;
+  private readonly config: GameConfig;
   private readonly stack: ChoiceGate[] = [];
   private readonly timeline: ChoiceGate[] = [];
   private readonly playedGateIds: ChoiceGateId[] = [];
@@ -72,6 +68,7 @@ export class OmniCardGame {
   private readonly completedQuests: string[] = [];
 
   constructor(options?: OmniCardGameOptions) {
+    this.config = mergeGameConfig(DEFAULT_GAME_CONFIG, options?.config);
     const startingMana = options?.startingMana ?? 0;
     if (!Number.isSafeInteger(startingMana) || startingMana < 0) {
       throw new ValidationError({
@@ -81,7 +78,7 @@ export class OmniCardGame {
         details: { startingMana }
       });
     }
-    const maxMana = options?.maxMana ?? 10;
+    const maxMana = options?.maxMana ?? this.config.maxManaCap;
     if (!Number.isSafeInteger(maxMana) || maxMana < 1) {
       throw new ValidationError({
         code: ValidationErrorCode.GateIdCreateInvalid,
@@ -90,8 +87,8 @@ export class OmniCardGame {
         details: { maxMana }
       });
     }
-    const startingHp = options?.startingHp ?? 30;
-    const enemyHp = options?.enemyHp ?? 30;
+    const startingHp = options?.startingHp ?? this.config.startingHp;
+    const enemyHp = options?.enemyHp ?? this.config.enemyHp;
     if (!Number.isSafeInteger(startingHp) || startingHp <= 0 || !Number.isSafeInteger(enemyHp) || enemyHp <= 0) {
       throw new ValidationError({
         code: ValidationErrorCode.GateIdCreateInvalid,
@@ -105,7 +102,7 @@ export class OmniCardGame {
     this.maxMana = Math.max(maxMana, startingMana);
     this.mana = startingMana;
     this.combat = { hp: startingHp, enemyHp, armor: 0, damageDealt: 0, damageTaken: 0, status: {} };
-    const handSize = options?.handSize ?? DEFAULT_HAND_SIZE;
+    const handSize = options?.handSize ?? this.config.handSize;
     if (!Number.isSafeInteger(handSize) || handSize < 0) {
       throw new ValidationError({
         code: ValidationErrorCode.GateIdCreateInvalid,
@@ -120,7 +117,7 @@ export class OmniCardGame {
     this.shards = options?.shards ?? 0;
     this.shop = buildShop(ALL_CARDS.map((c) => c.cardId), this.collection, options?.deckSeed ?? 1);
     const deckSource = owned !== undefined && owned.length > 0 ? owned : ALL_CARDS.map((c) => c.cardId);
-    const size = options?.deckSize ?? DEFAULT_DECK_SIZE;
+    const size = options?.deckSize ?? this.config.deckSize;
     const repeated: string[] = [];
     for (let i = 0; i < size; i += 1) repeated.push(deckSource[i % deckSource.length] as string);
     this.deck = shuffle(repeated);
@@ -144,10 +141,14 @@ export class OmniCardGame {
         }
       }
     }
-    this.enemyAttackPower = options?.enemyAttackPower ?? 3;
-    this.enemyAttackEveryTurns = options?.enemyAttackEveryTurns ?? 2;
+    this.enemyAttackPower = options?.enemyAttackPower ?? this.config.enemyAttackPower;
+    this.enemyAttackEveryTurns = options?.enemyAttackEveryTurns ?? this.config.enemyAttackEveryTurns;
     this.log.push(`開局：HP ${startingHp} vs 敵方 ${enemyHp}，手牌 ${this.hand.length} 張，收藏 ${this.collection.length} 張，萬能幣 ${this.currency}，碎片 ${this.shards}`);
     this.log.push(`場域色：${this.fieldColor}`);
+  }
+
+  get gameConfig(): GameConfig {
+    return this.config;
   }
 
   get currentTurn(): number {
@@ -239,18 +240,18 @@ export class OmniCardGame {
     if (this.combat.enemyHp <= 0) {
       this.gameStatus = "won";
       this.log.push("勝利：敵方 HP 已歸零");
-    } else if (embargo >= EMBARGO_WIN_THRESHOLD) {
+    } else if (embargo >= this.config.embargoWinThreshold) {
       this.gameStatus = "won";
       this.log.push(`勝利：通訊中斷（敵方封緘 ${embargo} 張達標）`);
     } else if (this.combat.hp <= 0) {
       this.gameStatus = "lost";
       this.log.push("敗北：我方 HP 已歸零");
-    } else if (this.imbalance >= IMBALANCE_LOSE) {
+    } else if (this.imbalance >= this.config.imbalanceLose) {
       this.gameStatus = "lost";
       this.log.push(`敗北：系統崩潰（失衡 ${this.imbalance.toFixed(2)} 達 1.00）`);
-    } else if (this.entropy <= ENTROPY_WIN) {
+    } else if (this.entropy <= this.config.entropyWin) {
       this.gameStatus = "won";
-      this.log.push(`勝利：熵減淨化（熵值 ${this.entropy} 達 ${ENTROPY_WIN}）`);
+      this.log.push(`勝利：熵減淨化（熵值 ${this.entropy} 達 ${this.config.entropyWin}）`);
     }
   }
 
@@ -417,7 +418,7 @@ export class OmniCardGame {
         details: { cardId: def.cardId, hand: [...this.hand] }
       });
     }
-    const envDiscount = this.turn % AETHER_RAIN_EVERY_TURNS === 0 && !this.envDiscountUsed ? 1 : 0;
+    const envDiscount = this.turn % this.config.aetherRainEveryTurns === 0 && !this.envDiscountUsed ? 1 : 0;
     const colorBonus = def.color !== undefined && def.color === this.fieldColor ? 1 : 0;
     const effectiveCost = Math.max(0, def.cost - envDiscount);
     if (effectiveCost > this.mana) {
@@ -710,11 +711,11 @@ export class OmniCardGame {
     while (this.phaseIndex < PHASES.length - 1) {
       this.advancePhase();
     }
-    while (this.hand.length > HAND_LIMIT) {
+    while (this.hand.length > this.config.handLimit) {
       const c = this.hand.pop();
       if (c !== undefined) {
         this.discard.push(c);
-        this.log.push(`手牌超過上限 ${HAND_LIMIT}，棄置 ${c}`);
+        this.log.push(`手牌超過上限 ${this.config.handLimit}，棄置 ${c}`);
       }
     }
     this.log.push(`第 ${this.turn} 回合結束`);

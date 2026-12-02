@@ -1,4 +1,6 @@
 export { findCardDef, OMNI_CARDS } from "./cards.js";
+
+export { BASIC_CARDS, findBasicCard } from "./basic-cards.js";
 export { buildShop, LEVEL_REWARD, priceOfCard, rarityOfCard, RARITY_PRICE, RARITY_SHARD_COST, SHOP_SIZE, shardCostOfCard } from "./collection.js";
 
 export { ALL_CARDS, buildDeck, findCardDefAny, shuffle, type DeckOptions } from "./deck.js";
@@ -8,6 +10,8 @@ export { DC01_CARDS, findDc01Card } from "./design-cards.js";
 export { JUNAI_CARDS, findJunaiCard } from "./junai-cards.js";
 
 export { DC03_CARDS, findDc03Card } from "./omnicanon-cards.js";
+
+export { DEFAULT_GAME_CONFIG, mergeGameConfig, type GameConfig, type GameConfigOverride } from "./config.js";
 
 export { buildCardChoiceTree, choiceGateIdOf } from "./choice-tree.js";
 

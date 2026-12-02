@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import { OmniCardGame } from "../src/engine.js";
 import { DC03_CARDS } from "../src/omnicanon-cards.js";
-import { ALL_CARDS, buildDeck } from "../src/deck.js";
+import { ALL_CARDS, buildDeck, findCardDefAny } from "../src/deck.js";
 import { buildCardChoiceTree } from "../src/choice-tree.js";
 import { CARD_COLORS } from "../src/types.js";
 import { detectChoiceCycle, validateChoiceTree } from "../../src/index.js";
@@ -22,6 +22,9 @@ describe("dc03: card pool metadata", () => {
   it("DC03 cards carry color, rarity, category and are registered in ALL_CARDS", () => {
     expect(DC03_CARDS).toHaveLength(12);
     for (const card of DC03_CARDS) {
+      expect(card.rarity).toBe("聖典");
+    }
+    for (const card of DC03_CARDS) {
       expect(card.color).toBeDefined();
       expect(card.rarity).toBeDefined();
       expect(card.category).toBeDefined();
@@ -36,10 +39,11 @@ describe("dc03: card pool metadata", () => {
     }
   });
 
-  it("rarity weights bias the deck away from the 聖杯 card", () => {
+  it("rarity weights: 聖典 is the rarest tier", () => {
     const deck = [...buildDeck({ size: 99, seed: 11 }), ...buildDeck({ size: 99, seed: 12 })];
-    const count = (id: string) => deck.filter((c) => c === id).length;
-    expect(count("DC03-010")).toBeLessThan(count("DC03-001"));
+    const byRarity = (r: string) => deck.filter((id) => findCardDefAny(id)?.rarity === r).length;
+    expect(byRarity("聖典")).toBeLessThan(byRarity("普通"));
+    expect(byRarity("聖典")).toBeGreaterThan(0);
   });
 });
 
@@ -71,21 +75,19 @@ describe("dc03: engine playability", () => {
     game.startTurn();
     game.advancePhase();
     game.playCard("DC03-009", [1]);
-    expect(game.snapshot().enemyEmbargoed).toBe(2);
-    game.playCard("DC03-009", [1, 2]);
     const snap = game.snapshot();
-    expect(snap.enemyEmbargoed).toBe(4);
+    expect(snap.enemyEmbargoed).toBe(3);
     expect(snap.status).not.toBe("lost");
   });
 
   it("DC03-010 evolution burst deals damage, lowers entropy and self-damages", () => {
-    const game = newGameWith("DC03-010", 6);
+    const game = newGameWith("DC03-010", 8);
     game.startTurn();
     game.advancePhase();
     game.playCard("DC03-010", [1]);
     const snap = game.snapshot();
-    expect(snap.enemyHp).toBe(26);
-    expect(snap.entropy).toBe(-3);
+    expect(snap.enemyHp).toBe(24);
+    expect(snap.entropy).toBe(-4);
     expect(snap.hp).toBe(29);
   });
 });

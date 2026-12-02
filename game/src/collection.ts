@@ -1,4 +1,5 @@
 import { findCardDefAny, shuffle } from "./deck.js";
+import { DEFAULT_GAME_CONFIG } from "./config.js";
 import type { CardRarity } from "./types.js";
 
 /**
@@ -7,10 +8,10 @@ import type { CardRarity } from "./types.js";
  * 不再從全卡池隨機抽牌。
  */
 
-export const RARITY_PRICE: Record<CardRarity, number> = { 普通: 50, 稀有: 120, 貴重: 300, 聖骸: 800 };
-export const RARITY_SHARD_COST: Record<CardRarity, number> = { 普通: 3, 稀有: 6, 貴重: 10, 聖骸: 16 };
-export const SHOP_SIZE = 5;
-export const LEVEL_REWARD = { currency: 100, shards: 2 } as const;
+export const RARITY_PRICE: Record<CardRarity, number> = DEFAULT_GAME_CONFIG.rarityPrice;
+export const RARITY_SHARD_COST: Record<CardRarity, number> = DEFAULT_GAME_CONFIG.rarityShardCost;
+export const SHOP_SIZE = DEFAULT_GAME_CONFIG.shopSize;
+export const LEVEL_REWARD = DEFAULT_GAME_CONFIG.levelReward;
 
 export function rarityOfCard(cardId: string): CardRarity {
   return findCardDefAny(cardId)?.rarity ?? "普通";
