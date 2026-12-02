@@ -53,3 +53,7 @@ npx vitest run game/tests/playtest-sim.test.ts   # 印出 PLAYTEST-STATS
 ## 陣營對決（v1.37.0）
 
 `npx vitest run game/tests/faction-sim.test.ts` 十大陣營各 10 局 bot autoPlay，全部 10/10 勝（與經典模式一致），並用 SelfAwakeningMonitor 記錄各陣營勝率並自動推議最佳陣營。
+
+## 難度梯度（v1.44.0）
+
+`nightmare` 預設（HP 70 / 攻擊 8 / 每回合 / 8 回合）對 bot autoPlay 30 局勝率 0%，與 normal 100% 形成鮮魚難度。

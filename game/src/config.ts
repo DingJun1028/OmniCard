@@ -118,9 +118,10 @@ export function mergeGameConfig(base: GameConfig, override?: GameConfigOverride)
   return merged;
 }
 
-export type Difficulty = "easy" | "normal" | "hard";
+export type Difficulty = "easy" | "normal" | "hard" | "nightmare";
 export const DIFFICULTY_PRESETS: Record<Difficulty, GameConfigOverride> = {
   easy: { enemyHp: 30, enemyAttackPower: 3, enemyAttackEveryTurns: 3, maxTurns: 15 },
   normal: {},
-  hard: { enemyHp: 55, enemyAttackPower: 6, enemyAttackEveryTurns: 1, maxTurns: 10, startingHp: 25 }
+  hard: { enemyHp: 55, enemyAttackPower: 6, enemyAttackEveryTurns: 1, maxTurns: 10, startingHp: 25 },
+  nightmare: { enemyHp: 70, enemyAttackPower: 8, enemyAttackEveryTurns: 1, maxTurns: 8, startingHp: 25 }
 };

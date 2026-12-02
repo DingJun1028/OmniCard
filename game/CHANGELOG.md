@@ -1,3 +1,6 @@
+## v1.44.0
+- 新增難度預設 nightmare（HP70/攻擊8/每回合/預設）；模擬驗證 bot 勝率 0%（normal 100%）；測試 +1，手冊/PLAYTEST 更新
+
 ## v1.43.0
 - 每日任務新增「聖典抽卡」條件（DAILY-GACHA，十連抽 1 次）；gachaPull 觸發 tickQuestStat("gacha")；測試 +1
 
