@@ -1,0 +1,59 @@
+# OmniCard 更新日誌（遊戲部分）
+
+## v1.13.0
+- 難度預設 easy/normal/hard（`DIFFICULTY_PRESETS` + `difficulty` 選項）
+- 關卡進階：`completeLevel()` 升級，敵方 HP/攻擊依 config 成長
+- 自訂牌組：`new OmniCardGame({ deck: [...] })`
+- 每日任務：`game.dailyQuests(daySeed)` 日期種子輪換
+- 存檔/讀檔：`toJSON()` / `OmniCardGame.fromJSON()`
+
+## v1.12.0
+- 十大獨創元素（config-gated，預設關閉）：共鳴鏈、低語、場地脈動、羈絆組合、鏡像護盾、時間回溯、典範進化、聖域祝福、封終詛咒、預知之眼
+- 移除下注（bet）機制
+
+## v1.11.0
+- 下注/風險機制（已於 v1.12.0 移除）
+
+## v1.10.0
+- 無頭 playtest 模擬（40 局 autoPlay）與調校報告 `design/PLAYTEST-RESULTS.md`
+- 難度平衡：敵方 HP 30→42、攻擊 3→5（每 2 回合）
+
+## v1.9.0
+- 精靈情境覺察：`assessSituation()`（致命威脅/封終將達標/失衡危險/可斬殺等）
+- `suggestBestPlay` 依情境調整權重；`autoPlayTurn` BATTLE 補刀
+
+## v1.8.0
+- 短局上限 `maxTurns`（預設 12，比 HP 判勝負）
+- 保留法力 `bankedManaRatio` / `bankedManaCap`
+- 成就徽章（首勝/封終 4 層/翻盤勝），每枚本局傷害 +1
+
+## v1.7.0
+- 敵方攻擊意圖預告 `enemyIntent`（StS-style）
+- 出征階梯門檻：EXP-01 專家 / EXP-02 大師 / EXP-03 典範（最高級）
+
+## v1.6.0
+- 手牌上限 7 → 10
+- 熟練度五級門檻改為 10/100/1000/10000/100000 出戰次數
+
+## v1.5.0
+- 出征系統（EXP-01/02/03，可重複挑戰領獎勵）
+
+## v1.4.0
+- 卡牌熟練度五級頭銜：新手/專家/楷模/大師/典範（依出戰次數晉級，效果 +1/級）
+
+## v1.3.0
+- 新稀有度「聖典」（DC03 十二原型全部升級，價目 2000 幣 / 30 碎片 / 權重 1）
+- 普通基礎牌 BASIC-001~006（六色各一張）
+- 所有數值參數集中 `config.ts`（`DEFAULT_GAME_CONFIG`，可局部覆寫）
+
+## v1.2.0
+- DC03 補齊 OMNI-CANON 十二原型（DC03-011 API、DC03-012 Healing）
+
+## v1.1.0
+- 新手任務鏈（NEWBIE-001 送新手牌組）、通關送卡、`purchaseOmniCoins` 購買萬能幣
+- 萬能卡牌精靈（零算力）：`spiritGuide` / `explainDeck` / `suggestBestPlay` / `autoPlayTurn`
+
+## v1.0.0
+- choice-gate library：Gate ID、選擇樹、驗證、cycle 偵測、git 相容 diff、GitHub報表
+- OmniCard 引擎初版：回合/階段、法力、戰鬥、收藏/商店/合成
+- 卡包 OMNI / DC01 / DC02
