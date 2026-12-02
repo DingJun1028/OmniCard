@@ -9,7 +9,7 @@ export interface QuestReward {
   shards?: number;
 }
 
-export type QuestConditionKind = "damage" | "draw" | "embargo" | "win" | "play" | "upgrade";
+export type QuestConditionKind = "damage" | "draw" | "embargo" | "win" | "play" | "upgrade" | "gacha";
 
 export interface QuestDef {
   id: string;
@@ -63,6 +63,7 @@ const DAILY_POOL: readonly QuestDef[] = [
   { id: "DAILY-WIN", name: "每日一勝", description: "贏得 1 場對局", reward: { currency: 100 }, condition: { kind: "win", target: 1 } },
   { id: "DAILY-PLAY", name: "每日出牌", description: "打出 5 張卡牌", reward: { currency: 50 }, condition: { kind: "play", target: 5 } },
   { id: "DAILY-UPGRADE", name: "每日鍛煉", description: "升級 2 次聖物", reward: { currency: 80, shards: 2 }, condition: { kind: "upgrade", target: 2 } },
+  { id: "DAILY-GACHA", name: "每日聖典抽", description: "進行 1 次十連抽", reward: { currency: 60, shards: 1 }, condition: { kind: "gacha", target: 1 } },
 ];
 
 /** 依日期種子每日輪換 3 個每日任務（可重複完成領獎）。 */

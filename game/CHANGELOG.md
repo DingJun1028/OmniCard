@@ -1,3 +1,6 @@
+## v1.43.0
+- 每日任務新增「聖典抽卡」條件（DAILY-GACHA，十連抽 1 次）；gachaPull 觸發 tickQuestStat("gacha")；測試 +1
+
 ## v1.42.0
 - 主神場地共鳴：DC05 卡在自身法色場地上時 damage/piercing 額外 +1（疊上場地同色 +1）；測試 +1
 

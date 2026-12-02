@@ -149,3 +149,20 @@ describe("daily quests: upgrade condition", () => {
     expect(game.snapshot().completedQuests).toContain(quest.id);
   });
 });
+
+describe("daily quests: gacha condition", () => {
+  it("counts 10-pulls and auto-completes a gacha quest", () => {
+    const game = new OmniCardGame({ handSize: 0, deckSize: 1, deckSeed: 1, currency: 1000 });
+    let quest;
+    for (let seed = 1; seed <= 40 && quest === undefined; seed += 1) {
+      quest = game.dailyQuests(seed).find((q) => q.condition?.kind === "gacha");
+    }
+    if (quest === undefined) throw new Error("no seed in 1..40 has a gacha quest");
+    expect(game.questProgress(quest.id)!.current).toBe(0);
+    game.gachaPull(1);
+    const p = game.questProgress(quest.id)!;
+    expect(p.current).toBe(1);
+    expect(p.completed).toBe(true);
+    expect(game.snapshot().completedQuests).toContain(quest.id);
+  });
+});

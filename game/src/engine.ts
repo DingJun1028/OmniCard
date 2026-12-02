@@ -78,7 +78,7 @@ export class OmniCardGame {
   private currency = 0;
   private shop: string[] = [];
   private readonly completedQuests: string[] = [];
-  private readonly questStats: Record<QuestConditionKind, number> = { damage: 0, draw: 0, embargo: 0, win: 0, play: 0, upgrade: 0 };
+  private readonly questStats: Record<QuestConditionKind, number> = { damage: 0, draw: 0, embargo: 0, win: 0, play: 0, upgrade: 0, gacha: 0 };
   private pullCounter = 0;
   private heroExp = 0;
   private heroLevel = 1;
@@ -1345,6 +1345,7 @@ export class OmniCardGame {
     }
     this.currency -= cost;
     const pulled: string[] = [];
+    this.tickQuestStat("gacha", count);
     const pityIndex = RARITY_ORDER.indexOf(this.config.gachaPityRarity);
     const rarityOf = (id: string) => findCardDefAny(id)?.rarity ?? "\u666e\u901a";
     for (let p = 0; p < count; p += 1) {
