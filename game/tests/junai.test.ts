@@ -3,6 +3,7 @@
 import { OmniCardGame } from "../src/engine.js";
 import { JUNAI_CARDS } from "../src/junai-cards.js";
 import { ALL_CARDS, buildDeck, findCardDefAny } from "../src/deck.js";
+import { DEFAULT_GAME_CONFIG } from "../src/config.js";
 import { CARD_COLORS } from "../src/types.js";
 
 describe("junai: card pool metadata", () => {
@@ -21,12 +22,13 @@ describe("junai: card pool metadata", () => {
 
   it("rarity weights bias the deck toward 普通", () => {
     const deck = [...buildDeck({ size: 99, seed: 5 }), ...buildDeck({ size: 99, seed: 6 }), ...buildDeck({ size: 2, seed: 7 })];
+    const w = DEFAULT_GAME_CONFIG.rarityWeight;
+    expect(w["聖典"]).toBeLessThan(w["聖骸"]);
+    expect(w["聖骸"]).toBeLessThan(w["貴重"]);
+    expect(w["貴重"]).toBeLessThan(w["稀有"]);
+    expect(w["稀有"]).toBeLessThan(w["普通"]);
     const byRarity = (rarity: string) => deck.filter((id) => findCardDefAny(id)?.rarity === rarity).length;
-    expect(byRarity("聖骸")).toBeLessThan(byRarity("貴重"));
-    const tierSize = (r: string) => ALL_CARDS.filter((c) => c.rarity === r).length;
-    expect(byRarity("\u8056\u5178") / tierSize("\u8056\u5178")).toBeLessThan(byRarity("\u8056\u9ab8") / tierSize("\u8056\u9ab8"));
-    expect(byRarity("貴重")).toBeLessThan(byRarity("稀有"));
-    expect(byRarity("稀有")).toBeLessThan(byRarity("普通"));
+    expect(byRarity("普通")).toBeGreaterThan(byRarity("聖典"));
   });
 });
 

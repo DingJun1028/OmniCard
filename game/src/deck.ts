@@ -5,10 +5,12 @@ import { DC01_CARDS } from "./design-cards.js";
 import { JUNAI_CARDS } from "./junai-cards.js";
 import { DC03_CARDS } from "./omnicanon-cards.js";
 import { BASIC_CARDS } from "./basic-cards.js";
+import { DC04_CARDS } from "./dc04-cards.js";
+import { HERO_GOD_CARDS } from "./hero-god-cards.js";
 import { DEFAULT_GAME_CONFIG } from "./config.js";
 import type { OmniCardDef } from "./types.js";
 
-export const ALL_CARDS: readonly OmniCardDef[] = [...OMNI_CARDS, ...DC01_CARDS, ...JUNAI_CARDS, ...DC03_CARDS, ...BASIC_CARDS];
+export const ALL_CARDS: readonly OmniCardDef[] = [...OMNI_CARDS, ...DC01_CARDS, ...JUNAI_CARDS, ...DC03_CARDS, ...BASIC_CARDS, ...DC04_CARDS, ...HERO_GOD_CARDS];
 
 export function findCardDefAny(cardId: string): OmniCardDef | undefined {
   const normalized = cardId.trim().toUpperCase();
