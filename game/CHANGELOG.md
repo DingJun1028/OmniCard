@@ -1,3 +1,6 @@
+## v1.56.0
+- 壓力測試：新增 memory-loop-sim（十大陣營各 3 場自動對局，驗證記憶收斂、覺醒升級、持久化 round-trip、開局建議行）；測試 +1
+
 ## v1.55.1
 - 設計文件：新增 game/design/SPIRIT-MEMORY-LOOP.md（自我學習記憶閉環設計總覽，含七條加成線/可調參數/持久化/巡檢）；design README 檔案清單更新
 

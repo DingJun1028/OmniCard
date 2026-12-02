@@ -90,6 +90,7 @@ const played = game.playCard("OMNI-001", [1, 2]);  // 選擇 1 → 其子選擇 
   - 開局建議：`spiritRecommendLoadout()` 回傳記憶最佳 {factionId, classId, winRate, samples}；未選陣營時 `spiritGuide` 會輸出【開局建議】行。
   - 雙維度統計：建議結果附 `avgScore`（平均回合數），勝率相同時以平均分高者優先；library 端可用 `suggestConfigDetail()` 取得完整統計。
   - 永恆覺醒巡檢：`spiritAuditCard(id)` / `spiritAuditDeck(ids)` 以記憶體的 `diagnose` 稽核卡牌選擇樹（偵測循環/缺父節點），`autoPlayTurn` 會把手牌異常列入備註。
+  - 壓力測試：`game/tests/memory-loop-sim.test.ts` 跨十大陣營模擬自動對局，驗證記憶閉環端到端（收斂/覺醒/持久化/開局建議）。
   - 記憶任務加成：每日任務獎勵在陣營與記憶推薦一致時乘 `questMemoryBonusMultiplier`（預設 2 倍，設 1 關閉）；新手任務不適用。
   - 抽卡記憶加成：記憶推薦陣營的法色卡牌在同稀有度抽卡權重 +`gachaMemoryFactionBonus`（預設 0.5，設 0 關閉）。
   - 熟練度記憶加成：打出記憶推薦陣營的法色的卡牌，熟練度 +`proficiencyMemoryColorMultiplier` 倍（預設 2，設 1 關閉）。
