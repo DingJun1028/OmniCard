@@ -1,0 +1,116 @@
+# OmniCard 萬能卡牌 — 玩家手冊
+
+> 本手冊依據 `game/src/` 目前的實作撰寫（引擎 v5 收藏系統）。所有數值以程式碼為準。
+
+## 1. 遊戲目標
+
+扮演「迅捷神使·荷米斯」，對抗敵方（暗網 Order_Celestial）。雙方初始 HP 各 **30**。
+
+**勝利條件（其一達成即勝）：**
+
+- 敵方 HP 降至 0
+- 對敵方累積 **封終（embargo）達 4 層**：「通訊中斷」直接勝利
+- 自身 **熵值降至 -10 以下**：「熵減淨化」勝利
+
+**敗北條件（其一達成即敗）：**
+
+- 自身 HP 降至 0
+- **失衡值達 1.00**：「系統崩潰」敗北
+
+## 2. 回合結構
+
+每回合依序經過四個階段（`PHASES`）：
+
+```text
+DRAW → MAIN → BATTLE → END
+```
+
+- **法力（mana）**：第 N 回合的最大法力 = N，上限 **10**。回合開始時回滿並重置護甲。
+- **抽牌**：每回合開始抽 1 張；開局手牌 **4 張**，手牌上限 **7 張**。
+- **牌庫**：預設 12 張，依稀有度權重 4/3/2/1（普通/稀有/貴重/聖杯）隨機組成；牌庫抽完會將棄牌堆洗回。
+
+## 3. 卡牌與選擇樹
+
+每張卡牌是一棵**選擇樹（Choice Tree）**：打出卡牌時選擇一條路徑，路徑上的每個選擇依序生效。
+
+```ts
+const game = new OmniCardGame({ startingMana: 3 });
+game.startTurn();                                  // 回合 1，DRAW
+game.advancePhase();                               // 進入 MAIN
+const played = game.playCard("OMNI-001", [1, 2]);  // 選擇 1 → 其子選擇 2
+// played = ["GATE::CARD_PLAY::OMNI-001::1::001", "GATE::CARD_PLAY::OMNI-001::1::002"]
+```
+
+- 基礎卡 `OMNI-001/002/003`：抽牌 / 傷害 / 護甲的入門選擇。
+- 卡包 **DC01**（荷米斯卡池）：DC01-001 迅捷神使（速攻+先攻+封終）、DC01-002 雅典娜（2/8）、DC01-003 阿波羅（4/2）、DC01-004 阿瑞斯（5/4）、DC01-005 黑帝斯（4/7）、DC01-005A 界域超越者（覺醒形態 4/4）。
+- 卡包 **DC02**（Jun.AI.Key）：10 色領域機制卡（事件、問題狀態、問題解決、單位、神器），見下方關鍵字。
+
+### 顏色共鳴
+
+場地每回合輪轉 **10 色**（赤 橙 黃 綠 青 磁 藍 非 紫 黑）。打出與當前場地同色的卡，**該卡所有效果數值 +1**。
+
+## 4. 稀有度與經濟系統
+
+稀有度固定在卡牌本身（不看全場卡池機抽）：
+
+| 稀有度 | 牌庫權重 | 商店價格（萬能幣） | 合成費用（碎片） |
+|---|---|---|---|
+| 普通 | 4 | 50 | 3 |
+| 稀有 | 3 | 120 | 6 |
+| 貴重 | 2 | 300 | 10 |
+| 聖杯 | 1 | 800 | 16 |
+
+- **取得卡牌**：`game.buyCard(id)` 用萬能幣購買；`game.synthesizeCard(id)` 用萬能卡牌碎片合成。
+- **關卡獎勵**：`game.completeLevel()` → +100 萬能幣、+2 碎片。
+- **商店**：每局最多列出 5 張未擁有的卡（依 seed 洗牌），購買或合成後自動下架；可用 `game.refreshShop(seed?)` 手動刷新。
+- **收藏冊**：開局以 `collection: [...]`決定收藏內容（舊的起始手牌種子會繼續沿用於收藏子選項）。
+
+## 5. 效果關鍵字
+
+| 關鍵字 | 效果 |
+|---|---|
+| `damage:n` | 對敵方造成 n 傷害（護甲先吸收） |
+| `armor:n` | 获得 n護甲（回合開始重置） |
+| `draw:n` | 抽 n 張牌 |
+| `mana:n` | 获得 n 法力 |
+| `heal:n` | 回復自身 n HP |
+| `recycle:n` | 回收 n 張棄牌 |
+| `embargo:n` | 給敵方累積 n 層封終（達 4 層勝利） |
+| `lockout_win:n` | 若敵方封終 ≥ n，直接勝利 |
+| `event_trigger:n` | 累積 n 次事件計數（DC02 機制） |
+| `imbalance:x` | 失衡 +x（達 1.00 敗北） |
+| `remedy:x` | 降低失衡 x |
+| `entropy:n` | 熵值 +n；達 -10 以下勝利 |
+| `damage_self:n` | 自傷 n |
+| `damage_reduce:n` / `mana_drain:n` | v3 新增防禦類效果 |
+
+卡牌術語：速攻、先攻、封終 X、衝刺、劇幕、回手、渙空（見 `game/design/` 原始文件）。
+
+## 6. 行動追蹤（Gate ID）
+
+每個選擇與回合階段都有唯一 Gate ID，方便記錄與回放：
+
+```text
+GATE::CARD_PLAY::<卡牌ID>::<回合>::<序號>
+GATE::TIMELINE::OMEGA::<回合>::<序號>     // 回合階段 DRAW → MAIN → BATTLE → END
+```
+
+可透過 `game.snapshot()` 取得完整狀態（回合、階段、法力、HP、手牌、場上選擇路徑 `activePath`、收藏、貨幣、商店等）。
+
+## 7. 快速上手
+
+```ts
+import { OmniCardGame } from "./game/src/index.js";
+
+const game = new OmniCardGame({ startingMana: 3, collection: ["OMNI-001", "OMNI-002"], currency: 200 });
+game.startTurn();
+game.advancePhase();                    // MAIN
+game.playCard("OMNI-002", [1]);         // 造成 2 傷害
+game.advancePhase();                    // BATTLE
+game.attackEnemy(2);
+game.buyCard("DC01-001");               // 用萬能幣購買
+game.completeLevel();                   // +100 萬能幣、+2 碎片
+console.log(game.snapshot());
+```
+
+祝遊戲愉快！
