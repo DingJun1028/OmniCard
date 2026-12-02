@@ -41,4 +41,17 @@ describe("DC06 vigilance (audit) card pack", () => {
     game.playCard("DC06-003", [1, 2]);
     expect(game.snapshot().enemyEmbargoed).toBe(before + 2);
   });
+
+  it("awards ACH-DC06-ALL when all 4 DC06 cards are collected", () => {
+    const game = new OmniCardGame({
+      handSize: 0,
+      deckSize: 1,
+      deckSeed: 202,
+      currency: 0,
+      collection: ["DC06-001", "DC06-002", "DC06-003", "DC06-004"]
+    });
+    expect(game.snapshot().badges).not.toContain("ACH-DC06-ALL");
+    game.completeQuest("NEWBIE-001");
+    expect(game.snapshot().badges).toContain("ACH-DC06-ALL");
+  });
 });

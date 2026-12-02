@@ -92,6 +92,7 @@ const played = game.playCard("OMNI-001", [1, 2]);  // 選擇 1 → 其子選擇 
   - 永恆覺醒巡檢：`spiritAuditCard(id)` / `spiritAuditDeck(ids)` 以記憶體的 `diagnose` 稽核卡牌選擇樹（偵測循環/缺父節點），`autoPlayTurn` 會把手牌異常列入備註。
   - 壓力測試：`game/tests/memory-loop-sim.test.ts` 跨十大陣營模擬自動對局，驗證記憶閉環端到端（收斂/覺醒/持久化/開局建議）。
   - DC06 巡檢系列：4 張新卡（巡檢見習/偏差修正/封印審問/永恆覺醒審判），稀有度 普通→聖典，類別「鵬洛審」，已自動進抽卡池與巡檢。
+  - 成就：集齊 4 張 DC06 卡牌獲得 ACH-DC06-ALL「巡梪大成」（滿足全部成就時自動頒發 ACH-ALL）。
   - 記憶任務加成：每日任務獎勵在陣營與記憶推薦一致時乘 `questMemoryBonusMultiplier`（預設 2 倍，設 1 關閉）；新手任務不適用。
   - 抽卡記憶加成：記憶推薦陣營的法色卡牌在同稀有度抽卡權重 +`gachaMemoryFactionBonus`（預設 0.5，設 0 關閉）。
   - 熟練度記憶加成：打出記憶推薦陣營的法色的卡牌，熟練度 +`proficiencyMemoryColorMultiplier` 倍（預設 2，設 1 關閉）。
