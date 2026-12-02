@@ -188,6 +188,16 @@ export function spiritGuide(game: OmniCardGame): string[] {
     hints.push(snap.status === "won" ? "勝利！恭喜通關。" : "本局已結束，可重新開局挑戰更高關卡。");
     return hints;
   }
+  if (game.factionInfo === null) {
+    const rec = spiritRecommendLoadout();
+    if (rec !== null && rec.factionId !== null) {
+      const f = findFaction(rec.factionId);
+      const color = f !== undefined ? f.color : rec.factionId;
+      const pct = (rec.winRate * 100).toFixed(0);
+      const cls = rec.classId === null ? "" : " + \u804c\u696d " + rec.classId;
+      hints.push("\u3010\u958b\u5c40\u5efa\u8b70\u3011\u4f9d\u6b77\u53f2\u8a18\u61b6\uff08\u52dd\u7387 " + pct + "%\uff09\uff0c\u5efa\u8b70\u9078\u64c7\u9663\u71df\u300c" + color + "\u300d(" + rec.factionId + ")" + cls + "\u3002");
+    }
+  }
   for (const h of assessSituation(game).loadoutHints) {
     hints.push(h);
   }
@@ -350,6 +360,37 @@ export function recordSpiritGameResult(game: OmniCardGame): void {
 /** 自我學習：根據紀錄推議最佳配置。 */
 export function spiritSuggestFromMemory(minSamples = 3): string | null {
   return spiritMemory.suggestConfig(minSamples);
+}
+
+export interface SpiritLoadoutRecommendation {
+  factionId: string | null;
+  classId: string | null;
+  winRate: number;
+  samples: number;
+}
+
+export function spiritRecommendLoadout(minSamples = 3): SpiritLoadoutRecommendation | null {
+  const hash = spiritSuggestFromMemory(minSamples);
+  if (hash === null) {
+    return null;
+  }
+  let factionId: string | null = null;
+  let classId: string | null = null;
+  for (const part of hash.split("|")) {
+    const eq = part.indexOf("=");
+    if (eq < 0) {
+      continue;
+    }
+    const key = part.slice(0, eq);
+    const value = part.slice(eq + 1);
+    if (key === "faction" && value !== "none") {
+      factionId = value;
+    }
+    if (key === "class" && value !== "none") {
+      classId = value;
+    }
+  }
+  return { factionId, classId, winRate: spiritMemory.winRate, samples: spiritMemory.sampleCount };
 }
 
 export function autoPlayTurn(game: OmniCardGame): string[] {

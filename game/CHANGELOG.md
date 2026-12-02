@@ -1,3 +1,6 @@
+## v1.48.0
+- 開局依記憶自動建議：新增 spiritRecommendLoadout() 將記憶推薦解析為結構化陣營+职業建議，未選陣營時 spiritGuide 輸出【開局建議】行；測試 +1
+
 ## v1.47.0
 - 精靈記憶持久化：新增 exportSpiritMemory / loadSpiritMemory（存檔導出/載入，非法 JSON 安全拒絕），spiritMemoryStats 露出 awakeningLevelName，spiritGuide 顯示覺醒等級行；測試 +1
 

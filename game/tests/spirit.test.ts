@@ -246,4 +246,47 @@ describe("omni spirit: self-learning memory (永恆覺醒 in gameplay loop)", ()
     expect(hints.some((h) => h.includes("FANG-RED"))).toBe(true);
     resetSpiritMemory();
   });
+
+  it("spiritRecommendLoadout parses memory into structured opening advice shown in guide", async () => {
+    const { autoPlayTurn, spiritGuide, spiritRecommendLoadout, resetSpiritMemory } = await import("../src/omni-spirit.js");
+    resetSpiritMemory();
+    for (let i = 0; i < 3; i += 1) {
+      const game = new OmniCardGame({
+        handSize: 4, deckSize: 12, deckSeed: 51 + i, startingMana: 3,
+        enemyAttackEveryTurns: 2, config: { enemyHp: 5, enemyAttackPower: 0, startingHp: 30 }
+      });
+      game.chooseFaction("\u8d64");
+      game.chooseClass("warrior");
+      game.completeQuest("NEWBIE-001");
+      let guard = 0;
+      while (game.status === "in_progress" && guard < 30) {
+        try {
+          game.startTurn();
+          game.advancePhase();
+          autoPlayTurn(game);
+          game.endTurn();
+        } catch {
+          break;
+        }
+        guard += 1;
+      }
+    }
+    const rec = spiritRecommendLoadout();
+    expect(rec).not.toBeNull();
+    expect(rec?.factionId).toBe("FANG-RED");
+    expect(rec?.classId).toBe("warrior");
+    expect(rec?.winRate).toBe(1);
+    expect(rec?.samples).toBeGreaterThanOrEqual(3);
+    const g2 = new OmniCardGame({
+      handSize: 4, deckSize: 12, deckSeed: 61, startingMana: 3,
+      config: { enemyHp: 20, enemyAttackPower: 1, startingHp: 30 }
+    });
+    g2.completeQuest("NEWBIE-001");
+    g2.startTurn();
+    const hints = spiritGuide(g2);
+    expect(hints.some((h) => h.includes("\u958b\u5c40\u5efa\u8b70"))).toBe(true);
+    expect(hints.some((h) => h.includes("FANG-RED") && h.includes("\u9078\u64c7"))).toBe(true);
+    resetSpiritMemory();
+    expect(spiritRecommendLoadout()).toBeNull();
+  });
 });
