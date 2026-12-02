@@ -98,6 +98,24 @@ describe("SelfAwakeningMonitor serialization", () => {
   });
 });
 
+describe("SelfAwakeningMonitor.reset", () => {
+  it("clears all accumulated state", () => {
+    const monitor = new SelfAwakeningMonitor();
+    recordMany(monitor, "a", 60, 1);
+    expect(monitor.sampleCount).toBe(60);
+    monitor.reset();
+    expect(monitor.sampleCount).toBe(0);
+    expect(monitor.winRate).toBe(0);
+    expect(monitor.awakeningLevel).toBe(0);
+    expect(monitor.awakeningLevelName).toBe("dormant");
+    expect(monitor.awakened).toBe(false);
+    expect(monitor.suggestConfig(1)).toBeNull();
+    monitor.record({ configHash: "b", won: true });
+    expect(monitor.sampleCount).toBe(1);
+    expect(monitor.winRate).toBe(1);
+  });
+});
+
 describe("SelfAwakeningMonitor.suggestConfig", () => {
   it("returns null when no config reaches minSamples", () => {
     const monitor = new SelfAwakeningMonitor();

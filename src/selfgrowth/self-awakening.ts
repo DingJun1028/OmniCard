@@ -54,6 +54,13 @@ export class SelfAwakeningMonitor {
     this.byConfig.set(sample.configHash, entry);
   }
 
+  /** 重置所有累積樣本（例如新賽季）；record 只累積、不覆寫，需明確呼叫才會清空。 */
+  reset(): void {
+    this.samples = 0;
+    this.wins = 0;
+    this.byConfig.clear();
+  }
+
   get sampleCount(): number {
     return this.samples;
   }

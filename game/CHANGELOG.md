@@ -1,3 +1,6 @@
+## v1.21.0
+- SelfAwakeningMonitor 增加 `reset()`（明確標記新賽季，record 仍只累積不覆寫）
+
 ## v1.20.0
 - 文件：game/README.md 新增「開發者工具：自我成長分析」章節，記載 SelfAwakeningMonitor 用於 playtest 分析的用法
 
