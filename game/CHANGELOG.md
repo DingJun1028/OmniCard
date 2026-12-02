@@ -1,3 +1,6 @@
+## v1.18.0
+- 開發側 playtest 自我成長分析：`game/tests/helpers/growth-sim.ts` 以 SelfAwakeningMonitor 記錄各難度預設模擬戰結果，`suggestConfig` 自動比較最佳難度；PLAYTEST-RESULTS.md 記錄
+
 ## v1.17.0
 - 永恆覺醒增強：具名門檢常數 AWAKENING_LEVEL_SPARK/BLOOM/AWAKEN/ETERNAL + awakeningLevelName，增加 toJSON()/fromJSON() 序列化，README 新增 Self-growth API 篇例，GrowthSample/SelfAwakeningSnapshot type test
 

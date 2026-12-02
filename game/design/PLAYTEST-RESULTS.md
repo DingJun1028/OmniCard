@@ -45,3 +45,7 @@
 ```bash
 npx vitest run game/tests/playtest-sim.test.ts   # 印出 PLAYTEST-STATS
 ```
+
+## 自我成長分析（v1.18.0）
+
+`npx vitest run game/tests/growth-analytics.test.ts` 以 SelfAwakeningMonitor 記錄各難度模擬（easy/hard）的勝率與覺醒等級，並以 `suggestConfig` 自動推議最佳難度預設。
