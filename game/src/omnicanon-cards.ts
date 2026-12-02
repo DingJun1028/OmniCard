@@ -1,0 +1,130 @@
+import type { OmniCardDef } from "./types.js";
+
+/**
+ * 第三卡池 DC03：OMNI-CANON 聖典系列（十大原型，見 game/design/12大萬能-OMNI-CANON.pdf）。
+ * 每張卡對應一個場地色（CARD_COLORS 輪轉），效果只使用 engine 支援的 token。
+ */
+export const DC03_CARDS: readonly OmniCardDef[] = [
+  {
+    cardId: "DC03-001",
+    name: "奧米之基·OmniBase",
+    cost: 1,
+    color: "赤",
+    rarity: "普通",
+    category: "資源",
+    choices: [
+      { sequence: 1, label: "抽取基礎資料", effect: "draw:1" },
+      { sequence: 2, parentSequence: 1, label: "轉換為法力", effect: "mana:1" }
+    ]
+  },
+  {
+    cardId: "DC03-002",
+    name: "記憶回廊·Memory",
+    cost: 2,
+    color: "橙",
+    rarity: "普通",
+    category: "事件",
+    choices: [
+      { sequence: 1, label: "回收棄牌", effect: "recycle:2" },
+      { sequence: 2, parentSequence: 1, label: "記錄事件", effect: "event_trigger:1" }
+    ]
+  },
+  {
+    cardId: "DC03-003",
+    name: "時間軸·Time",
+    cost: 2,
+    color: "黃",
+    rarity: "稀有",
+    category: "單位",
+    choices: [
+      { sequence: 1, label: "推進時序：抽牌並輕擊", effect: "draw:1,damage:1" },
+      { sequence: 2, parentSequence: 1, label: "穩定時序：降低熵值", effect: "entropy:-2" }
+    ]
+  },
+  {
+    cardId: "DC03-004",
+    name: "元件·Component",
+    cost: 3,
+    color: "綠",
+    rarity: "普通",
+    category: "神器",
+    choices: [
+      { sequence: 1, label: "構築護甲", effect: "armor:2" },
+      { sequence: 2, parentSequence: 1, label: "強化結構：本回合減傷", effect: "damage_reduce:1" }
+    ]
+  },
+  {
+    cardId: "DC03-005",
+    name: "標籤·Tag",
+    cost: 1,
+    color: "青",
+    rarity: "普通",
+    category: "事件",
+    choices: [
+      { sequence: 1, label: "標記敵方並觸發事件", effect: "embargo:1,event_trigger:1" }
+    ]
+  },
+  {
+    cardId: "DC03-006",
+    name: "證據·Evidence",
+    cost: 2,
+    color: "碧",
+    rarity: "稀有",
+    category: "問題解決",
+    choices: [
+      { sequence: 1, label: "呈上證據：解決失衡並抽牌", effect: "remedy:0.4,draw:1" }
+    ]
+  },
+  {
+    cardId: "DC03-007",
+    name: "代理·Agent",
+    cost: 4,
+    color: "藍",
+    rarity: "貴重",
+    category: "單位",
+    choices: [
+      { sequence: 1, label: "代理出擊：傷害並護甲", effect: "damage:2,armor:2" },
+      { sequence: 2, parentSequence: 1, label: "全力代理：更高傷害", effect: "damage:3" }
+    ]
+  },
+  {
+    cardId: "DC03-008",
+    name: "匯流排·Bus",
+    cost: 3,
+    color: "靛",
+    rarity: "稀有",
+    category: "神器",
+    choices: [
+      { sequence: 1, label: "調度資源：法力並回收", effect: "mana:2,recycle:1" }
+    ]
+  },
+  {
+    cardId: "DC03-009",
+    name: "閘道·Gateway",
+    cost: 5,
+    color: "紫",
+    rarity: "貴重",
+    category: "問題狀況",
+    choices: [
+      { sequence: 1, label: "封鎖通道：累積封終", effect: "embargo:2" },
+      { sequence: 2, parentSequence: 1, label: "封終門檻：達 4 層直接勝利", effect: "lockout_win:4" }
+    ]
+  },
+  {
+    cardId: "DC03-010",
+    name: "進化·Evolution",
+    cost: 6,
+    color: "黑",
+    rarity: "聖骸",
+    category: "單位",
+    choices: [
+      { sequence: 1, label: "爆發進化：高傷害並降低熵值，但自傷", effect: "damage:4,entropy:-3,damage_self:1" },
+      { sequence: 2, parentSequence: 1, label: "穩定進化：護甲並回復", effect: "armor:4,heal:2" }
+    ]
+  }
+];
+
+export function findDc03Card(cardId: string): OmniCardDef | undefined {
+  const normalized = cardId.trim().toUpperCase();
+  return DC03_CARDS.find((card) => card.cardId === normalized);
+}

@@ -57,7 +57,8 @@ import {
   formatGitHubError,
   renderGitHubSummary,
   createGateReport,
-  ValidationError
+  ValidationError,
+  ValidationErrorCode
 } from "@junaikey/choice-gate";
 
 const gateId = createChoiceGateId({
@@ -68,6 +69,16 @@ const gateId = createChoiceGateId({
 });
 // => "GATE::EMBARGO::DC01-001::12::001"
 ```
+
+## OmniCard game
+
+This repository also contains the **OmniCard** TCG game logic built on choice-gate:
+
+- [game/README.md](game/README.md) — game engine, card pools (DC01 / DC02), collection system
+- [game/PLAYER-MANUAL.md](game/PLAYER-MANUAL.md) — player manual (win/lose conditions, turn structure, economy, keywords)
+- [game/design/](game/design) — worldview and card design source documents
+
+Game sources and tests (`game/`) are covered by `npm run typecheck:test`, `npm run test` and `npm run coverage`.
 
 ## Development
 

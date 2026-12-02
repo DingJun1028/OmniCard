@@ -7,6 +7,8 @@ export { DC01_CARDS, findDc01Card } from "./design-cards.js";
 
 export { JUNAI_CARDS, findJunaiCard } from "./junai-cards.js";
 
+export { DC03_CARDS, findDc03Card } from "./omnicanon-cards.js";
+
 export { buildCardChoiceTree, choiceGateIdOf } from "./choice-tree.js";
 
 export { applyEffectToState, enemyAttack, type CombatState } from "./combat.js";

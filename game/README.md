@@ -74,3 +74,22 @@ console.log(game.snapshot());
 - snapshot 新增 `collection` / `shards` / `currency` / `shop`
 
 用法：`new OmniCardGame({ collection: ["OMNI-001","OMNI-002"], currency: 200, shards: 5 })`，然後 `game.buyCard("DC01-001")` 或 `game.synthesizeCard("JAK-ART-01")`。測試：`game/tests/collection.test.ts`（9 個）。
+
+## DC03 卡池：OMNI-CANON 聖典系列（十大原型）
+
+設計來源：`game/design/12大萬能-OMNI-CANON.pdf`。`game/src/omnicanon-cards.ts` 收錄 10 張卡，每張對應一個場地色（赤橙黃綠青碧藍靛紫黑各一張）：
+
+| ID | 名稱 | 色 | 稀有度 | 主要效果 |
+|---|---|---|---|---|
+| DC03-001 | 奧米之基·OmniBase | 赤 | 普通 | draw:1 / mana:1 |
+| DC03-002 | 記憶回廊·Memory | 橙 | 普通 | recycle:2 / event_trigger:1 |
+| DC03-003 | 時間軸·Time | 黃 | 稀有 | draw:1+damage:1 / entropy:-2 |
+| DC03-004 | 元件·Component | 綠 | 普通 | armor:2 / damage_reduce:1 |
+| DC03-005 | 標籤·Tag | 青 | 普通 | embargo:1 + event_trigger:1 |
+| DC03-006 | 證據·Evidence | 碧 | 稀有 | remedy:0.4 + draw:1 |
+| DC03-007 | 代理·Agent | 藍 | 貴重 | damage:2+armor:2 / damage:3 |
+| DC03-008 | 匯流排·Bus | 靛 | 稀有 | mana:2 + recycle:1 |
+| DC03-009 | 閘道·Gateway | 紫 | 貴重 | embargo:2 / lockout_win:4 |
+| DC03-010 | 進化·Evolution | 黑 | 聖骸 | damage:4+entropy:-3+自傷 / armor:4+heal:2 |
+
+已註冊進 `ALL_CARDS`（牌庫權重、商店、合成價目皆自動生效）。測試：`game/tests/dc03.test.ts`（7 個：元資料與 10 色覆蓋、稀有度權重、選擇樹合法無 cycle、逐卡可打出並產生 CARD_PLAY gate、封終勝利門檻、進化爆發數值）。
