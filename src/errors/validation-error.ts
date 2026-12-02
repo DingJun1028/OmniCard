@@ -48,3 +48,14 @@ export class ValidationError extends Error {
 export function isValidationError(value: unknown): value is ValidationError {
   return value instanceof ValidationError;
 }
+
+export const ValidationErrorCode = {
+  GateIdInvalid: "GATE_ID_INVALID",
+  GateIdCreateInvalid: "GATE_ID_CREATE_INVALID",
+  ChoiceTreeUnknownParent: "CHOICE_TREE_UNKNOWN_PARENT",
+  ChoiceTreeUnknownChild: "CHOICE_TREE_UNKNOWN_CHILD",
+  ChoiceTreeCycle: "CHOICE_TREE_CYCLE",
+  ChoiceTreeInconsistentLink: "CHOICE_TREE_INCONSISTENT_LINK"
+} as const;
+
+export type ValidationErrorCode = (typeof ValidationErrorCode)[keyof typeof ValidationErrorCode];

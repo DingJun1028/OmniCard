@@ -1,2 +1,2 @@
-export { ValidationError, isValidationError } from "./validation-error.js";
+export { ValidationError, isValidationError, ValidationErrorCode } from "./validation-error.js";
 export type { ValidationErrorLocation, ValidationErrorOptions } from "./validation-error.js";

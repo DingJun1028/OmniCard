@@ -1,15 +1,11 @@
 ﻿import {
   detectChoiceCycle,
   parseChoiceGateId,
-  peekChoiceGate,
-  popChoiceGate,
-  pushChoiceGate,
   validateChoiceTree,
   ValidationError,
   ValidationErrorCode,
   type ChoiceGate,
-  type ChoiceGateId,
-  type ChoiceGateStack
+  type ChoiceGateId
 } from "../../src/index.js";
 
 import { buildCardChoiceTree } from "./choice-tree.js";
@@ -50,7 +46,7 @@ export class OmniCardGame {
   private mana = 0;
   private maxMana = 0;
   private maxManaCap = 10;
-  private readonly stack: ChoiceGateStack = [];
+  private readonly stack: ChoiceGate[] = [];
   private readonly timeline: ChoiceGate[] = [];
   private readonly playedGateIds: ChoiceGateId[] = [];
   private readonly combat: CombatState;
@@ -298,7 +294,7 @@ export class OmniCardGame {
         details: { turn: this.turn }
       });
     }
-    pushChoiceGate(this.stack, phase);
+    this.stack.push(phase);
     this.drawCards(1);
     this.log.push(`第 ${this.turn} 回合開始：法力 ${this.mana}/${this.maxMana}，護甲重置，場域色 ${this.fieldColor}`);
     if (this.imbalance > 0) {
@@ -373,11 +369,11 @@ export class OmniCardGame {
     if (phase === undefined) {
       return undefined;
     }
-    const top = peekChoiceGate(this.stack);
+    const top = this.stack.at(-1);
     if (top !== undefined && top.gateId !== phase.parentGateId) {
-      popChoiceGate(this.stack);
+      this.stack.pop();
     }
-    pushChoiceGate(this.stack, phase);
+    this.stack.push(phase);
     if (next === "END") {
       this.checkEnd();
     }
@@ -480,7 +476,7 @@ export class OmniCardGame {
           details: { cardId: def.cardId, sequence }
         });
       }
-      pushChoiceGate(this.stack, node.gate);
+      this.stack.push(node.gate);
       played.push(node.gate.gateId);
       this.playedGateIds.push(node.gate.gateId);
       const notes: string[] = [];
@@ -666,11 +662,11 @@ export class OmniCardGame {
   }
 
   peekChoice(): ChoiceGate | undefined {
-    return peekChoiceGate(this.stack);
+    return this.stack.at(-1);
   }
 
   resolveTopChoice(): ChoiceGate | undefined {
-    return popChoiceGate(this.stack);
+    return this.stack.pop();
   }
 
   snapshot(): OmniCardSnapshot {

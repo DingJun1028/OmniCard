@@ -24,7 +24,7 @@ export {
   popChoiceGate
 } from "./stack/index.js";
 
-export { ValidationError, isValidationError } from "./errors/index.js";
+export { ValidationError, isValidationError, ValidationErrorCode } from "./errors/index.js";
 export type { ValidationErrorLocation, ValidationErrorOptions } from "./errors/index.js";
 
 export { createContextDiff } from "./diff/index.js";
