@@ -1,0 +1,63 @@
+import type { GameConfig } from "./config.js";
+import { parseEffect } from "./effects.js";
+import type { CardRarity, OmniCardDef } from "./types.js";
+
+/**
+ * 抽卡（gacha）：稀有度就是獲得卡片時的稀有度，抽卡機率與牌庫權重共用 config.rarityWeight（與其他卡片一致）。
+ */
+
+export const RARITY_ORDER: readonly CardRarity[] = [
+  "普通",
+  "稀有",
+  "貴重",
+  "聖骸",
+  "聖典"
+];
+
+export function pullRarity(rng: () => number, config: GameConfig): CardRarity {
+  const weights = RARITY_ORDER.map((r) => config.rarityWeight[r]);
+  const total = weights.reduce((a, b) => a + b, 0);
+  let x = rng() * total;
+  for (let i = 0; i < RARITY_ORDER.length; i += 1) {
+    x -= weights[i]!;
+    if (x < 0) {
+      return RARITY_ORDER[i]!;
+    }
+  }
+  return RARITY_ORDER[RARITY_ORDER.length - 1]!;
+}
+
+export function pullCardId(
+  rng: () => number,
+  catalog: readonly OmniCardDef[],
+  rarity: CardRarity
+): string {
+  const pool = catalog.filter((c) => (c.rarity ?? "普通") === rarity);
+  const pick = pool[Math.floor(rng() * pool.length)];
+  return (pick ?? catalog[0]!).cardId;
+}
+
+const EFFECT_POWER: Record<string, number> = {
+  damage: 1,
+  piercing: 1,
+  armor: 0.7,
+  heal: 0.8,
+  draw: 0.6,
+  mana: 0.5,
+  embargo: 0.8,
+  damage_reduce: 0.7,
+  mana_drain: 0.6,
+  lockout_win: 2,
+  remedy: 1,
+  event_trigger: 0.5,
+  recycle: 0.5,
+  entropy: 0.5
+};
+
+/** 卡片強度度量（與稀有度成正比）：成本 + 效果權重加總。 */
+export function cardPower(def: OmniCardDef): number {
+  const best = Math.max(...def.choices.map((choice) =>
+    parseEffect(choice.effect).reduce((sum, token) => sum + token.value * (EFFECT_POWER[token.key] ?? 0.5), 0)
+  ));
+  return def.cost + best;
+}

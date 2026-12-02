@@ -14,6 +14,8 @@ import { buildShop, LEVEL_REWARD, priceOfCard, shardCostOfCard } from "./collect
 import { applyEffectToState, enemyAttack, type CombatState } from "./combat.js";
 import { parseEffect } from "./effects.js";
 import { dailyQuests, findQuest, NEWBIE_QUESTS, type QuestConditionKind, type QuestDef } from "./quests.js";
+import { pullCardId, pullRarity } from "./gacha.js";
+import { findTalent, heroExpMultiplier, heroMaxHpBonus, talentDiscount, type TalentDef } from "./talents.js";
 import { DEFAULT_GAME_CONFIG, DIFFICULTY_PRESETS, mergeGameConfig, type Difficulty, type GameConfig, type GameConfigOverride } from "./config.js";
 import { proficiencyRankName } from "./proficiency.js";
 import { buildExpeditions, type ExpeditionDef } from "./expedition.js";
@@ -73,6 +75,11 @@ export class OmniCardGame {
   private shop: string[] = [];
   private readonly completedQuests: string[] = [];
   private readonly questStats: Record<QuestConditionKind, number> = { damage: 0, draw: 0, embargo: 0, win: 0, play: 0 };
+  private pullCounter = 0;
+  private heroExp = 0;
+  private heroLevel = 1;
+  private readonly talents = new Map<string, number>();
+  private readonly deckSeedValue: number;
   private readonly proficiencies = new Map<string, { uses: number; level: number }>();
   private activeExpedition: { def: ExpeditionDef; cardId: string; turnsLeft: number } | null = null;
   private bankedMana = 0;
@@ -134,6 +141,7 @@ export class OmniCardGame {
     this.collection.push(...(owned ?? []));
     this.currency = options?.currency ?? 0;
     this.shards = options?.shards ?? 0;
+    this.deckSeedValue = options?.deckSeed ?? 1;
     this.shop = buildShop(ALL_CARDS.map((c) => c.cardId), this.collection, options?.deckSeed ?? 1);
     const deckSource = options?.deck !== undefined && options.deck.length > 0 ? options.deck : owned !== undefined && owned.length > 0 ? owned : ALL_CARDS.map((c) => c.cardId);
     const size = options?.deckSize ?? this.config.deckSize;
@@ -273,6 +281,69 @@ export class OmniCardGame {
     }
   }
 
+  get heroProgress(): { level: number; exp: number; next: number | null } {
+    const thresholds = this.config.heroLevelThresholds;
+    const next = thresholds[this.heroLevel - 1];
+    return { level: this.heroLevel, exp: this.heroExp, next: next !== undefined ? next : null };
+  }
+
+  get talentRanks(): ReadonlyMap<string, number> {
+    return this.talents;
+  }
+
+  grantHeroExp(amount: number): void {
+    if (!Number.isFinite(amount) || amount <= 0) {
+      return;
+    }
+    this.heroExp += Math.round(amount * heroExpMultiplier(this.talents));
+    const thresholds = this.config.heroLevelThresholds;
+    while (this.heroLevel - 1 < thresholds.length && this.heroExp >= thresholds[this.heroLevel - 1]!) {
+      this.heroLevel += 1;
+      this.combat.hp += this.config.heroLevelHpBonus + heroMaxHpBonus(this.talents);
+      this.currency += this.config.heroLevelCurrencyBonus;
+      this.log.push(`hero level up: Lv.${this.heroLevel} (+${this.config.heroLevelHpBonus} HP, +${this.config.heroLevelCurrencyBonus} coins)`);
+    }
+  }
+
+  buyTalent(talentId: string): TalentDef {
+    const talent = findTalent(talentId);
+    if (talent === undefined) {
+      throw new ValidationError({
+        code: ValidationErrorCode.GateIdInvalid,
+        title: "Unknown Talent",
+        message: `Unknown talent: ${talentId}`,
+        details: { talentId }
+      });
+    }
+    const rank = this.talents.get(talent.id) ?? 0;
+    if (rank >= talent.maxRank) {
+      throw new ValidationError({
+        code: ValidationErrorCode.GateIdCreateInvalid,
+        title: "Talent Maxed",
+        message: `Talent ${talent.id} is already at max rank ${talent.maxRank}`,
+        details: { talentId: talent.id, rank }
+      });
+    }
+    if (this.currency < talent.costPerRank) {
+      throw new ValidationError({
+        code: ValidationErrorCode.GateIdCreateInvalid,
+        title: "Not Enough Currency",
+        message: `Talent ${talent.id} costs ${talent.costPerRank}, you have ${this.currency}`,
+        details: { talentId: talent.id, cost: talent.costPerRank, currency: this.currency }
+      });
+    }
+    this.currency -= talent.costPerRank;
+    const newRank = rank + 1;
+    this.talents.set(talent.id, newRank);
+    if (talent.id === "TALENT-VITA") {
+      this.combat.hp += 3;
+    } else if (talent.id === "TALENT-MANA") {
+      this.maxMana += 1;
+    }
+    this.log.push(`talent ${talent.id} rank ${newRank} (-${talent.costPerRank} coins)`);
+    return talent;
+  }
+
   get badgesEarned(): readonly string[] {
     return [...this.badges];
   }
@@ -290,12 +361,14 @@ export class OmniCardGame {
       if (this.minHpThisGame <= this.config.startingHp - 10) { this.awardBadge("ACH-COMEBACK"); }
       this.gameStatus = "won";
       this.tickQuestStat("win");
+      this.grantHeroExp(this.config.heroExpPerWin);
       this.log.push("勝利：敵方 HP 已歸零");
     } else if (embargo >= this.config.embargoWinThreshold) {
       this.awardBadge("ACH-WIN-01");
       if (this.minHpThisGame <= this.config.startingHp - 10) { this.awardBadge("ACH-COMEBACK"); }
       this.gameStatus = "won";
       this.tickQuestStat("win");
+      this.grantHeroExp(this.config.heroExpPerWin);
       this.log.push(`勝利：通訊中斷（敵方封緘 ${embargo} 張達標）`);
     } else if (this.combat.hp <= 0) {
       this.gameStatus = "lost";
@@ -308,6 +381,7 @@ export class OmniCardGame {
       if (this.minHpThisGame <= this.config.startingHp - 10) { this.awardBadge("ACH-COMEBACK"); }
       this.gameStatus = "won";
       this.tickQuestStat("win");
+      this.grantHeroExp(this.config.heroExpPerWin);
       this.log.push(`勝利：熵減淨化（熵值 ${this.entropy} 達 ${this.config.entropyWin}）`);
     }
   }
@@ -345,6 +419,7 @@ export class OmniCardGame {
       if (this.combat.hp > this.combat.enemyHp) {
         this.gameStatus = "won";
       this.tickQuestStat("win");
+      this.grantHeroExp(this.config.heroExpPerWin);
         this.log.push(`\u56de\u5408\u4e0a\u9650\uff1aHP ${this.combat.hp} > \u6575\u65b9 ${this.combat.enemyHp}\uff0c\u52dd\u5229`);
       } else {
         this.gameStatus = "lost";
@@ -830,6 +905,7 @@ export class OmniCardGame {
       this.activeExpedition = null;
       this.currency += def.reward.currency;
       this.shards += def.reward.shards;
+      this.grantHeroExp(this.config.heroExpPerExpedition);
       if (def.id === "EXP-04") {
         this.awardBadge("ACH-EXP-04");
       }
@@ -907,7 +983,7 @@ export class OmniCardGame {
         details: { cardId: id }
       });
     }
-    const price = priceOfCard(id);
+    const price = Math.max(1, Math.round(priceOfCard(id) * (1 - talentDiscount(this.talents))));
     if (this.currency < price) {
       throw new ValidationError({
         code: ValidationErrorCode.GateIdCreateInvalid,
@@ -1023,6 +1099,7 @@ export class OmniCardGame {
 
   private grantQuest(quest: QuestDef): void {
     this.completedQuests.push(quest.id);
+    this.grantHeroExp(this.config.heroExpPerQuest);
     if (quest.reward.cards !== undefined) {
       for (const cardId of quest.reward.cards) {
         if (!this.collection.includes(cardId)) {
@@ -1068,6 +1145,47 @@ export class OmniCardGame {
       target: quest.condition.target,
       completed: this.completedQuests.includes(quest.id)
     };
+  }
+
+  gachaPull(count = 1): string[] {
+    if (!Number.isSafeInteger(count) || count <= 0) {
+      throw new ValidationError({
+        code: ValidationErrorCode.GateIdCreateInvalid,
+        title: "Invalid Gacha Pull",
+        message: `gacha count must be a positive integer, received: ${String(count)}`,
+        details: { count }
+      });
+    }
+    const cost = Math.max(1, Math.round(count * this.config.gachaCostPerPull * (1 - talentDiscount(this.talents))));
+    const cardsPerPull = this.config.gachaCardsPerPull;
+    if (this.currency < cost) {
+      throw new ValidationError({
+        code: ValidationErrorCode.GateIdCreateInvalid,
+        title: "Not Enough Currency",
+        message: `gacha pull x${count} needs ${cost} 萬能幣, you have ${this.currency}`,
+        details: { count, cost, currency: this.currency }
+      });
+    }
+    this.currency -= cost;
+    const pulled: string[] = [];
+    for (let i = 0; i < count * cardsPerPull; i += 1) {
+      let x = (this.deckSeedValue * 7919 + this.pullCounter * 104729) >>> 0;
+      this.pullCounter += 1;
+      const rng = () => {
+        x = (x * 1664525 + 1013904223) >>> 0;
+        return x / 4294967296;
+      };
+      const rarity = pullRarity(rng, this.config);
+      const id = pullCardId(rng, ALL_CARDS, rarity);
+      pulled.push(id);
+      if (!this.collection.includes(id)) {
+        this.collection.push(id);
+      }
+      this.log.push(`抽卡：${id} (${rarity})`);
+    }
+    this.checkCollectionAchievements();
+    this.log.push(`抽卡 x${count} 完成：-${cost} 萬能幣，現 ${this.currency}`);
+    return pulled;
   }
 
   purchaseOmniCoins(amount: number): void {
@@ -1140,6 +1258,9 @@ export class OmniCardGame {
       shop: this.shop,
       completedQuests: this.completedQuests,
       questStats: { ...this.questStats },
+      heroLevel: this.heroLevel,
+      heroExp: this.heroExp,
+      talents: Object.fromEntries(this.talents),
       proficiencies: Object.fromEntries(this.proficiencies),
       expedition: this.expedition,
       activeExpedition: this.activeExpedition !== null ? { def: this.activeExpedition.def, cardId: this.activeExpedition.cardId, turnsLeft: this.activeExpedition.turnsLeft } : null,
@@ -1184,6 +1305,11 @@ export class OmniCardGame {
     game.shards = num("shards");
     game.shop = (data["shop"] as string[]) ?? [];
     game.completedQuests.push(...((data["completedQuests"] as string[]) ?? []));
+    game.heroLevel = (data["heroLevel"] as number) ?? 1;
+    game.heroExp = (data["heroExp"] as number) ?? 0;
+    for (const [k, v] of Object.entries((data["talents"] as Record<string, number>) ?? {})) {
+      game.talents.set(k, v);
+    }
     for (const [k, v] of Object.entries((data["questStats"] as Record<string, number>) ?? {})) {
       if (k in game.questStats) game.questStats[k as QuestConditionKind] = v;
     }
@@ -1213,6 +1339,9 @@ export class OmniCardGame {
     return {
       turn: this.turn,
       level: this.level,
+      heroLevel: this.heroLevel,
+      heroExp: this.heroExp,
+      talents: Object.fromEntries(this.talents),
       phase: this.currentPhase,
       mana: this.mana,
       activePath: this.stack.map((gate) => gate.gateId),

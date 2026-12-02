@@ -43,6 +43,14 @@ export interface GameConfig {
   rarityPrice: Record<CardRarity, number>;
   rarityShardCost: Record<CardRarity, number>;
   rarityWeight: Record<CardRarity, number>;
+  gachaCostPerPull: number;
+  gachaCardsPerPull: number;
+  heroExpPerWin: number;
+  heroExpPerQuest: number;
+  heroExpPerExpedition: number;
+  heroLevelThresholds: readonly number[];
+  heroLevelHpBonus: number;
+  heroLevelCurrencyBonus: number;
 }
 
 export type GameConfigOverride = {
@@ -87,9 +95,17 @@ export const DEFAULT_GAME_CONFIG: GameConfig = {
   levelAttackPerLevel: 1,
   enemyTurnEnabled: false,
   enemyActions: ["attack"],
-  rarityPrice: { "\u666e\u901a": 50, "\u7a00\u6709": 120, "\u8cb4\u91cd": 300, "\u8056\u9ab8": 800, "聖典": 2000 },
-  rarityShardCost: { "\u666e\u901a": 3, "\u7a00\u6709": 6, "\u8cb4\u91cd": 10, "\u8056\u9ab8": 16, "聖典": 30 },
-  rarityWeight: { "\u666e\u901a": 8, "稀有": 6, "\u8cb4\u91cd": 4, "\u8056\u9ab8": 2, "\u8056\u5178": 1 }
+  rarityPrice: { "普通": 50, "稀有": 120, "貴重": 300, "聖骸": 800, "聖典": 2000 },
+  rarityShardCost: { "普通": 3, "稀有": 6, "貴重": 10, "聖骸": 16, "聖典": 30 },
+  rarityWeight: { "普通": 8, "稀有": 6, "貴重": 4, "聖骸": 2, "聖典": 1 },
+  gachaCostPerPull: 100,
+  gachaCardsPerPull: 10,
+  heroExpPerWin: 50,
+  heroExpPerQuest: 20,
+  heroExpPerExpedition: 40,
+  heroLevelThresholds: [100, 300, 600, 1000, 2000],
+  heroLevelHpBonus: 3,
+  heroLevelCurrencyBonus: 50
 };
 
 export function mergeGameConfig(base: GameConfig, override?: GameConfigOverride): GameConfig {
