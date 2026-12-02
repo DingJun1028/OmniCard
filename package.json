@@ -1,6 +1,6 @@
 {
   "name": "@junaikey/choice-gate",
-  "version": "1.50.0",
+  "version": "1.51.0",
   "description": "Typed choice gate IDs, choice trees, validation, cycle detection, git-compatible diffs and GitHub reporting for TCG, dialogue trees, timelines and workflow systems.",
   "type": "module",
   "license": "MIT",

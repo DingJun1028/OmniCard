@@ -48,6 +48,7 @@ export interface GameConfig {
   gachaPityRarity: CardRarity;
   heroExpPerWin: number;
   heroExpPerQuest: number;
+  questMemoryBonusMultiplier: number;
   heroExpPerExpedition: number;
   heroLevelThresholds: readonly number[];
   heroLevelHpBonus: number;
@@ -104,6 +105,7 @@ export const DEFAULT_GAME_CONFIG: GameConfig = {
   gachaPityRarity: "稀有",
   heroExpPerWin: 50,
   heroExpPerQuest: 20,
+  questMemoryBonusMultiplier: 2,
   heroExpPerExpedition: 40,
   heroLevelThresholds: [100, 300, 600, 1000, 2000],
   heroLevelHpBonus: 3,

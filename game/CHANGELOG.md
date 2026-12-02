@@ -1,3 +1,6 @@
+## v1.51.0
+- 記憶閉環打通任務獎勵：每日任務完成時，若陣營與記憶推薦一致，獎勵乘上 questMemoryBonusMultiplier（預設 2，可配置為 1 關閉）；新手任務不適用；測試 +1
+
 ## v1.50.0
 - 永恆覺醒巡檢接進對局：新增 spiritAuditCard / spiritAuditDeck（以 SelfAwakeningMonitor.diagnose 稽核卡牌 choice tree，全卡池目前 0 異常），autoPlayTurn 附帶巡檢備註；測試 +1
 

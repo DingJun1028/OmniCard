@@ -310,4 +310,61 @@ describe("omni spirit: self-learning memory (永恆覺醒 in gameplay loop)", ()
     expect(Array.isArray(notes)).toBe(true);
     resetSpiritMemory();
   });
+
+  it("daily quest rewards get memory bonus when faction matches recommendation", async () => {
+    const { autoPlayTurn, resetSpiritMemory } = await import("../src/omni-spirit.js");
+    resetSpiritMemory();
+    for (let i = 0; i < 3; i += 1) {
+      const game = new OmniCardGame({
+        handSize: 4, deckSize: 12, deckSeed: 81 + i, startingMana: 3,
+        enemyAttackEveryTurns: 2, config: { enemyHp: 5, enemyAttackPower: 0, startingHp: 30 }
+      });
+      game.chooseFaction("\u8d64");
+      game.chooseClass("warrior");
+      game.completeQuest("NEWBIE-001");
+      let guard = 0;
+      while (game.status === "in_progress" && guard < 30) {
+        try {
+          game.startTurn();
+          game.advancePhase();
+          autoPlayTurn(game);
+          game.endTurn();
+        } catch {
+          break;
+        }
+        guard += 1;
+      }
+    }
+    const g = new OmniCardGame({
+      handSize: 4, deckSize: 12, deckSeed: 91, startingMana: 3,
+      config: { enemyHp: 20, enemyAttackPower: 1, startingHp: 30 }
+    });
+    g.chooseFaction("\u8d64");
+    const dmg = g.dailyQuests(1).find((q) => q.reward.currency !== undefined);
+    if (dmg === undefined || dmg.reward.currency === undefined) throw new Error("currency daily missing");
+    const before = g.currencyAmount;
+    g.completeQuest(dmg.id);
+    expect(g.currencyAmount - before).toBe(Math.round(dmg.reward.currency * 2));
+    const g2 = new OmniCardGame({
+      handSize: 4, deckSize: 12, deckSeed: 92, startingMana: 3,
+      config: { enemyHp: 20, enemyAttackPower: 1, startingHp: 30 }
+    });
+    g2.chooseFaction("\u9752");
+    const d2 = g2.dailyQuests(1).find((q) => q.reward.currency !== undefined);
+    if (d2 === undefined || d2.reward.currency === undefined) throw new Error("currency daily missing");
+    const before2 = g2.currencyAmount;
+    g2.completeQuest(d2.id);
+    expect(g2.currencyAmount - before2).toBe(d2.reward.currency);
+    const g3 = new OmniCardGame({
+      handSize: 4, deckSize: 12, deckSeed: 93, startingMana: 3,
+      config: { enemyHp: 20, enemyAttackPower: 1, startingHp: 30, questMemoryBonusMultiplier: 1 }
+    });
+    g3.chooseFaction("\u8d64");
+    const d3 = g3.dailyQuests(1).find((q) => q.reward.currency !== undefined);
+    if (d3 === undefined || d3.reward.currency === undefined) throw new Error("currency daily missing");
+    const before3 = g3.currencyAmount;
+    g3.completeQuest(d3.id);
+    expect(g3.currencyAmount - before3).toBe(d3.reward.currency);
+    resetSpiritMemory();
+  });
 });

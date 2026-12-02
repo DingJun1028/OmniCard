@@ -14,6 +14,7 @@ import { buildShop, LEVEL_REWARD, priceOfCard, shardCostOfCard } from "./collect
 import { applyEffectToState, enemyAttack, type CombatState } from "./combat.js";
 import { parseEffect } from "./effects.js";
 import { dailyQuests, findQuest, NEWBIE_QUESTS, type QuestConditionKind, type QuestDef } from "./quests.js";
+import { spiritRecommendLoadout } from "./omni-spirit.js";
 import { pullCardId, pullCardIdAtLeast, pullRarity, RARITY_ORDER } from "./gacha.js";
 import { findTalent, heroExpMultiplier, heroMaxHpBonus, talentDiscount, type TalentDef } from "./talents.js";
 import { findRelic, relicTotals, RELIC_MAX_LEVEL, type RelicDef, type RelicSlot } from "./relics.js";
@@ -1270,13 +1271,19 @@ export class OmniCardGame {
         details: { questId: quest.id }
       });
     }
-    this.grantQuest(quest);
+    this.grantQuest(quest, this.extraQuests.some((q) => q.id === quest.id));
     return quest;
   }
 
-  private grantQuest(quest: QuestDef): void {
+  private memoryQuestBonusActive(): boolean {
+    const rec = spiritRecommendLoadout();
+    return rec !== null && rec.factionId !== null && this.factionInfo !== null && this.factionInfo.id === rec.factionId;
+  }
+
+  private grantQuest(quest: QuestDef, fromDaily = false): void {
     this.completedQuests.push(quest.id);
     this.grantHeroExp(this.config.heroExpPerQuest);
+    const mult = fromDaily && this.config.questMemoryBonusMultiplier > 1 && this.memoryQuestBonusActive() ? this.config.questMemoryBonusMultiplier : 1;
     if (quest.reward.cards !== undefined) {
       for (const cardId of quest.reward.cards) {
         if (!this.collection.includes(cardId)) {
@@ -1287,12 +1294,14 @@ export class OmniCardGame {
       this.log.push(`任務完成【${quest.name}】：獲得新手牌組 ${quest.reward.cards.join(", ")}`);
     }
     if (quest.reward.currency !== undefined) {
-      this.currency += quest.reward.currency;
-      this.log.push(`任務獎勵：+${quest.reward.currency} 萬能幣`);
+      const currencyAmount = Math.round(quest.reward.currency * mult);
+      this.currency += currencyAmount;
+      this.log.push(`任務獎勵：+${currencyAmount} 萬能幣` + (mult > 1 ? " (記憶加成 x" + mult + ")" : ""));
     }
     if (quest.reward.shards !== undefined) {
-      this.shards += quest.reward.shards;
-      this.log.push(`任務獎勵：+${quest.reward.shards} 碎片`);
+      const shardAmount = Math.round(quest.reward.shards * mult);
+      this.shards += shardAmount;
+      this.log.push(`任務獎勵：+${shardAmount} 碎片` + (mult > 1 ? " (記憶加成 x" + mult + ")" : ""));
     }
   }
 
@@ -1305,7 +1314,7 @@ export class OmniCardGame {
         !this.completedQuests.includes(quest.id) &&
         this.questStats[kind] >= quest.condition.target
       ) {
-        this.grantQuest(quest);
+        this.grantQuest(quest, true);
         this.log.push(`daily quest auto-completed: ${quest.id}`);
       }
     }
