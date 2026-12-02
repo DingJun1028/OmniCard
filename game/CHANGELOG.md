@@ -1,3 +1,6 @@
+## v1.20.0
+- 文件：game/README.md 新增「開發者工具：自我成長分析」章節，記載 SelfAwakeningMonitor 用於 playtest 分析的用法
+
 ## v1.19.0
 - 測試缺口補齊：新增 tests/edge-cases.test.ts 覆蓋 normalize 非字串輸入、ValidationError toJSON/isValidationError、堆擔空棧等邊界；整體覆蓋率 90.38% → 95%
 

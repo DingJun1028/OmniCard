@@ -95,3 +95,11 @@ console.log(game.snapshot());
 已註冊進 `ALL_CARDS`（牌庫權重、商店、合成價目皆自動生效）。測試：`game/tests/dc03.test.ts`（7 個：元資料與 10 色覆蓋、稀有度權重、選擇樹合法無 cycle、逐卡可打出並產生 CARD_PLAY gate、封終勝利門檻、進化爆發數值）。
 
 DC03 追加（v1.2.0）：DC03-011 程式介面·API（青｜普通｜神器｜draw:1+event_trigger:1 / draw:1）、DC03-012 療癒·Healing（綠｜貴重｜單位｜heal:4+entropy:-2 / heal:2+remedy:0.4），聖典十二原型補齊。
+
+## 開發者工具：自我成長分析（v1.18.0+）
+
+函式庫層級的 `SelfAwakeningMonitor`（永恆覺醒・自我成長，功能機制，非遊戲內機制）可用於 playtest 分析：
+
+- `game/tests/helpers/growth-sim.ts` 的 `simulateWithGrowth(count, difficulty, seedBase, monitor?)` 以無頭 autoPlay 模擬並逐局 `record({ configHash: "difficulty:<preset>", won, score })`
+- `monitor.suggestConfig(5)` 自動比較各難度預設勝率；`awakeningLevel` / `awakeningLevelName` 追蹤樣本累積；`toJSON()` / `fromJSON()` 可序列化存檔
+- 測試：`game/tests/growth-analytics.test.ts`；詳情記錄於 `game/design/PLAYTEST-RESULTS.md`
