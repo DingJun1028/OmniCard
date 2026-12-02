@@ -81,4 +81,27 @@ describe("expedition: gating and rewards", () => {
     game.endTurn();
     expect(game.snapshot().collection).toContain("DC03-009");
   });
+
+  it("EXP-04 is the ultimate expedition: max rank, 5 turns, grants DC03-010", async () => {
+    const game = newGame();
+    const defs = game.availableExpeditions();
+    const exp04 = defs.find((d) => d.id === "EXP-04");
+    expect(exp04).toBeDefined();
+    expect(exp04!.requiredRank).toBe(game.gameConfig.proficiencyMaxLevel);
+    expect(exp04!.turns).toBe(5);
+    expect(exp04!.reward).toEqual({ currency: 800, shards: 12, card: "DC03-010" });
+
+    await playToMaxRank(game, "OMNI-001", 4);
+    const before = game.snapshot().currency;
+    game.startExpedition("EXP-04", "OMNI-001");
+    expect(game.expedition).toEqual({ id: "EXP-04", cardId: "OMNI-001", turnsLeft: 5 });
+    for (let t = 0; t < 5; t += 1) {
+      game.endTurn();
+      if (t < 4) game.startTurn();
+    }
+    expect(game.expedition).toBeNull();
+    expect(game.snapshot().currency).toBe(before + 800);
+    expect(game.snapshot().shards).toBe(12);
+    expect(game.snapshot().collection).toContain("DC03-010");
+  });
 });

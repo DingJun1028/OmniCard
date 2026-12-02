@@ -1,3 +1,6 @@
+## v1.23.0
+- 新增終極遠征 EXP-04（終烉深境）：需最高熟練度（典範）、5 回合，獎 800 萬能幣 + 12 碎片 + DC03-010；玩家手冊更新
+
 ## v1.22.0
 - SelfAwakeningMonitor 的 `suggestConfig` 增加 score tie-break（勝率相同時以平均 score 取勝）；SelfAwakeningSnapshot 增加 score 欄位，fromJSON 對舊格式容；增加 tie-break 測試
 
