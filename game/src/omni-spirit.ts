@@ -82,6 +82,7 @@ export interface SituationAwareness {
   entropyNearWin: boolean;
   questsPending: number;
   expeditionInProgress: boolean;
+  enemyPhaseAhead: boolean;
   hints: string[];
 }
 
@@ -112,6 +113,7 @@ export function assessSituation(game: OmniCardGame): SituationAwareness {
     entropyNearWin,
     questsPending: snap.questsAvailable,
     expeditionInProgress: snap.expedition !== null,
+    enemyPhaseAhead: game.gameConfig.enemyTurnEnabled && snap.phase === "MAIN",
     hints
   };
 }
@@ -129,6 +131,8 @@ export function spiritGuide(game: OmniCardGame): string[] {
   }
   if (snap.phase === "DRAW") {
     hints.push("抽牌階段：已自動抽 1 張，請推進到 MAIN 階段出牌。");
+  } else if (snap.phase === "MAIN" && game.gameConfig.enemyTurnEnabled) {
+    hints.push("\u6575\u65b9\u56de\u5408\u5c07\u884c\u52d5\uff08ENEMY\uff09\uff0c\u53ef\u63d0\u524d\u8b77\u7532/\u6cbb\u7652\u3002");
   } else if (snap.phase === "MAIN") {
     hints.push(`MAIN 階段：法力 ${snap.mana}，手牌 ${snap.hand.length} 張。可用 suggestBestPlay 取得最佳出牌提示。`);
   } else if (snap.phase === "BATTLE") {

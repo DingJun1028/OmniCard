@@ -412,7 +412,9 @@ export class OmniCardGame {
       return;
     }
     for (const action of this.config.enemyActions) {
-      if (action === "attack") {
+      const [key, rawVal] = action.split(":");
+      const val = rawVal !== undefined ? Number(rawVal) : 1;
+      if (key === "attack") {
         if (this.turn % this.enemyAttackEveryTurns === 0) {
           const embargo = this.combat.status["embargo"] ?? 0;
           const raw = this.enemyAttackPower;
@@ -424,6 +426,12 @@ export class OmniCardGame {
           this.log.push(...notes);
           this.checkEnd();
         }
+      } else if (key === "heal_self" && Number.isFinite(val)) {
+        this.combat.enemyHp += val;
+        this.log.push("\u654d\u65b9\u81ea\u6cbb\uff1a+" + val + " HP\uff08\u73fe " + this.combat.enemyHp + "\uff09");
+      } else if (key === "buff_attack" && Number.isFinite(val)) {
+        this.enemyAttackPower += val;
+        this.log.push("\u654d\u65b9\u589e\u50b7\uff1a\u653b\u64ca +" + val + "\uff08\u73fe " + this.enemyAttackPower + "\uff09");
       }
     }
   }

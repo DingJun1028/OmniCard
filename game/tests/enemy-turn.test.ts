@@ -44,3 +44,32 @@ describe("enemy turn system (PR-A skeleton, default off)", () => {
     expect(g.peekChoice()?.gateId).toContain("GATE::TIMELINE::OMEGA::1::001");
   });
 });
+
+describe("PR-B: enemy action table + spirit integration", () => {
+  it("heal_self and buff_attack actions execute in ENEMY phase", () => {
+    const g = new OmniCardGame({
+      handSize: 0, deckSize: 10, deckSeed: 1,
+      startingHp: 100, enemyHp: 10, enemyAttackPower: 5, enemyAttackEveryTurns: 99,
+      config: { enemyTurnEnabled: true, enemyActions: ["heal_self:3", "buff_attack:2", "attack"], maxTurns: 0 }
+    });
+    g.startTurn();
+    g.advancePhase(); // MAIN
+    g.advancePhase(); // ENEMY: heal +3 (10->13), buff attack +2 (5->7), no attack (everyTurns 99)
+    expect(g.snapshot().enemyHp).toBe(13);
+    expect(g.snapshot().enemyIntent).toBe(0); // turn 1, next turn 2 % 99 != 0
+    expect(g.eventLog.some((l) => l.includes("增傷"))).toBe(true);
+  });
+
+  it("spirit flags enemyPhaseAhead in MAIN when enemy turns enabled", async () => {
+    const { assessSituation, spiritGuide } = await import("../src/omni-spirit.js");
+    const g = new OmniCardGame({
+      handSize: 0, deckSize: 10, deckSeed: 1, enemyAttackEveryTurns: 99,
+      config: { enemyTurnEnabled: true, maxTurns: 0 }
+    });
+    g.startTurn();
+    g.advancePhase(); // MAIN
+    const s = assessSituation(g);
+    expect(s.enemyPhaseAhead).toBe(true);
+    expect(spiritGuide(g).some((h) => h.includes("ENEMY"))).toBe(true);
+  });
+});

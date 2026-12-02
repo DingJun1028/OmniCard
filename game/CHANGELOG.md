@@ -1,3 +1,6 @@
+## v1.15.0
+- PR-B：敵方行動表擴充（attack / heal_self:N / buff_attack:N），精靈 `assessSituation` 新增 `enemyPhaseAhead` 並於 MAIN 提示 ENEMY 防禦
+
 ## v1.14.0
 - 敵方回合制骨架（PR-A）：`enemyTurnEnabled` 開關（預設關閉），ENEMY 階段 + `enemyActions`，`PHASES_WITH_ENEMY`，Gate ID 序號延續
 

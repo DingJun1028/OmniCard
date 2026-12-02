@@ -50,7 +50,7 @@ DRAW → MAIN → BATTLE → END
 ```
 
 - **法力（mana）**：第 N 回合的最大法力 = N，上限 **10**。回合開始時回滿並重置護甲。
-- **敵方回合制**（`config.enemyTurnEnabled`，預設關閉）：開啟後流程為 DRAW→MAIN→ENEMY→BATTLE→END，敵方在 ENEMY 階段依 `enemyActions` 行動（預設攻擊）。
+- **敵方回合制**（`config.enemyTurnEnabled`，預設關閉）：開啟後流程為 DRAW→MAIN→ENEMY→BATTLE→END，敵方在 ENEMY 階段依 `enemyActions` 行動（`attack` / `heal_self:N` / `buff_attack:N`）；精靈會在 MAIN 提示預備防禦（`enemyPhaseAhead`）。
 - **敵方意圖**：`snapshot().enemyIntent`會預告下一個攻擊回合的敵方傷害（已扣除待生效的減傷/先攻壓制）。
 - **抽牌**：每回合開始抽 1 張；開局手牌 **4 張**，手牌上限 **10 張**。
 - **牌庫**：預設 12 張，依稀有度權重 4/3/2/1（普通/稀有/貴重/聖骸）隨機組成；牌庫抽完會將棄牌堆洗回。
