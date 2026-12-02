@@ -50,7 +50,7 @@ DRAW → MAIN → BATTLE → END
 ```
 
 - **法力（mana）**：第 N 回合的最大法力 = N，上限 **10**。回合開始時回滿並重置護甲。
-- **敵方回合制**（`config.enemyTurnEnabled`，預設關閉）：開啟後流程為 DRAW→MAIN→ENEMY→BATTLE→END，敵方在 ENEMY 階段依 `enemyActions` 行動（`attack` / `heal_self:N` / `buff_attack:N`）；精靈會在 MAIN 提示預備防禦（`enemyPhaseAhead`）。
+- **敵方回合制**（`config.enemyTurnEnabled`，預設關閉）：開啟後流程為 DRAW→MAIN→ENEMY→BATTLE→END，敵方在 ENEMY 階段依 `enemyActions` 行動（`attack` / `heal_self:N` / `buff_attack:N` / `drain_mana:N` / `shield:N`）；精靈會在 MAIN 提示預備防禦（`enemyPhaseAhead`）。
 - **敵方意圖**：`snapshot().enemyIntent`會預告下一個攻擊回合的敵方傷害（已扣除待生效的減傷/先攻壓制）。
 - **抽牌**：每回合開始抽 1 張；開局手牌 **4 張**，手牌上限 **10 張**。
 - **牌庫**：預設 12 張，依稀有度權重 4/3/2/1（普通/稀有/貴重/聖骸）隨機組成；牌庫抽完會將棄牌堆洗回。
@@ -190,7 +190,8 @@ console.log(game.snapshot());
 祝遊戲愉快！
 
 
-- 裝備（聖物）：`game.equipRelic(id)` 購買並裝備到武器/護甲/護符槽位，永久加成（傷害/護甲/法力/勝利回滿）；見 `game/src/relics.ts`。
+- 裝備（聖物）升級：`game.upgradeRelic(slot)` 最高 5 級，加成隨級級增。
+：`game.equipRelic(id)` 購買並裝備到武器/護甲/護符槽位，永久加成（傷害/護甲/法力/勝利回滿）；見 `game/src/relics.ts`。
 
 - 英雄職業：`game.chooseClass("warrior" | "mage" | "rogue")` 開局可選一次，永久加成（戰士 +5 HP +1 傷害，法師 +2 法力，盜賊 +2 HP +1 法力 +1 傷害）。
 

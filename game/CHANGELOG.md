@@ -1,3 +1,6 @@
+## v1.44.1
+- 手冊審查：補敵方 drain_mana/shield 說明與聖物升級
+
 ## v1.44.0
 - 新增難度預設 nightmare（HP70/攻擊8/每回合/預設）；模擬驗證 bot 勝率 0%（normal 100%）；測試 +1，手冊/PLAYTEST 更新
 
