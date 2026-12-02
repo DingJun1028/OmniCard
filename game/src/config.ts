@@ -22,6 +22,10 @@ export interface GameConfig {
   proficiencyRankThresholds: readonly number[];
   proficiencyMaxLevel: number;
   proficiencyBonusPerLevel: number;
+  maxTurns: number;
+  bankedManaRatio: number;
+  bankedManaCap: number;
+  achievementDamageBonus: number;
   rarityPrice: Record<CardRarity, number>;
   rarityShardCost: Record<CardRarity, number>;
   rarityWeight: Record<CardRarity, number>;
@@ -51,6 +55,10 @@ export const DEFAULT_GAME_CONFIG: GameConfig = {
   proficiencyRankThresholds: [10, 100, 1000, 10000, 100000],
   proficiencyMaxLevel: 4,
   proficiencyBonusPerLevel: 1,
+  maxTurns: 12,
+  bankedManaRatio: 0,
+  bankedManaCap: 3,
+  achievementDamageBonus: 1,
   rarityPrice: { "\u666e\u901a": 50, "\u7a00\u6709": 120, "\u8cb4\u91cd": 300, "\u8056\u9ab8": 800, "聖典": 2000 },
   rarityShardCost: { "\u666e\u901a": 3, "\u7a00\u6709": 6, "\u8cb4\u91cd": 10, "\u8056\u9ab8": 16, "聖典": 30 },
   rarityWeight: { "\u666e\u901a": 8, "稀有": 6, "\u8cb4\u91cd": 4, "\u8056\u9ab8": 2, "\u8056\u5178": 1 }

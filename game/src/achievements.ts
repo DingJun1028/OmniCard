@@ -1,0 +1,19 @@
+/**
+ * 成就徽章：構築向長線目標，達成後本局所有傷害 +config.achievementDamageBonus（每枚）。
+ */
+export interface AchievementDef {
+  id: string;
+  name: string;
+  description: string;
+}
+
+export const ACHIEVEMENTS: readonly AchievementDef[] = [
+  { id: "ACH-WIN-01", name: "\u9996\u52dd", description: "\u8d0f\u4e0b\u9996\u5834\u52dd\u5229" },
+  { id: "ACH-EMBARGO-04", name: "\u901a\u8a0a\u6c38\u7d42", description: "\u55ae\u5834\u5c01\u7d42\u9054 4 \u5c64" },
+  { id: "ACH-COMEBACK", name: "\u9006\u8f49", description: "\u843d\u5f8c 10 \u8840\u7ffb\u76e4\u52dd" }
+];
+
+export function findAchievement(id: string): AchievementDef | undefined {
+  const n = id.trim().toUpperCase();
+  return ACHIEVEMENTS.find((a) => a.id === n);
+}

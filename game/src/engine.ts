@@ -70,6 +70,9 @@ export class OmniCardGame {
   private readonly completedQuests: string[] = [];
   private readonly proficiencies = new Map<string, { uses: number; level: number }>();
   private activeExpedition: { def: ExpeditionDef; cardId: string; turnsLeft: number } | null = null;
+  private bankedMana = 0;
+  private readonly badges = new Set<string>();
+  private minHpThisGame = Number.POSITIVE_INFINITY;
 
   constructor(options?: OmniCardGameOptions) {
     this.config = mergeGameConfig(DEFAULT_GAME_CONFIG, options?.config);
@@ -239,12 +242,34 @@ export class OmniCardGame {
     return this.log;
   }
 
+  private awardBadge(id: string): void {
+    if (this.badges.has(id)) {
+      return;
+    }
+    this.badges.add(id);
+    this.log.push(`\u6210\u5c31\u5fbd\u7ae0\uff1a${id}（\u672c\u5c40\u50b7\u5bb3 +${this.config.achievementDamageBonus}/\u679a\uff09`);
+  }
+
+  get badgesEarned(): readonly string[] {
+    return [...this.badges];
+  }
+
+  private badgeDamageBonus(): number {
+    return this.badges.size * this.config.achievementDamageBonus;
+  }
+
   private checkEnd(): void {
     const embargo = this.combat.status["embargo"] ?? 0;
+    if (embargo >= 4) { this.awardBadge("ACH-EMBARGO-04"); }
+    this.minHpThisGame = Math.min(this.minHpThisGame, this.combat.hp);
     if (this.combat.enemyHp <= 0) {
+      this.awardBadge("ACH-WIN-01");
+      if (this.minHpThisGame <= this.config.startingHp - 10) { this.awardBadge("ACH-COMEBACK"); }
       this.gameStatus = "won";
       this.log.push("勝利：敵方 HP 已歸零");
     } else if (embargo >= this.config.embargoWinThreshold) {
+      this.awardBadge("ACH-WIN-01");
+      if (this.minHpThisGame <= this.config.startingHp - 10) { this.awardBadge("ACH-COMEBACK"); }
       this.gameStatus = "won";
       this.log.push(`勝利：通訊中斷（敵方封緘 ${embargo} 張達標）`);
     } else if (this.combat.hp <= 0) {
@@ -254,6 +279,8 @@ export class OmniCardGame {
       this.gameStatus = "lost";
       this.log.push(`敗北：系統崩潰（失衡 ${this.imbalance.toFixed(2)} 達 1.00）`);
     } else if (this.entropy <= this.config.entropyWin) {
+      this.awardBadge("ACH-WIN-01");
+      if (this.minHpThisGame <= this.config.startingHp - 10) { this.awardBadge("ACH-COMEBACK"); }
       this.gameStatus = "won";
       this.log.push(`勝利：熵減淨化（熵值 ${this.entropy} 達 ${this.config.entropyWin}）`);
     }
@@ -263,6 +290,7 @@ export class OmniCardGame {
     if (this.gameStatus !== "in_progress") {
       return [];
     }
+    amount += this.badgeDamageBonus();
     const absorbed = Math.min(this.combat.armor, amount);
     this.combat.armor -= absorbed;
     const through = amount - absorbed;
@@ -283,10 +311,26 @@ export class OmniCardGame {
         details: { status: this.gameStatus }
       });
     }
+    if (this.config.maxTurns > 0 && this.turn + 1 > this.config.maxTurns) {
+      if (this.combat.hp > this.combat.enemyHp) {
+        this.gameStatus = "won";
+        this.log.push(`\u56de\u5408\u4e0a\u9650\uff1aHP ${this.combat.hp} > \u6575\u65b9 ${this.combat.enemyHp}\uff0c\u52dd\u5229`);
+      } else {
+        this.gameStatus = "lost";
+        this.log.push(`\u56de\u5408\u4e0a\u9650\uff1aHP ${this.combat.hp} <= \u6575\u65b9 ${this.combat.enemyHp}\uff0c\u6557\u5317`);
+      }
+      throw new ValidationError({
+        code: ValidationErrorCode.GateIdInvalid,
+        title: "Game Over",
+        message: `Turn limit ${this.config.maxTurns} reached, game ${this.gameStatus} (HP ${this.combat.hp} vs ${this.combat.enemyHp})`,
+        details: { status: this.gameStatus, maxTurns: this.config.maxTurns }
+      });
+    }
     this.turn += 1;
     this.phaseIndex = 0;
       this.maxMana = Math.min(Math.max(this.turn, this.startingManaRef), this.maxManaCap);
-    this.mana = this.maxMana;
+    this.mana = this.maxMana + this.bankedMana;
+    this.bankedMana = 0;
     this.armorReset();
     this.envDiscountUsed = false;
     const gates = buildTurnTimeline(this.turn);
@@ -502,7 +546,7 @@ export class OmniCardGame {
         if (token.key === "damage") {
           notes.push(...this.attackEnemy(token.value));
         } else if (token.key === "piercing") {
-          this.combat.enemyHp -= token.value;
+          this.combat.enemyHp -= token.value + this.badgeDamageBonus();
           this.combat.damageDealt += token.value;
           notes.push(`貫穿 ${token.value} 傷害（無視護甲）`);
         } else if (token.key === "armor") {
@@ -832,6 +876,7 @@ export class OmniCardGame {
     while (this.phaseIndex < PHASES.length - 1) {
       this.advancePhase();
     }
+    this.bankedMana = Math.min(this.config.bankedManaCap, Math.floor(this.mana * this.config.bankedManaRatio));
     this.tickExpedition();
     while (this.hand.length > this.config.handLimit) {
       const c = this.hand.pop();
@@ -879,6 +924,8 @@ export class OmniCardGame {
         proficiencies: Object.fromEntries(this.proficiencies),
         expedition: this.expedition,
         enemyIntent: this.enemyIntent,
+        badges: [...this.badges],
+        bankedMana: this.bankedMana,
         questsAvailable: this.availableQuests().length,
         fieldColor: this.fieldColor
     };
