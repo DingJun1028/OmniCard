@@ -1,3 +1,6 @@
+## v1.53.0
+- 熟練度讀取記憶推薦：打出推薦陣營法色卡牌時熟練度乘 proficiencyMemoryColorMultiplier（預設 2，設 1 關閉）；測試 +1
+
 ## v1.52.0
 - 抽卡讀取記憶推薦：新增 gachaMemoryFactionBonus（預設 0.5），記憶推薦陣營法色卡牌在同稀有度內權重 +bonus；pullCardId/pullCardIdAtLeast 支援 weightBonus；測試 +4
 

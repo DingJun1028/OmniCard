@@ -403,4 +403,53 @@ describe("omni spirit: self-learning memory (永恆覺醒 in gameplay loop)", ()
     expect(pulled.some((id) => findCardDefAny(id)?.color === "\u8d64")).toBe(true);
     resetSpiritMemory();
   });
+
+  it("played cards of the memory-recommended color gain multiplied proficiency", async () => {
+    const { autoPlayTurn, resetSpiritMemory } = await import("../src/omni-spirit.js");
+    const { findCardDefAny } = await import("../src/deck.js");
+    resetSpiritMemory();
+    for (let i = 0; i < 3; i += 1) {
+      const game = new OmniCardGame({
+        handSize: 4, deckSize: 12, deckSeed: 121 + i, startingMana: 3,
+        enemyAttackEveryTurns: 2, config: { enemyHp: 5, enemyAttackPower: 0, startingHp: 30 }
+      });
+      game.chooseFaction("\u8d64");
+      game.chooseClass("warrior");
+      game.completeQuest("NEWBIE-001");
+      let guard = 0;
+      while (game.status === "in_progress" && guard < 30) {
+        try {
+          game.startTurn();
+          game.advancePhase();
+          autoPlayTurn(game);
+          game.endTurn();
+        } catch {
+          break;
+        }
+        guard += 1;
+      }
+    }
+    const g = new OmniCardGame({
+      handSize: 2, deckSize: 4, deckSeed: 131, startingMana: 9,
+      startingHand: ["BASIC-001", "BASIC-002"],
+      config: { enemyHp: 20, enemyAttackPower: 0, startingHp: 30 }
+    });
+    g.startTurn();
+    g.advancePhase();
+    g.playCard("BASIC-001", [1]);
+    expect(g.proficiencyOf("BASIC-001").uses).toBe(2);
+    g.playCard("BASIC-002", [1]);
+    const c2 = findCardDefAny("BASIC-002")?.color;
+    expect(g.proficiencyOf("BASIC-002").uses).toBe(c2 === "\u8d64" ? 2 : 1);
+    const g2 = new OmniCardGame({
+      handSize: 2, deckSize: 4, deckSeed: 132, startingMana: 9,
+      startingHand: ["BASIC-001"],
+      config: { enemyHp: 20, enemyAttackPower: 0, startingHp: 30, proficiencyMemoryColorMultiplier: 1 }
+    });
+    g2.startTurn();
+    g2.advancePhase();
+    g2.playCard("BASIC-001", [1]);
+    expect(g2.proficiencyOf("BASIC-001").uses).toBe(1);
+    resetSpiritMemory();
+  });
 });

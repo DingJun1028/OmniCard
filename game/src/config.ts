@@ -22,6 +22,7 @@ export interface GameConfig {
   proficiencyRankThresholds: readonly number[];
   proficiencyMaxLevel: number;
   proficiencyBonusPerLevel: number;
+  proficiencyMemoryColorMultiplier: number;
   maxTurns: number;
   bankedManaRatio: number;
   bankedManaCap: number;
@@ -80,6 +81,7 @@ export const DEFAULT_GAME_CONFIG: GameConfig = {
   proficiencyRankThresholds: [10, 100, 1000, 10000, 100000],
   proficiencyMaxLevel: 4,
   proficiencyBonusPerLevel: 1,
+  proficiencyMemoryColorMultiplier: 2,
   maxTurns: 12,
   bankedManaRatio: 0,
   bankedManaCap: 3,

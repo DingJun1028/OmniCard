@@ -989,9 +989,25 @@ export class OmniCardGame {
     return played;
   }
 
+  private proficiencyColorMultiplier(cardId: string): number {
+    const mult = this.config.proficiencyMemoryColorMultiplier;
+    if (mult <= 1) {
+      return 1;
+    }
+    const rec = spiritRecommendLoadout();
+    if (rec === null || rec.factionId === null) {
+      return 1;
+    }
+    const color = findFaction(rec.factionId)?.color;
+    if (color === undefined) {
+      return 1;
+    }
+    return findCardDefAny(cardId)?.color === color ? mult : 1;
+  }
+
   private recordUse(cardId: string): void {
     const entry = this.proficiencies.get(cardId) ?? { uses: 0, level: 0 };
-    entry.uses += 1;
+    entry.uses += this.proficiencyColorMultiplier(cardId);
     const maxLevel = Math.min(this.config.proficiencyMaxLevel, this.config.proficiencyRankThresholds.length);
     const newLevel = this.config.proficiencyRankThresholds.filter((t) => entry.uses >= t).length;
     while (entry.level < maxLevel && entry.level < newLevel) {
