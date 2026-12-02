@@ -1,13 +1,14 @@
 import { validateChoiceTree, type ChoiceGate } from "../../src/index.js";
 import { timelineGateId } from "./gates.js";
-import { PHASES, type GamePhase } from "./types.js";
+import { PHASES, PHASES_WITH_ENEMY, type GamePhase } from "./types.js";
 
-export function buildTurnTimeline(turn: number): ChoiceGate[] {
+export function buildTurnTimeline(turn: number, includeEnemy = false): ChoiceGate[] {
   if (!Number.isSafeInteger(turn) || turn < 1) {
     throw new RangeError(`turn must be a positive integer, received: ${String(turn)}`);
   }
   const gates: ChoiceGate[] = [];
-  PHASES.forEach((phase, index) => {
+  const phases = includeEnemy ? PHASES_WITH_ENEMY : PHASES;
+  phases.forEach((phase, index) => {
     void phase;
     const gate: ChoiceGate = {
       gateId: timelineGateId(turn, index + 1),
@@ -23,8 +24,8 @@ export function buildTurnTimeline(turn: number): ChoiceGate[] {
   return gates;
 }
 
-export function phaseAt(gates: readonly ChoiceGate[], phase: GamePhase): ChoiceGate | undefined {
-  const index = PHASES.indexOf(phase);
+export function phaseAt(gates: readonly ChoiceGate[], phase: GamePhase, includeEnemy = false): ChoiceGate | undefined {
+  const index = (includeEnemy ? PHASES_WITH_ENEMY : PHASES).indexOf(phase as never);
   return gates[index];
 }
 

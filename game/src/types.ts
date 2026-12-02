@@ -34,8 +34,9 @@ export interface CardChoiceNode {
 }
 
 export const PHASES = ["DRAW", "MAIN", "BATTLE", "END"] as const;
+export const PHASES_WITH_ENEMY = ["DRAW", "MAIN", "ENEMY", "BATTLE", "END"] as const;
 
-export type GamePhase = (typeof PHASES)[number];
+export type GamePhase = (typeof PHASES)[number] | "ENEMY";
 
 export type GameStatus = "in_progress" | "won" | "lost";
 

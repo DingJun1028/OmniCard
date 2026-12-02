@@ -18,7 +18,7 @@ import { DEFAULT_GAME_CONFIG, DIFFICULTY_PRESETS, mergeGameConfig, type Difficul
 import { proficiencyRankName } from "./proficiency.js";
 import { buildExpeditions, type ExpeditionDef } from "./expedition.js";
 import { buildTurnTimeline, validateTimeline } from "./timeline.js";
-import { CARD_COLORS, PHASES, type CardColor, type GamePhase, type GameStatus, type OmniCardDef, type OmniCardSnapshot } from "./types.js";
+import { CARD_COLORS, PHASES, PHASES_WITH_ENEMY, type CardColor, type GamePhase, type GameStatus, type OmniCardDef, type OmniCardSnapshot } from "./types.js";
 
 export interface OmniCardGameOptions {
   startingMana?: number;
@@ -173,8 +173,12 @@ export class OmniCardGame {
     return this.turn;
   }
 
+  private get effectivePhases(): readonly GamePhase[] {
+    return this.config.enemyTurnEnabled ? PHASES_WITH_ENEMY : PHASES;
+  }
+
   get currentPhase(): GamePhase | undefined {
-    return PHASES[this.phaseIndex];
+    return this.effectivePhases[this.phaseIndex];
   }
 
   get currentMana(): number {
@@ -357,7 +361,7 @@ export class OmniCardGame {
       this.log.push("\u93e1\u50cf\u8b77\u76fe\uff1a\u654d\u65b9\u610f\u5716 " + this.enemyIntent + "\uff0c\u8b77\u7532 +" + mirrorArmor);
     }
     this.envDiscountUsed = false;
-    const gates = buildTurnTimeline(this.turn);
+    const gates = buildTurnTimeline(this.turn, this.config.enemyTurnEnabled);
     this.timeline.push(...gates);
     validateTimeline(this.timeline);
     const phase = gates[0];
@@ -381,7 +385,7 @@ export class OmniCardGame {
         this.checkEnd();
       }
     }
-    if (this.turn % this.enemyAttackEveryTurns === 0) {
+    if (!this.config.enemyTurnEnabled && this.turn % this.enemyAttackEveryTurns === 0) {
       const raw = this.enemyAttackPower;
       const drained = Math.min(this.pendingManaDrain, raw);
       const afterDrain = raw - drained;
@@ -401,6 +405,27 @@ export class OmniCardGame {
       this.checkEnd();
     }
     return phase.gateId;
+  }
+
+  private runEnemyPhase(): void {
+    if (this.gameStatus !== "in_progress") {
+      return;
+    }
+    for (const action of this.config.enemyActions) {
+      if (action === "attack") {
+        if (this.turn % this.enemyAttackEveryTurns === 0) {
+          const embargo = this.combat.status["embargo"] ?? 0;
+          const raw = this.enemyAttackPower;
+          const drained = Math.min(this.pendingManaDrain, raw);
+          const finalDamage = Math.max(0, raw - drained - this.pendingDamageReduce - embargo * this.config.cursePerEmbargo);
+          this.pendingManaDrain = 0;
+          this.pendingDamageReduce = 0;
+          const notes = enemyAttack(this.combat, finalDamage);
+          this.log.push(...notes);
+          this.checkEnd();
+        }
+      }
+    }
   }
 
   private armorReset(): void {
@@ -435,12 +460,12 @@ export class OmniCardGame {
     if (this.gameStatus !== "in_progress") {
       return undefined;
     }
-    const next = PHASES[this.phaseIndex + 1];
+    const next = this.effectivePhases[this.phaseIndex + 1];
     if (next === undefined) {
       return undefined;
     }
     this.phaseIndex += 1;
-    const gates = buildTurnTimeline(this.turn);
+    const gates = buildTurnTimeline(this.turn, this.config.enemyTurnEnabled);
     const phase = gates[this.phaseIndex];
     if (phase === undefined) {
       return undefined;
@@ -450,6 +475,9 @@ export class OmniCardGame {
       this.stack.pop();
     }
     this.stack.push(phase);
+    if (next === "ENEMY") {
+      this.runEnemyPhase();
+    }
     if (next === "END") {
       this.checkEnd();
     }
@@ -988,7 +1016,7 @@ export class OmniCardGame {
     if (this.gameStatus !== "in_progress") {
       return;
     }
-    while (this.phaseIndex < PHASES.length - 1) {
+    while (this.phaseIndex < this.effectivePhases.length - 1) {
       this.advancePhase();
     }
     this.bankedMana = Math.min(this.config.bankedManaCap, Math.floor(this.mana * this.config.bankedManaRatio));

@@ -38,6 +38,7 @@ export { buildTurnTimeline, phaseAt, validateTimeline } from "./timeline.js";
 export {
   CARD_COLORS,
   PHASES,
+  PHASES_WITH_ENEMY,
   type CardCategory,
   type CardColor,
   type CardRarity,

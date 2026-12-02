@@ -38,6 +38,8 @@ export interface GameConfig {
   whisperEnabled: boolean;
   levelHpPerLevel: number;
   levelAttackPerLevel: number;
+  enemyTurnEnabled: boolean;
+  enemyActions: readonly string[];
   rarityPrice: Record<CardRarity, number>;
   rarityShardCost: Record<CardRarity, number>;
   rarityWeight: Record<CardRarity, number>;
@@ -83,6 +85,8 @@ export const DEFAULT_GAME_CONFIG: GameConfig = {
   whisperEnabled: true,
   levelHpPerLevel: 10,
   levelAttackPerLevel: 1,
+  enemyTurnEnabled: false,
+  enemyActions: ["attack"],
   rarityPrice: { "\u666e\u901a": 50, "\u7a00\u6709": 120, "\u8cb4\u91cd": 300, "\u8056\u9ab8": 800, "聖典": 2000 },
   rarityShardCost: { "\u666e\u901a": 3, "\u7a00\u6709": 6, "\u8cb4\u91cd": 10, "\u8056\u9ab8": 16, "聖典": 30 },
   rarityWeight: { "\u666e\u901a": 8, "稀有": 6, "\u8cb4\u91cd": 4, "\u8056\u9ab8": 2, "\u8056\u5178": 1 }

@@ -1,3 +1,6 @@
+## v1.14.0
+- 敵方回合制骨架（PR-A）：`enemyTurnEnabled` 開關（預設關閉），ENEMY 階段 + `enemyActions`，`PHASES_WITH_ENEMY`，Gate ID 序號延續
+
 # OmniCard 更新日誌（遊戲部分）
 
 ## v1.13.0
