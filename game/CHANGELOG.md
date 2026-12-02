@@ -1,3 +1,6 @@
+## v1.45.0
+- 精靈自我學習（junaikey 學習循環）：autoPlayTurn 結果錄入 SelfAwakeningMonitor，新增 spiritMemoryStats / recordSpiritGameResult / spiritSuggestFromMemory / resetSpiritMemory；測試 +1，設計文件記錄
+
 ## v1.44.1
 - 手冊審查：補敵方 drain_mana/shield 說明與聖物升級
 

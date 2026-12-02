@@ -2,6 +2,7 @@ import { findCardDefAny } from "./deck.js";
 import { parseEffect } from "./effects.js";
 import type { OmniCardGame } from "./engine.js";
 import { findFaction } from "./factions.js";
+import { SelfAwakeningMonitor, type GrowthSample } from "../../src/index.js";
 import type { OmniCardDef } from "./types.js";
 
 /**
@@ -277,6 +278,38 @@ export function suggestBestPlay(game: OmniCardGame): SpiritSuggestion | null {
 }
 
 /** 交付精靈自動出牌：在 MAIN 階段持續打出最佳提示卡，並推進到回合結束。 */
+const spiritMemory = new SelfAwakeningMonitor();
+
+export function spiritMemoryStats(): { sampleCount: number; winRate: number; awakeningLevel: number; awakened: boolean } {
+  return {
+    sampleCount: spiritMemory.sampleCount,
+    winRate: spiritMemory.winRate,
+    awakeningLevel: spiritMemory.awakeningLevel,
+    awakened: spiritMemory.awakened
+  };
+}
+
+export function resetSpiritMemory(): void {
+  spiritMemory.reset();
+}
+
+function spiritConfigHash(game: OmniCardGame): string {
+  const f = game.factionInfo?.id ?? "none";
+  const c = game.heroClassInfo?.id ?? "none";
+  return "faction=" + f + "|class=" + c;
+}
+
+export function recordSpiritGameResult(game: OmniCardGame): void {
+  const won = game.snapshot().status === "won";
+  const sample: GrowthSample = { configHash: spiritConfigHash(game), won, score: game.snapshot().turn };
+  spiritMemory.record(sample);
+}
+
+/** 自我學習：根據紀錄推議最佳配置。 */
+export function spiritSuggestFromMemory(minSamples = 3): string | null {
+  return spiritMemory.suggestConfig(minSamples);
+}
+
 export function autoPlayTurn(game: OmniCardGame): string[] {
   const notes: string[] = [];
   for (;;) {
@@ -295,5 +328,6 @@ export function autoPlayTurn(game: OmniCardGame): string[] {
     }
     game.advancePhase();
   }
+  recordSpiritGameResult(game);
   return notes;
 }

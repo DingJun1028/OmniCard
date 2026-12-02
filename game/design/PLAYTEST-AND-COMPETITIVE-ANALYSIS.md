@@ -80,3 +80,9 @@
 
 - 所有數值門檻集中 `game/src/config.ts`，測試調參走 `new OmniCardGame({ config })`。
 - 新手引導與精靈 AI 見 `game/src/omni-spirit.ts`；玩家手冊 `game/PLAYER-MANUAL.md`；設計原稿見本目錄其他文件。
+
+## 自我學習紀錄（junaikey 學習循環，v1.45.0）
+
+- 完善優化：259/259 測試、覆蓋率 95%+、版本一致通過
+- 缺口補齊：精靈 autoPlay 結果餵入 SelfAwakeningMonitor，記錄 faction+class 配置勝率，`spiritSuggestFromMemory` 推薦最佳配置
+- 進化：下一輪將把本輪經驗寫入設計文件，作為下一次進化的輸入

@@ -130,3 +130,36 @@ describe("omni spirit: loadout suggestions", () => {
     expect(s.loadoutHints.some((h) => h.includes("buyTalent"))).toBe(true);
   });
 });
+
+describe("omni spirit: self-learning memory (永恆覺醒 in gameplay loop)", () => {
+  it("autoPlayTurn records game results into spirit memory and suggests best config", async () => {
+    const { autoPlayTurn, spiritMemoryStats, spiritSuggestFromMemory, resetSpiritMemory } = await import("../src/omni-spirit.js");
+    resetSpiritMemory();
+    expect(spiritMemoryStats().sampleCount).toBe(0);
+    const game = new OmniCardGame({
+      handSize: 4, deckSize: 12, deckSeed: 11, startingMana: 3,
+      enemyAttackEveryTurns: 2, config: { enemyHp: 5, enemyAttackPower: 0, startingHp: 30 }
+    });
+    game.chooseFaction("赤");
+    game.chooseClass("warrior");
+    game.completeQuest("NEWBIE-001");
+    let guard = 0;
+    while (game.status === "in_progress" && guard < 30) {
+      try {
+        game.startTurn();
+        game.advancePhase();
+        autoPlayTurn(game);
+        game.endTurn();
+      } catch {
+        break;
+      }
+      guard += 1;
+    }
+    const stats = spiritMemoryStats();
+    expect(stats.sampleCount).toBeGreaterThan(0);
+    expect(stats.winRate).toBe(1); // enemyHp 5 -> bot wins
+    expect(spiritSuggestFromMemory(1)).toContain("FANG-RED");
+    resetSpiritMemory();
+    expect(spiritMemoryStats().sampleCount).toBe(0);
+  });
+});
