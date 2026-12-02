@@ -1,3 +1,6 @@
+## v1.19.0
+- 測試缺口補齊：新增 tests/edge-cases.test.ts 覆蓋 normalize 非字串輸入、ValidationError toJSON/isValidationError、堆擔空棧等邊界；整體覆蓋率 90.38% → 95%
+
 ## v1.18.0
 - 開發側 playtest 自我成長分析：`game/tests/helpers/growth-sim.ts` 以 SelfAwakeningMonitor 記錄各難度預設模擬戰結果，`suggestConfig` 自動比較最佳難度；PLAYTEST-RESULTS.md 記錄
 
