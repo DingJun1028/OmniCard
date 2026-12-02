@@ -104,6 +104,10 @@ DC03 追加（v1.2.0）：DC03-011 程式介面·API（青｜普通｜神器｜d
 - `monitor.suggestConfig(5)` 自動比較各難度預設勝率；`awakeningLevel` / `awakeningLevelName` 追蹤樣本累積；`toJSON()` / `fromJSON()` 可序列化存檔
 - 測試：`game/tests/growth-analytics.test.ts`；詳情記錄於 `game/design/PLAYTEST-RESULTS.md`
 
+## DC04 卡池：深淸系列（四張）
+
+`game/src/dc04-cards.ts` 收錄 4 張：DC04-001 深淸凝視（黑）、DC04-002 深淸低語（紫）、DC04-003 深淸壁壘（藍）、DC04-004 深淸領主（黑，雙選擇）。已註冊到 `ALL_CARDS`。測試：`game/tests/dc04.test.ts`。
+
 ## DC05 卡池：十大英雄主神（獨創元素）
 
 `game/src/hero-god-cards.ts` 收錄 10 張全部為最高稀有度「聖典」的英雄主神（DC05-001 … DC05-010），每張帶兩雙選擇，色彩涵布 9 色，測沌神為無色。已註冊到 `ALL_CARDS`（牌庫權重、商店、合成目標自動生效）。測試：`game/tests/hero-gods.test.ts`（定義 10 張、聖典稀有度、選擇樹合法與可打出）。
