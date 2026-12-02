@@ -121,6 +121,30 @@ export const DC03_CARDS: readonly OmniCardDef[] = [
       { sequence: 1, label: "爆發進化：高傷害並降低熵值，但自傷", effect: "damage:4,entropy:-3,damage_self:1" },
       { sequence: 2, parentSequence: 1, label: "穩定進化：護甲並回復", effect: "armor:4,heal:2" }
     ]
+  },
+  {
+    cardId: "DC03-011",
+    name: "程式介面·API",
+    cost: 2,
+    color: "青",
+    rarity: "普通",
+    category: "神器",
+    choices: [
+      { sequence: 1, label: "呼叫介面：抽牌並觸發事件", effect: "draw:1,event_trigger:1" },
+      { sequence: 2, parentSequence: 1, label: "快取回應：再抽 1 張", effect: "draw:1" }
+    ]
+  },
+  {
+    cardId: "DC03-012",
+    name: "療癒·Healing",
+    cost: 4,
+    color: "綠",
+    rarity: "貴重",
+    category: "單位",
+    choices: [
+      { sequence: 1, label: "治癒波動：回復生命並降低熵值", effect: "heal:4,entropy:-2" },
+      { sequence: 2, parentSequence: 1, label: "深層修復：額外回復並解決失衡", effect: "heal:2,remedy:0.4" }
+    ]
   }
 ];
 

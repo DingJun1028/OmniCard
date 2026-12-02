@@ -2,7 +2,7 @@
 
 import { OmniCardGame } from "../src/engine.js";
 import { JUNAI_CARDS } from "../src/junai-cards.js";
-import { ALL_CARDS, buildDeck } from "../src/deck.js";
+import { ALL_CARDS, buildDeck, findCardDefAny } from "../src/deck.js";
 import { CARD_COLORS } from "../src/types.js";
 
 describe("junai: card pool metadata", () => {
@@ -21,8 +21,10 @@ describe("junai: card pool metadata", () => {
 
   it("rarity weights bias the deck toward 普通", () => {
     const deck = [...buildDeck({ size: 99, seed: 5 }), ...buildDeck({ size: 99, seed: 6 }), ...buildDeck({ size: 2, seed: 7 })];
-    const count = (id: string) => deck.filter((c) => c === id).length;
-    expect(count("JAK-ART-01")).toBeLessThan(count("JAK-EV-01"));
+    const byRarity = (rarity: string) => deck.filter((id) => findCardDefAny(id)?.rarity === rarity).length;
+    expect(byRarity("聖杯")).toBeLessThan(byRarity("貴重"));
+    expect(byRarity("貴重")).toBeLessThan(byRarity("稀有"));
+    expect(byRarity("稀有")).toBeLessThan(byRarity("普通"));
   });
 });
 

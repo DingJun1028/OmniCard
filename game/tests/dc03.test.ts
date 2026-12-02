@@ -20,7 +20,7 @@ function newGameWith(cardId: string, mana: number): OmniCardGame {
 
 describe("dc03: card pool metadata", () => {
   it("DC03 cards carry color, rarity, category and are registered in ALL_CARDS", () => {
-    expect(DC03_CARDS).toHaveLength(10);
+    expect(DC03_CARDS).toHaveLength(12);
     for (const card of DC03_CARDS) {
       expect(card.color).toBeDefined();
       expect(card.rarity).toBeDefined();
@@ -29,9 +29,11 @@ describe("dc03: card pool metadata", () => {
     }
   });
 
-  it("covers all 10 field colors exactly once", () => {
-    const colors = DC03_CARDS.map((c) => c.color).sort();
-    expect(colors).toEqual([...CARD_COLORS].sort());
+  it("covers all 10 field colors", () => {
+    const colors = new Set(DC03_CARDS.map((c) => c.color));
+    for (const color of CARD_COLORS) {
+      expect(colors.has(color)).toBe(true);
+    }
   });
 
   it("rarity weights bias the deck away from the 聖杯 card", () => {

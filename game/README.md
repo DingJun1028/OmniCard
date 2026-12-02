@@ -93,3 +93,5 @@ console.log(game.snapshot());
 | DC03-010 | 進化·Evolution | 黑 | 聖骸 | damage:4+entropy:-3+自傷 / armor:4+heal:2 |
 
 已註冊進 `ALL_CARDS`（牌庫權重、商店、合成價目皆自動生效）。測試：`game/tests/dc03.test.ts`（7 個：元資料與 10 色覆蓋、稀有度權重、選擇樹合法無 cycle、逐卡可打出並產生 CARD_PLAY gate、封終勝利門檻、進化爆發數值）。
+
+DC03 追加（v1.2.0）：DC03-011 程式介面·API（青｜普通｜神器｜draw:1+event_trigger:1 / draw:1）、DC03-012 療癒·Healing（綠｜貴重｜單位｜heal:4+entropy:-2 / heal:2+remedy:0.4），聖典十二原型補齊。
