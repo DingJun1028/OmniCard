@@ -2,8 +2,9 @@ import { describe, expect, it } from "vitest";
 
 import { OmniCardGame } from "../src/engine.js";
 import { ALL_CARDS, findCardDefAny } from "../src/deck.js";
-import { cardPower, pullRarity, RARITY_ORDER } from "../src/gacha.js";
+import { cardPower, pullCardId, pullCardIdAtLeast, pullRarity, RARITY_ORDER } from "../src/gacha.js";
 import { DEFAULT_GAME_CONFIG } from "../src/config.js";
+import type { CardColor, OmniCardDef } from "../src/types.js";
 import { ValidationError } from "../../src/index.js";
 
 describe("gacha: pull mechanism shares rarity weights with the deck", () => {
@@ -77,5 +78,35 @@ describe("rarity is proportional to card strength", () => {
       if (a.length === 0 || b.length === 0) continue;
       expect(avgPower(RARITY_ORDER[i - 1]!)).toBeLessThan(avgPower(RARITY_ORDER[i]!));
     }
+  });
+});
+
+describe("pullCardId weightBonus (memory faction boost)", () => {
+  const mk = (cardId: string, color?: CardColor): OmniCardDef => ({
+    cardId,
+    name: cardId,
+    cost: 1,
+    ...(color !== undefined ? { color } : {}),
+    choices: []
+  });
+  const catalog: OmniCardDef[] = [mk("A", "\u8d64"), mk("B"), mk("C", "\u8d64")];
+
+  it("keeps uniform pick without weightBonus", () => {
+    expect(pullCardId(() => 0, catalog, "\u666e\u901a")).toBe("A");
+    expect(pullCardId(() => 0.999, catalog, "\u666e\u901a")).toBe("C");
+  });
+
+  it("boosts boosted-color cards when weightBonus is given", () => {
+    const bonus = (def: OmniCardDef) => (def.color === "\u8d64" ? 1000 : 0);
+    expect(pullCardId(() => 0.4, catalog, "\u666e\u901a", bonus)).toBe("A");
+    expect(pullCardId(() => 0.999, catalog, "\u666e\u901a", bonus)).toBe("C");
+    const zero = () => 0;
+    expect(pullCardId(() => 0.999, catalog, "\u666e\u901a", zero)).toBe("C");
+    expect(pullCardId(() => 0.34, catalog, "\u666e\u901a", zero)).toBe("B");
+  });
+
+  it("passes weightBonus through pullCardIdAtLeast", () => {
+    const bonus = (def: OmniCardDef) => (def.color === "\u8d64" ? 1000 : 0);
+    expect(pullCardIdAtLeast(() => 0, catalog, DEFAULT_GAME_CONFIG, "\u666e\u901a", bonus)).toBe("A");
   });
 });

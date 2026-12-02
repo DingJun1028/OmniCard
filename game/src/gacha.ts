@@ -30,18 +30,35 @@ export function pullRarity(rng: () => number, config: GameConfig): CardRarity {
 export function pullCardId(
   rng: () => number,
   catalog: readonly OmniCardDef[],
-  rarity: CardRarity
+  rarity: CardRarity,
+  weightBonus?: (def: OmniCardDef) => number
 ): string {
   const pool = catalog.filter((c) => (c.rarity ?? "普通") === rarity);
-  const pick = pool[Math.floor(rng() * pool.length)];
-  return (pick ?? catalog[0]!).cardId;
+  if (pool.length === 0) {
+    return catalog[0]!.cardId;
+  }
+  if (weightBonus === undefined) {
+    const pick = pool[Math.floor(rng() * pool.length)];
+    return (pick ?? catalog[0]!).cardId;
+  }
+  const weights = pool.map((c) => 1 + Math.max(0, weightBonus(c)));
+  const total = weights.reduce((a, b) => a + b, 0);
+  let x = rng() * total;
+  for (let i = 0; i < pool.length; i += 1) {
+    x -= weights[i]!;
+    if (x < 0) {
+      return pool[i]!.cardId;
+    }
+  }
+  return pool[pool.length - 1]!.cardId;
 }
 
 export function pullCardIdAtLeast(
   rng: () => number,
   catalog: readonly OmniCardDef[],
   config: GameConfig,
-  minRarity: CardRarity
+  minRarity: CardRarity,
+  weightBonus?: (def: OmniCardDef) => number
 ): string {
   const minIndex = RARITY_ORDER.indexOf(minRarity);
   const tier = RARITY_ORDER.slice(Math.max(0, minIndex));
@@ -56,7 +73,7 @@ export function pullCardIdAtLeast(
       break;
     }
   }
-  return pullCardId(rng, catalog, rarity);
+  return pullCardId(rng, catalog, rarity, weightBonus);
 }
 
 const EFFECT_POWER: Record<string, number> = {

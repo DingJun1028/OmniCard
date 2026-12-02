@@ -1,3 +1,6 @@
+## v1.52.0
+- 抽卡讀取記憶推薦：新增 gachaMemoryFactionBonus（預設 0.5），記憶推薦陣營法色卡牌在同稀有度內權重 +bonus；pullCardId/pullCardIdAtLeast 支援 weightBonus；測試 +4
+
 ## v1.51.0
 - 記憶閉環打通任務獎勵：每日任務完成時，若陣營與記憶推薦一致，獎勵乘上 questMemoryBonusMultiplier（預設 2，可配置為 1 關閉）；新手任務不適用；測試 +1
 

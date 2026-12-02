@@ -1357,6 +1357,11 @@ export class OmniCardGame {
     this.tickQuestStat("gacha", count);
     const pityIndex = RARITY_ORDER.indexOf(this.config.gachaPityRarity);
     const rarityOf = (id: string) => findCardDefAny(id)?.rarity ?? "\u666e\u901a";
+    const memRec = spiritRecommendLoadout();
+    const memColor = memRec !== null && memRec.factionId !== null ? findFaction(memRec.factionId)?.color : undefined;
+    const weightBonus = memColor !== undefined && this.config.gachaMemoryFactionBonus > 0
+      ? (def: OmniCardDef) => (def.color === memColor ? this.config.gachaMemoryFactionBonus : 0)
+      : undefined;
     for (let p = 0; p < count; p += 1) {
       const batch: string[] = [];
       for (let i = 0; i < cardsPerPull; i += 1) {
@@ -1367,7 +1372,7 @@ export class OmniCardGame {
           return x / 4294967296;
         };
         const rarity = pullRarity(rng, this.config);
-        batch.push(pullCardId(rng, ALL_CARDS, rarity));
+        batch.push(pullCardId(rng, ALL_CARDS, rarity, weightBonus));
       }
       const bestIndex = Math.max(...batch.map((id) => RARITY_ORDER.indexOf(rarityOf(id) as never)));
       if (bestIndex < pityIndex && pityIndex >= 0) {
@@ -1377,7 +1382,7 @@ export class OmniCardGame {
           x = (x * 1664525 + 1013904223) >>> 0;
           return x / 4294967296;
         };
-        batch[batch.length - 1] = pullCardIdAtLeast(rng, ALL_CARDS, this.config, this.config.gachaPityRarity);
+        batch[batch.length - 1] = pullCardIdAtLeast(rng, ALL_CARDS, this.config, this.config.gachaPityRarity, weightBonus);
         this.log.push("保底：本次十連至少至少" + this.config.gachaPityRarity + "以上");
       }
       for (const id of batch) {

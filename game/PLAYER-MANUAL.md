@@ -91,6 +91,7 @@ const played = game.playCard("OMNI-001", [1, 2]);  // 選擇 1 → 其子選擇 
   - 雙維度統計：建議結果附 `avgScore`（平均回合數），勝率相同時以平均分高者優先；library 端可用 `suggestConfigDetail()` 取得完整統計。
   - 永恆覺醒巡檢：`spiritAuditCard(id)` / `spiritAuditDeck(ids)` 以記憶體的 `diagnose` 稽核卡牌選擇樹（偵測循環/缺父節點），`autoPlayTurn` 會把手牌異常列入備註。
   - 記憶任務加成：每日任務獎勵在陣營與記憶推薦一致時乘 `questMemoryBonusMultiplier`（預設 2 倍，設 1 關閉）；新手任務不適用。
+  - 抽卡記憶加成：記憶推薦陣營的法色卡牌在同稀有度抽卡權重 +`gachaMemoryFactionBonus`（預設 0.5，設 0 關閉）。
   - `explainDeck(collection)` / `explainCard(id)` — 牌組完整解說
   - `assessSituation(game)` — 當下戰場覺察（致命威脅/封終將達標/失衡危險/敵方可斬殺/任務與出征狀態 + 提示）
   - `suggestBestPlay(game)` — 最佳實踐出牌提示（卡牌 + 路徑 + 原因），會依覺察結果調整權重（危急時優先護甲/治癒/減傷，封終將達標時優先 embargo/lockout_win 等）

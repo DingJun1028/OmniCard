@@ -367,4 +367,40 @@ describe("omni spirit: self-learning memory (永恆覺醒 in gameplay loop)", ()
     expect(g3.currencyAmount - before3).toBe(d3.reward.currency);
     resetSpiritMemory();
   });
+
+  it("gacha pulls favor the memory-recommended faction color", async () => {
+    const { autoPlayTurn, resetSpiritMemory } = await import("../src/omni-spirit.js");
+    const { findCardDefAny } = await import("../src/deck.js");
+    resetSpiritMemory();
+    for (let i = 0; i < 3; i += 1) {
+      const game = new OmniCardGame({
+        handSize: 4, deckSize: 12, deckSeed: 101 + i, startingMana: 3,
+        enemyAttackEveryTurns: 2, config: { enemyHp: 5, enemyAttackPower: 0, startingHp: 30 }
+      });
+      game.chooseFaction("\u8d64");
+      game.chooseClass("warrior");
+      game.completeQuest("NEWBIE-001");
+      let guard = 0;
+      while (game.status === "in_progress" && guard < 30) {
+        try {
+          game.startTurn();
+          game.advancePhase();
+          autoPlayTurn(game);
+          game.endTurn();
+        } catch {
+          break;
+        }
+        guard += 1;
+      }
+    }
+    const g = new OmniCardGame({
+      handSize: 0, deckSize: 1, deckSeed: 111, currency: 100000,
+      config: { gachaMemoryFactionBonus: 1000 }
+    });
+    g.chooseFaction("\u8d64");
+    const pulled = g.gachaPull(5);
+    expect(pulled).toHaveLength(50);
+    expect(pulled.some((id) => findCardDefAny(id)?.color === "\u8d64")).toBe(true);
+    resetSpiritMemory();
+  });
 });

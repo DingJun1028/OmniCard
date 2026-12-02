@@ -46,6 +46,7 @@ export interface GameConfig {
   gachaCostPerPull: number;
   gachaCardsPerPull: number;
   gachaPityRarity: CardRarity;
+  gachaMemoryFactionBonus: number;
   heroExpPerWin: number;
   heroExpPerQuest: number;
   questMemoryBonusMultiplier: number;
@@ -103,6 +104,7 @@ export const DEFAULT_GAME_CONFIG: GameConfig = {
   gachaCostPerPull: 100,
   gachaCardsPerPull: 10,
   gachaPityRarity: "稀有",
+  gachaMemoryFactionBonus: 0.5,
   heroExpPerWin: 50,
   heroExpPerQuest: 20,
   questMemoryBonusMultiplier: 2,
