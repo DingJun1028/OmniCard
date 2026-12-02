@@ -1,3 +1,6 @@
+## v1.46.0
+- 精靈自主動輸出自我學習建議行（基於歷史對戰記錄勝率推薦最佳陣營+职業配置）；測試 +1
+
 ## v1.45.0
 - 精靈自我學習（junaikey 學習迴圈）：autoPlayTurn 結果錄入 SelfAwakeningMonitor，新增 spiritMemoryStats / recordSpiritGameResult / spiritSuggestFromMemory / resetSpiritMemory；測試 +1，設計檔案記錄
 

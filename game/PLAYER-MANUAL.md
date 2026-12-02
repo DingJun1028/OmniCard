@@ -85,6 +85,7 @@ const played = game.playCard("OMNI-001", [1, 2]);  // 選擇 1 → 其子選擇 
 - **萬能幣**：可透過關卡/任務賺取（遊戲金幣），也可購買充值（`game.purchaseOmniCoins(n)`）。
 - **萬能卡牌精靈（零算力 AI，純規則不耗模型算力）**：
   - `spiritGuide(game)` — 全程引導新手每個遊戲階段
+  - 自我學習：`spiritGuide` 會依 autoPlayTurn 累積的對戰記錄，主動輸出勝率最高的陣營+职業推薦行（spiritSuggestFromMemory）。
   - `explainDeck(collection)` / `explainCard(id)` — 牌組完整解說
   - `assessSituation(game)` — 當下戰場覺察（致命威脅/封終將達標/失衡危險/敵方可斬殺/任務與出征狀態 + 提示）
   - `suggestBestPlay(game)` — 最佳實踐出牌提示（卡牌 + 路徑 + 原因），會依覺察結果調整權重（危急時優先護甲/治癒/減傷，封終將達標時優先 embargo/lockout_win 等）

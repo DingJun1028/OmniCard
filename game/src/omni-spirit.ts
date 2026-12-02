@@ -212,6 +212,11 @@ export function spiritGuide(game: OmniCardGame): string[] {
     hints.push(`失衡值危險（${snap.imbalance.toFixed(2)} / 1.00 會崩潰敗北），優先打出 remedy 卡牌。`);
   }
   hints.push(`場地色為「${snap.fieldColor}」，打出同色卡效果 +1。`);
+  const memSuggestion = spiritSuggestFromMemory();
+  if (memSuggestion !== null) {
+    const winRatePct = (spiritMemory.winRate * 100).toFixed(0);
+    hints.push("\u3010\u81ea\u6211\u5b78\u7fd2\u5efa\u8b70\u3011\u6b77\u5f80\u5c0d\u6230\u8a18\u9304\uff08\u52dd\u7387 " + winRatePct + "%\uff09\uff0c\u63a8\u85a6\u914d\u7f6e\uff1a" + memSuggestion + "\u3002");
+  }
   hints.push(...assessSituation(game).hints);
   return hints;
 }
