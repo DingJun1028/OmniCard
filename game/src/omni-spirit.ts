@@ -2,7 +2,7 @@ import { findCardDefAny } from "./deck.js";
 import { parseEffect } from "./effects.js";
 import type { OmniCardGame } from "./engine.js";
 import { findFaction } from "./factions.js";
-import { SelfAwakeningMonitor, type GrowthSample, type SelfAwakeningSnapshot } from "../../src/index.js";
+import { createChoiceGateId, SelfAwakeningMonitor, type ChoiceGate, type GrowthSample, type SelfAwakeningSnapshot } from "../../src/index.js";
 import type { OmniCardDef } from "./types.js";
 
 /**
@@ -395,8 +395,53 @@ export function spiritRecommendLoadout(minSamples = 3): SpiritLoadoutRecommendat
   return { factionId, classId, winRate: detail.winRate, avgScore: detail.avgScore, samples: detail.n };
 }
 
+export interface SpiritAuditEntry {
+  cardId: string;
+  issues: string[];
+}
+
+function cardChoiceGates(def: OmniCardDef): ChoiceGate[] {
+  const gateIdOf = (sequence: number) => createChoiceGateId({ category: "CARD", sourceId: def.cardId, turn: 1, sequence });
+  const gates: ChoiceGate[] = def.choices.map((choice) => ({
+    gateId: gateIdOf(choice.sequence),
+    ...(choice.parentSequence !== undefined ? { parentGateId: gateIdOf(choice.parentSequence) } : {}),
+    childGateIds: []
+  }));
+  for (const gate of gates) {
+    if (gate.parentGateId !== undefined) {
+      const parent = gates.find((g) => g.gateId === gate.parentGateId);
+      if (parent !== undefined) {
+        parent.childGateIds.push(gate.gateId);
+      }
+    }
+  }
+  return gates;
+}
+
+export function spiritAuditCard(cardId: string): string[] {
+  const def = findCardDefAny(cardId);
+  if (def === undefined) {
+    return ["\u672a\u77e5\u5361\u724c\uff1a" + cardId];
+  }
+  return spiritMemory.diagnose(cardChoiceGates(def)).map((e) => e.code + ": " + e.message);
+}
+
+export function spiritAuditDeck(cardIds: readonly string[]): SpiritAuditEntry[] {
+  const entries: SpiritAuditEntry[] = [];
+  for (const cardId of cardIds) {
+    const issues = spiritAuditCard(cardId);
+    if (issues.length > 0) {
+      entries.push({ cardId, issues });
+    }
+  }
+  return entries;
+}
+
 export function autoPlayTurn(game: OmniCardGame): string[] {
   const notes: string[] = [];
+  for (const entry of spiritAuditDeck(game.snapshot().hand)) {
+    notes.push("\u5de1\u6aa2\uff1a" + entry.cardId + " \u5b58\u5728\u7570\u5e38 " + entry.issues.join("; "));
+  }
   for (;;) {
     const suggestion = suggestBestPlay(game);
     if (suggestion === null) {

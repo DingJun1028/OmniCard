@@ -291,4 +291,23 @@ describe("omni spirit: self-learning memory (永恆覺醒 in gameplay loop)", ()
     resetSpiritMemory();
     expect(spiritRecommendLoadout()).toBeNull();
   });
+
+  it("spiritAudit validates card choice trees via eternal vigilance (diagnose)", async () => {
+    const { spiritAuditCard, spiritAuditDeck, autoPlayTurn, resetSpiritMemory } = await import("../src/omni-spirit.js");
+    const { ALL_CARDS } = await import("../src/deck.js");
+    resetSpiritMemory();
+    expect(spiritAuditCard("BASIC-001")).toEqual([]);
+    expect(spiritAuditCard("NOPE-999").length).toBeGreaterThan(0);
+    expect(spiritAuditDeck(ALL_CARDS.map((c) => c.cardId))).toEqual([]);
+    const game = new OmniCardGame({
+      handSize: 4, deckSize: 12, deckSeed: 71, startingMana: 3,
+      enemyAttackEveryTurns: 2, config: { enemyHp: 5, enemyAttackPower: 0, startingHp: 30 }
+    });
+    game.completeQuest("NEWBIE-001");
+    game.startTurn();
+    game.advancePhase();
+    const notes = autoPlayTurn(game);
+    expect(Array.isArray(notes)).toBe(true);
+    resetSpiritMemory();
+  });
 });

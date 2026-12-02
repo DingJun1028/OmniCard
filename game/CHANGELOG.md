@@ -1,3 +1,6 @@
+## v1.50.0
+- 永恆覺醒巡檢接進對局：新增 spiritAuditCard / spiritAuditDeck（以 SelfAwakeningMonitor.diagnose 稽核卡牌 choice tree，全卡池目前 0 異常），autoPlayTurn 附帶巡檢備註；測試 +1
+
 ## v1.49.0
 - 雙維度開局建議：SelfAwakeningMonitor 新增 suggestConfigDetail()（configHash/n/wins/winRate/avgScore，suggestConfig 改為委派）；spiritRecommendLoadout 回傳 avgScore，開局建議行顯示平均回合數；測試 +3
 
