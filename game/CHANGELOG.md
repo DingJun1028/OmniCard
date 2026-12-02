@@ -1,3 +1,6 @@
+## v1.38.0
+- 主神召喚語錄：打出 DC05 卡時輸出該陣營主神召喚語（FACTIONS.summonQuote）；測試 +2
+
 ## v1.37.0
 - 陣營對決 playtest：十大陣營各 10 局 autoPlay 全勝，SelfAwakeningMonitor 記錄/推議最佳陣營；測試 +1，PLAYTEST-RESULTS.md 記錄
 

@@ -18,7 +18,7 @@ import { pullCardId, pullCardIdAtLeast, pullRarity, RARITY_ORDER } from "./gacha
 import { findTalent, heroExpMultiplier, heroMaxHpBonus, talentDiscount, type TalentDef } from "./talents.js";
 import { findRelic, relicTotals, type RelicDef, type RelicSlot } from "./relics.js";
 import { findHeroClass, type HeroClassDef } from "./classes.js";
-import { findFaction, type FactionDef } from "./factions.js";
+import { FACTIONS, findFaction, type FactionDef } from "./factions.js";
 import { ACHIEVEMENTS } from "./achievements.js";
 import { DEFAULT_GAME_CONFIG, DIFFICULTY_PRESETS, mergeGameConfig, type Difficulty, type GameConfig, type GameConfigOverride } from "./config.js";
 import { proficiencyRankName } from "./proficiency.js";
@@ -931,6 +931,12 @@ export class OmniCardGame {
     this.recordUse(def.cardId);
     this.checkEnd();
     this.tickQuestStat("play");
+    if (def.cardId.startsWith("DC05-")) {
+      const godFaction = FACTIONS.find((f) => f.heroGodId === def.cardId);
+      if (godFaction !== undefined) {
+        this.log.push("【" + def.name + "】" + godFaction.summonQuote);
+      }
+    }
     return played;
   }
 

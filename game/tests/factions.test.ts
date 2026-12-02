@@ -104,3 +104,27 @@ describe("faction achievements", () => {
     expect(g2.badgesEarned).toContain("ACH-FANG-03");
   });
 });
+
+describe("hero god summon quotes", () => {
+  it("playing a DC05 card logs the god's summon quote", () => {
+    const game = new OmniCardGame({
+      handSize: 0, deckSize: 10, deckSeed: 4, startingMana: 10, maxMana: 10,
+      startingHand: ["DC05-008"], collection: ["DC05-008"],
+      enemyAttackEveryTurns: 99,
+      config: { enemyHp: 50, enemyAttackPower: 0, startingHp: 30 }
+    });
+    game.chooseFaction("黑");
+    game.startTurn();
+    game.advancePhase();
+    game.playCard("DC05-008", [1]);
+    const log = game.eventLog.join("\n");
+    expect(log).toContain("DC05-008".length > 0 ? "死神" : "");
+    expect(log).toMatch(/【.*】/);
+  });
+
+  it("every faction has a non-empty summon quote", () => {
+    for (const f of FACTIONS) {
+      expect(f.summonQuote.length).toBeGreaterThan(0);
+    }
+  });
+});
