@@ -16,6 +16,7 @@ import { parseEffect } from "./effects.js";
 import { dailyQuests, findQuest, NEWBIE_QUESTS, type QuestConditionKind, type QuestDef } from "./quests.js";
 import { pullCardId, pullCardIdAtLeast, pullRarity, RARITY_ORDER } from "./gacha.js";
 import { findTalent, heroExpMultiplier, heroMaxHpBonus, talentDiscount, type TalentDef } from "./talents.js";
+import { findRelic, relicTotals, type RelicDef, type RelicSlot } from "./relics.js";
 import { DEFAULT_GAME_CONFIG, DIFFICULTY_PRESETS, mergeGameConfig, type Difficulty, type GameConfig, type GameConfigOverride } from "./config.js";
 import { proficiencyRankName } from "./proficiency.js";
 import { buildExpeditions, type ExpeditionDef } from "./expedition.js";
@@ -79,6 +80,7 @@ export class OmniCardGame {
   private heroExp = 0;
   private heroLevel = 1;
   private readonly talents = new Map<string, number>();
+  private readonly relics = new Map<RelicSlot, string>();
   private readonly deckSeedValue: number;
   private readonly proficiencies = new Map<string, { uses: number; level: number }>();
   private activeExpedition: { def: ExpeditionDef; cardId: string; turnsLeft: number } | null = null;
@@ -344,6 +346,38 @@ export class OmniCardGame {
     return talent;
   }
 
+  get equippedRelics(): ReadonlyMap<RelicSlot, string> {
+    return this.relics;
+  }
+
+  equipRelic(relicId: string): RelicDef {
+    const relic = findRelic(relicId);
+    if (relic === undefined) {
+      throw new ValidationError({
+        code: ValidationErrorCode.GateIdInvalid,
+        title: "Unknown Relic",
+        message: `Unknown relic: ${relicId}`,
+        details: { relicId }
+      });
+    }
+    const cost = Math.max(1, Math.round(relic.cost * (1 - talentDiscount(this.talents))));
+    if (this.currency < cost) {
+      throw new ValidationError({
+        code: ValidationErrorCode.GateIdCreateInvalid,
+        title: "Not Enough Currency",
+        message: `Relic ${relic.id} costs ${cost}, you have ${this.currency}`,
+        details: { relicId: relic.id, cost, currency: this.currency }
+      });
+    }
+    this.currency -= cost;
+    this.relics.set(relic.slot, relic.id);
+    if (relic.bonusMaxMana > 0) {
+      this.maxMana += relic.bonusMaxMana;
+    }
+    this.log.push(`equip relic ${relic.id} [${relic.slot}] (-${cost} coins)`);
+    return relic;
+  }
+
   get badgesEarned(): readonly string[] {
     return [...this.badges];
   }
@@ -362,6 +396,7 @@ export class OmniCardGame {
       this.gameStatus = "won";
       this.tickQuestStat("win");
       this.grantHeroExp(this.config.heroExpPerWin);
+      this.combat.hp += relicTotals(this.relics).healOnWin;
       this.log.push("勝利：敵方 HP 已歸零");
     } else if (embargo >= this.config.embargoWinThreshold) {
       this.awardBadge("ACH-WIN-01");
@@ -369,6 +404,7 @@ export class OmniCardGame {
       this.gameStatus = "won";
       this.tickQuestStat("win");
       this.grantHeroExp(this.config.heroExpPerWin);
+      this.combat.hp += relicTotals(this.relics).healOnWin;
       this.log.push(`勝利：通訊中斷（敵方封緘 ${embargo} 張達標）`);
     } else if (this.combat.hp <= 0) {
       this.gameStatus = "lost";
@@ -382,6 +418,7 @@ export class OmniCardGame {
       this.gameStatus = "won";
       this.tickQuestStat("win");
       this.grantHeroExp(this.config.heroExpPerWin);
+      this.combat.hp += relicTotals(this.relics).healOnWin;
       this.log.push(`勝利：熵減淨化（熵值 ${this.entropy} 達 ${this.config.entropyWin}）`);
     }
   }
@@ -390,7 +427,7 @@ export class OmniCardGame {
     if (this.gameStatus !== "in_progress") {
       return [];
     }
-    amount += this.badgeDamageBonus();
+    amount += this.badgeDamageBonus() + relicTotals(this.relics).bonusDamage;
     const shieldAbsorbed = Math.min(this.combat.enemyArmor, amount);
     this.combat.enemyArmor -= shieldAbsorbed;
     const afterShield = amount - shieldAbsorbed;
@@ -420,6 +457,7 @@ export class OmniCardGame {
         this.gameStatus = "won";
       this.tickQuestStat("win");
       this.grantHeroExp(this.config.heroExpPerWin);
+      this.combat.hp += relicTotals(this.relics).healOnWin;
         this.log.push(`\u56de\u5408\u4e0a\u9650\uff1aHP ${this.combat.hp} > \u6575\u65b9 ${this.combat.enemyHp}\uff0c\u52dd\u5229`);
       } else {
         this.gameStatus = "lost";
@@ -434,10 +472,11 @@ export class OmniCardGame {
     }
     this.turn += 1;
     this.phaseIndex = 0;
-      this.maxMana = Math.min(Math.max(this.turn, this.startingManaRef), this.maxManaCap);
+      this.maxMana = Math.min(Math.max(this.turn, this.startingManaRef), this.maxManaCap + relicTotals(this.relics).bonusMaxMana);
     this.mana = this.maxMana + this.bankedMana;
     this.bankedMana = 0;
     this.armorReset();
+    this.combat.armor += relicTotals(this.relics).bonusArmor;
     if (this.config.foresightEnabled && this.deck.length > 0) {
       const top = this.deck[this.deck.length - 1];
       if (top !== undefined) this.log.push("\u9810\u77e5\uff1a\u724c\u5eab\u9802\u5c64\u70ba " + top);
@@ -1279,6 +1318,7 @@ export class OmniCardGame {
       heroLevel: this.heroLevel,
       heroExp: this.heroExp,
       talents: Object.fromEntries(this.talents),
+      relics: Object.fromEntries(this.relics),
       proficiencies: Object.fromEntries(this.proficiencies),
       expedition: this.expedition,
       activeExpedition: this.activeExpedition !== null ? { def: this.activeExpedition.def, cardId: this.activeExpedition.cardId, turnsLeft: this.activeExpedition.turnsLeft } : null,
@@ -1328,6 +1368,9 @@ export class OmniCardGame {
     for (const [k, v] of Object.entries((data["talents"] as Record<string, number>) ?? {})) {
       game.talents.set(k, v);
     }
+    for (const [k, v] of Object.entries((data["relics"] as Record<string, string>) ?? {})) {
+      game.relics.set(k as RelicSlot, v);
+    }
     for (const [k, v] of Object.entries((data["questStats"] as Record<string, number>) ?? {})) {
       if (k in game.questStats) game.questStats[k as QuestConditionKind] = v;
     }
@@ -1360,6 +1403,7 @@ export class OmniCardGame {
       heroLevel: this.heroLevel,
       heroExp: this.heroExp,
       talents: Object.fromEntries(this.talents),
+      relics: Object.fromEntries(this.relics),
       phase: this.currentPhase,
       mana: this.mana,
       activePath: this.stack.map((gate) => gate.gateId),
