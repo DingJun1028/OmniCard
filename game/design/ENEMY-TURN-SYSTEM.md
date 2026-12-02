@@ -45,3 +45,8 @@ DRAW → MAIN(玩家出牌) → ENEMY(敵方行動) → BATTLE(玩家攻擊/防�
 約 150–250 行 engine/timeline 變動 + 20–30 個新測試；建議分兩個 PR：
 1. PR-A：設計文件 + config 開關 + 流程骨架（預設關閉）
 2. PR-B：敵方行動表 + 精靈整合 + 測試
+
+## 擴充行動（v1.26.0+）
+
+- `drain_mana:N`：敍方在 ENEMY 階段奪走玩家 N 点法力
+- `shield:N`：敍方獲得 N 點甲 enemyArmor，可吸收下一次玩家攻擊（攻擊時優先扣減 enemyArmor）

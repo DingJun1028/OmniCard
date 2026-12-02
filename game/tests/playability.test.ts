@@ -7,7 +7,7 @@ import { applyEffectToState, enemyAttack, type CombatState } from "../src/combat
 import { ValidationError } from "../../src/index.js";
 
 function freshState(): CombatState {
-  return { hp: 30, enemyHp: 30, armor: 0, damageDealt: 0, damageTaken: 0, status: {} };
+  return { hp: 30, enemyHp: 30, armor: 0, enemyArmor: 0, damageDealt: 0, damageTaken: 0, status: {} };
 }
 
 describe("playability: deck, hand, draw", () => {

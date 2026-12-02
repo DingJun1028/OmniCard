@@ -72,4 +72,32 @@ describe("PR-B: enemy action table + spirit integration", () => {
     expect(s.enemyPhaseAhead).toBe(true);
     expect(spiritGuide(g).some((h) => h.includes("ENEMY"))).toBe(true);
   });
+
+  it("drain_mana:N steals player mana during ENEMY phase", () => {
+    const g = new OmniCardGame({
+      handSize: 0, deckSize: 10, deckSeed: 1, startingMana: 5, maxMana: 5,
+      enemyAttackEveryTurns: 99,
+      config: { enemyTurnEnabled: true, enemyActions: ["drain_mana:3"], maxTurns: 0 }
+    });
+    g.startTurn();
+    expect(g.snapshot().mana).toBe(5);
+    g.advancePhase(); // MAIN
+    g.advancePhase(); // ENEMY: drain 3 mana
+    expect(g.snapshot().mana).toBe(2);
+  });
+
+  it("shield:N gives the enemy armor that absorbs the next player attack", () => {
+    const g = new OmniCardGame({
+      handSize: 0, deckSize: 10, deckSeed: 1, startingHp: 100,
+      enemyAttackEveryTurns: 99, config: { enemyTurnEnabled: true, enemyActions: ["shield:4"], enemyHp: 50, maxTurns: 0 }
+    });
+    g.startTurn();
+    g.advancePhase(); // MAIN
+    g.advancePhase(); // ENEMY: shield +4
+    expect(g.snapshot().enemyArmor).toBe(4);
+    g.advancePhase(); // BATTLE
+    g.attackEnemy(6);
+    expect(g.snapshot().enemyArmor).toBe(0);
+    expect(g.snapshot().enemyHp).toBe(48); // 6 - 4 shield = 2 damage
+  });
 });

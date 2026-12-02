@@ -51,6 +51,7 @@ export interface OmniCardSnapshot {
   hp: number;
   enemyHp: number;
   armor: number;
+  enemyArmor: number;
   hand: string[];
   deckCount: number;
   discardCount: number;

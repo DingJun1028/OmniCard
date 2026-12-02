@@ -4,6 +4,7 @@ export interface CombatState {
   hp: number;
   enemyHp: number;
   armor: number;
+  enemyArmor: number;
   damageDealt: number;
   damageTaken: number;
   status: Record<string, number>;

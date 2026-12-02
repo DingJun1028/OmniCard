@@ -120,7 +120,7 @@ export class OmniCardGame {
     this.startingManaRef = startingMana;
     this.maxMana = Math.max(maxMana, startingMana);
     this.mana = startingMana;
-    this.combat = { hp: startingHp, enemyHp, armor: 0, damageDealt: 0, damageTaken: 0, status: {} };
+    this.combat = { hp: startingHp, enemyHp, armor: 0, enemyArmor: 0, damageDealt: 0, damageTaken: 0, status: {} };
     const handSize = options?.handSize ?? this.config.handSize;
     if (!Number.isSafeInteger(handSize) || handSize < 0) {
       throw new ValidationError({
@@ -317,9 +317,12 @@ export class OmniCardGame {
       return [];
     }
     amount += this.badgeDamageBonus();
-    const absorbed = Math.min(this.combat.armor, amount);
+    const shieldAbsorbed = Math.min(this.combat.enemyArmor, amount);
+    this.combat.enemyArmor -= shieldAbsorbed;
+    const afterShield = amount - shieldAbsorbed;
+    const absorbed = Math.min(this.combat.armor, afterShield);
     this.combat.armor -= absorbed;
-    const through = amount - absorbed;
+    const through = afterShield - absorbed;
     this.combat.enemyHp -= through;
     this.combat.damageDealt += through;
     this.tickQuestStat("damage", through);
@@ -445,6 +448,13 @@ export class OmniCardGame {
       } else if (key === "buff_attack" && Number.isFinite(val)) {
         this.enemyAttackPower += val;
         this.log.push("\u654d\u65b9\u589e\u50b7\uff1a\u653b\u64ca +" + val + "\uff08\u73fe " + this.enemyAttackPower + "\uff09");
+      } else if (key === "drain_mana" && Number.isFinite(val)) {
+        const drained = Math.min(this.mana, val);
+        this.mana -= drained;
+        this.log.push("敍方奪法：-" + drained + " 法力（現 " + this.mana + "）");
+      } else if (key === "shield" && Number.isFinite(val)) {
+        this.combat.enemyArmor += val;
+        this.log.push("敍方護盾：+" + val + "（現 " + this.combat.enemyArmor + "）");
       }
     }
   }
@@ -1163,7 +1173,7 @@ export class OmniCardGame {
     game.stack = (data["stack"] as ChoiceGate[]) ?? [];
     game.timeline = (data["timeline"] as ChoiceGate[]) ?? [];
     game.playedGateIds = (data["playedGateIds"] as ChoiceGateId[]) ?? [];
-    game.combat = (data["combat"] as CombatState) ?? { hp: 30, enemyHp: 42, armor: 0, damageDealt: 0, damageTaken: 0, status: {} };
+    game.combat = (data["combat"] as CombatState) ?? { hp: 30, enemyHp: 42, armor: 0, enemyArmor: 0, damageDealt: 0, damageTaken: 0, status: {} };
     game.deck = (data["deck"] as string[]) ?? [];
     game.hand = (data["hand"] as string[]) ?? [];
     game.discard = (data["discard"] as string[]) ?? [];
@@ -1211,6 +1221,7 @@ export class OmniCardGame {
       hp: this.combat.hp,
       enemyHp: this.combat.enemyHp,
       armor: this.combat.armor,
+      enemyArmor: this.combat.enemyArmor,
       hand: [...this.hand],
       deckCount: this.deck.length,
       discardCount: this.discard.length,

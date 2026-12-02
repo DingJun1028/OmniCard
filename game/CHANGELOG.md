@@ -1,3 +1,6 @@
+## v1.26.0
+- 敍方行動擴充：`drain_mana:N`（奪法力）與 `shield:N`（敍方 enemyArmor 護盾）；CombatState 增加 enemyArmor，隔擊攻擊時優先扣減；附快照存檔還原；測試 +2，設計文件更新
+
 ## v1.25.0
 - 每日任務增加條件進度追蹤（傷害/抽牌/封紲/勝場/出牌）：達成條件自動領獎，`questProgress(id)` 查詢，questStats 可存檔還原；測試 +3，手冊更新
 
