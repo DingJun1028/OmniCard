@@ -19,7 +19,18 @@
 
 ## 2. 回合結構
 
-- **下注（風險加倍）**：出牌或攻擊時可下注 —— `playCard(id, [1], { bet: true })` 或 `attackEnemy(n, true)`，正效果數值（傷害/護甲/治癒/抽牌等）**加倍**，但失衡 +`betImbalanceCost`（預設 0.1，封終/熵值不適用加倍）。適合斬殺或危急搶勝。
+### 十大獨創元素（預設關閉，以 `config` 開啟）
+1. **共鳴鏈**：連續打出同色卡，每連鎖一次正效果 +1（上限 `resonanceMaxChain`）
+2. **低語**：每張棄牌可被「低語」一次，回到手牌且下次免費（`whisperCard`）
+3. **場地脈動**：每第 N 回合（`fieldPulseEvery`）同色加成變 +2
+4. **羈絆組合**：`bondPairs` 中的組合同時在手牌時，其中一方費用 -1
+5. **鏡像護盾**：敵方意圖 ≥ `mirrorIntentThreshold` 時，護甲 +意圖/2
+6. **時間回溯**：每局 `rewindUsesPerGame` 次，撤回上一張出牌並退費（`rewind()`）
+7. **典範進化**：卡牌達最高熟練度（典範）後，正效果 +1
+8. **聖域祝福**：回合開始時 HP ≥ `sanctumHpThreshold`，法力 +`sanctumManaBonus`
+9. **封終詛咒**：每層封終使敵方下一次攻擊 -`cursePerEmbargo`
+10. **預知之眼**：回合開始預告牌庫頂牌（`foresightEnabled`）
+
 
 - **短局上限**：`config.maxTurns`（預設 12 回合），達上限以雙方 HP 比較判勝負（`0` = 無上限）。
 - **保留法力**：回合結束依 `bankedManaRatio` 保留部分法力（上限 `bankedManaCap`），下回合開始加入（預設關閉 0）。

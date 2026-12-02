@@ -73,9 +73,15 @@ export class OmniCardGame {
   private bankedMana = 0;
   private readonly badges = new Set<string>();
   private minHpThisGame = Number.POSITIVE_INFINITY;
+  private lastColor: string | null = null;
+  private chainCount = 0;
+  private rewindsLeft = 0;
+  private readonly whispered = new Set<string>();
+  private lastPlay: { cardId: string; cost: number } | null = null;
 
   constructor(options?: OmniCardGameOptions) {
     this.config = mergeGameConfig(DEFAULT_GAME_CONFIG, options?.config);
+    this.rewindsLeft = this.config.rewindUsesPerGame;
     const startingMana = options?.startingMana ?? 0;
     if (!Number.isSafeInteger(startingMana) || startingMana < 0) {
       throw new ValidationError({
@@ -286,16 +292,11 @@ export class OmniCardGame {
     }
   }
 
-  attackEnemy(amount: number, bet = false): string[] {
+  attackEnemy(amount: number): string[] {
     if (this.gameStatus !== "in_progress") {
       return [];
     }
     amount += this.badgeDamageBonus();
-    if (bet) {
-      amount *= 2;
-      this.imbalance = Math.min(1, this.imbalance + this.config.betImbalanceCost);
-      this.log.push(`\u4e0b\u6ce8\u653b\u64ca\uff1a\u50b7\u5bb3\u52a0\u500d\uff0c\u5931\u8861 +${this.config.betImbalanceCost}`);
-    }
     const absorbed = Math.min(this.combat.armor, amount);
     this.combat.armor -= absorbed;
     const through = amount - absorbed;
@@ -337,6 +338,19 @@ export class OmniCardGame {
     this.mana = this.maxMana + this.bankedMana;
     this.bankedMana = 0;
     this.armorReset();
+    if (this.config.foresightEnabled && this.deck.length > 0) {
+      const top = this.deck[this.deck.length - 1];
+      if (top !== undefined) this.log.push("\u9810\u77e5\uff1a\u724c\u5eab\u9802\u5c64\u70ba " + top);
+    }
+    if (this.combat.hp >= this.config.sanctumHpThreshold) {
+      this.mana += this.config.sanctumManaBonus;
+      this.log.push("\u8056\u57df\u795d\u798f\uff1aHP " + this.combat.hp + "\uff0c\u6cd5\u529b +" + this.config.sanctumManaBonus);
+    }
+    if (this.enemyIntent >= this.config.mirrorIntentThreshold) {
+      const mirrorArmor = Math.floor(this.enemyIntent / 2);
+      this.combat.armor += mirrorArmor;
+      this.log.push("\u93e1\u50cf\u8b77\u76fe\uff1a\u654d\u65b9\u610f\u5716 " + this.enemyIntent + "\uff0c\u8b77\u7532 +" + mirrorArmor);
+    }
     this.envDiscountUsed = false;
     const gates = buildTurnTimeline(this.turn);
     this.timeline.push(...gates);
@@ -367,7 +381,8 @@ export class OmniCardGame {
       const drained = Math.min(this.pendingManaDrain, raw);
       const afterDrain = raw - drained;
       const absorbedByReduce = Math.min(this.pendingDamageReduce, afterDrain);
-      const finalDamage = Math.max(0, afterDrain - this.pendingDamageReduce);
+      const embargo = this.combat.status["embargo"] ?? 0;
+      const finalDamage = Math.max(0, afterDrain - this.pendingDamageReduce - embargo * this.config.cursePerEmbargo);
       const notes = enemyAttack(this.combat, finalDamage);
       if (drained > 0) {
         notes.push(`費用剝奪壓制敵方攻擊 -${drained}`);
@@ -436,7 +451,7 @@ export class OmniCardGame {
     return phase.gateId;
   }
 
-  playCard(cardId: string, choiceSequences: readonly number[], options?: { bet?: boolean }): ChoiceGateId[] {
+  playCard(cardId: string, choiceSequences: readonly number[]): ChoiceGateId[] {
     if (this.gameStatus !== "in_progress") {
       throw new ValidationError({
         code: ValidationErrorCode.GateIdInvalid,
@@ -472,15 +487,32 @@ export class OmniCardGame {
       });
     }
     const envDiscount = this.turn % this.config.aetherRainEveryTurns === 0 && !this.envDiscountUsed ? 1 : 0;
-    const colorBonus = def.color !== undefined && def.color === this.fieldColor ? 1 : 0;
+    let colorBonus = def.color !== undefined && def.color === this.fieldColor ? 1 : 0;
+    if (colorBonus > 0 && this.turn % this.config.fieldPulseEvery === 0) {
+      colorBonus = 2;
+      this.log.push("\u5834\u5730\u8108\u52d5\uff1a\u540c\u8272\u52a0\u6210 +2");
+    }
     const profLevel = this.proficiencyOf(def.cardId).level;
     const profBonus = profLevel * this.config.proficiencyBonusPerLevel;
-    const bet = options?.bet === true;
-    if (bet) {
-      this.imbalance = Math.min(1, this.imbalance + this.config.betImbalanceCost);
-      this.log.push(`\u4e0b\u6ce8\uff1a\u672c\u6b21\u6548\u679c\u52a0\u500d\uff0c\u5931\u8861 +${this.config.betImbalanceCost}`);
+    if (def.color !== undefined && def.color === this.lastColor) {
+      this.chainCount += 1;
+    } else {
+      this.chainCount = def.color !== undefined ? 1 : 0;
     }
-    const effectiveCost = Math.max(0, def.cost - envDiscount);
+    this.lastColor = def.color ?? null;
+    const chainBonus = Math.min(Math.max(this.chainCount - 1, 0), this.config.resonanceMaxChain - 1);
+    const evolveBonus = profLevel >= this.config.proficiencyMaxLevel ? 1 : 0;
+    let effectiveCost = Math.max(0, def.cost - envDiscount);
+    for (const [a, b] of this.config.bondPairs) {
+      if (this.hand.includes(a) && this.hand.includes(b) && (def.cardId === a || def.cardId === b)) {
+        effectiveCost = Math.max(0, effectiveCost - 1);
+        this.log.push("\u7d81\u7d46\u7d44\u5408\uff1a" + a + "+" + b + "\uff0c\u8cbb\u7528 -1");
+        break;
+      }
+    }
+    if (this.whispered.has(def.cardId)) {
+      effectiveCost = 0;
+    }
     if (effectiveCost > this.mana) {
       throw new ValidationError({
         code: ValidationErrorCode.GateIdCreateInvalid,
@@ -553,8 +585,8 @@ export class OmniCardGame {
         if (profBonus > 0) {
           token.value = token.value + profBonus;
         }
-        if (bet && token.value > 0 && token.key !== "embargo" && token.key !== "entropy") {
-          token.value = token.value * 2;
+        if (token.value > 0 && token.key !== "embargo" && token.key !== "entropy") {
+          token.value = token.value + chainBonus + evolveBonus;
         }
         if (token.key === "damage") {
           notes.push(...this.attackEnemy(token.value));
@@ -630,6 +662,7 @@ export class OmniCardGame {
       this.log.push(`場域同色加成已套用（${this.fieldColor}）`);
     }
     this.mana -= effectiveCost;
+    this.lastPlay = { cardId: def.cardId, cost: effectiveCost };
     this.recordUse(def.cardId);
     this.checkEnd();
     return played;
@@ -735,6 +768,51 @@ export class OmniCardGame {
         this.log.push(`\u51fa\u5f81\u734e\u52f5\u5361\uff1a${def.reward.card}`);
       }
     }
+  }
+
+  whisperCard(cardId: string): void {
+    if (!this.config.whisperEnabled) {
+      throw new ValidationError({ code: ValidationErrorCode.GateIdInvalid, title: "Whisper Disabled", message: "whisper is disabled in config" });
+    }
+    const id = cardId.trim().toUpperCase();
+    const idx = this.discard.indexOf(id);
+    if (idx === -1) {
+      throw new ValidationError({ code: ValidationErrorCode.GateIdInvalid, title: "Not In Discard", message: "Card " + id + " is not in the discard pile", details: { cardId: id } });
+    }
+    if (this.whispered.has(id)) {
+      throw new ValidationError({ code: ValidationErrorCode.GateIdInvalid, title: "Already Whispered", message: "Card " + id + " was already whispered this game", details: { cardId: id } });
+    }
+    this.discard.splice(idx, 1);
+    this.hand.push(id);
+    this.whispered.add(id);
+    this.log.push("\u4f4e\u8a9e\uff1a" + id + " \u56de\u5230\u624b\u724c\uff08\u4e0b\u6b21\u514d\u8cbb\uff09");
+  }
+
+  rewind(): void {
+    if (this.rewindsLeft <= 0) {
+      throw new ValidationError({ code: ValidationErrorCode.GateIdInvalid, title: "No Rewind Left", message: "rewind already used this game" });
+    }
+    if (this.lastPlay === null) {
+      throw new ValidationError({ code: ValidationErrorCode.GateIdInvalid, title: "Nothing To Rewind", message: "no card has been played yet" });
+    }
+    const { cardId, cost } = this.lastPlay;
+    const lastGate = this.playedGateIds[this.playedGateIds.length - 1];
+    if (lastGate !== undefined) {
+      this.playedGateIds.pop();
+      const sIdx = this.stack.map((g) => g.gateId).lastIndexOf(lastGate);
+      if (sIdx >= 0) {
+        this.stack.splice(sIdx, 1);
+      }
+    }
+    const dIdx = this.discard.lastIndexOf(cardId);
+    if (dIdx >= 0) {
+      this.discard.splice(dIdx, 1);
+    }
+    this.hand.push(cardId);
+    this.mana += cost;
+    this.rewindsLeft -= 1;
+    this.lastPlay = null;
+    this.log.push("\u6642\u9593\u56de\u6eaf\uff1a" + cardId + " \u56de\u5230\u624b\u724c\uff0c\u9000\u6cd5\u529b " + cost);
   }
 
   buyCard(cardId: string): void {
