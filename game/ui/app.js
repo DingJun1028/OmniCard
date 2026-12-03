@@ -11,6 +11,7 @@ const els = {
   hand: $("hand"),
   handCount: $("hand-count"),
   hints: $("hints"),
+  quests: $("quests"),
   log: $("log"),
   shop: $("shop"),
   dialog: $("faction-dialog"),
@@ -92,6 +93,23 @@ function render() {
     });
     els.hand.appendChild(btn);
   }
+  els.quests.innerHTML = "";
+  for (const q of game.availableQuests()) {
+    const li = document.createElement("li");
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.textContent = `${q.name}（${q.id}）`;
+    btn.addEventListener("click", () => {
+      try {
+        game.completeQuest(q.id);
+      } catch {
+        /* 已完成時忽略 */
+      }
+      render();
+    });
+    li.appendChild(btn);
+    els.quests.appendChild(li);
+  }
   els.hints.innerHTML = "";
   for (const h of spiritGuide(game)) {
     const li = document.createElement("li");
@@ -155,6 +173,16 @@ $("btn-save").addEventListener("click", () => {
   if (game === null) return;
   const data = { game: game.toJSON(), spirit: exportSpiritMemory(), savedAt: Date.now() };
   localStorage.setItem("omnicard-save", JSON.stringify(data));
+  render();
+});
+$("btn-daily").addEventListener("click", () => {
+  if (game != null && game.status === "in_progress") {
+    try {
+      game.dailyQuests(new Date().getDate());
+    } catch {
+      /* 重複領取忽略 */
+    }
+  }
   render();
 });
 $("btn-load").addEventListener("click", () => {

@@ -15,6 +15,8 @@ describe("RWD game UI (game/ui)", () => {
     expect(html).toContain("<dialog");
     expect(html).toContain('id="btn-save"');
     expect(html).toContain('id="btn-load"');
+    expect(html).toContain('id="btn-daily"');
+    expect(html).toContain('id="quests"');
   });
 
   it("styles.css is mobile-first RWD with accessibility hooks", () => {
@@ -39,6 +41,8 @@ describe("RWD game UI (game/ui)", () => {
     expect(js).toContain("localStorage");
     expect(js).toContain("OmniCardGame.fromJSON");
     expect(js).toContain("loadSpiritMemory");
+    expect(js).toContain("dailyQuests");
+    expect(js).toContain("availableQuests");
   });
 
   it("tsconfig.ui.json compiles library + game sources for the browser", () => {

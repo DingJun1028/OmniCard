@@ -1,3 +1,6 @@
+## v1.68.0
+- UI 任務面板：「每日任務」領取 + 可完成任務列表（availableQuests/completeQuest/dailyQuests）；UI smoke 測試更新
+
 ## v1.67.0
 - UI 存檔/讀檔：localStorage 存專局（toJSON/fromJSON）與精靈記憶（export/loadSpiritMemory）；UI smoke 測試更新
 
