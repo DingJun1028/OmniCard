@@ -1,3 +1,6 @@
+## v1.71.0
+- UI 出征面板：列出 EXP-01…06、進行中進度、選卡出征（availableExpeditions/startExpedition）；UI smoke 更新
+
 ## v1.70.0
 - UI 英雄養成面板：等級/EXP/陣營勝場/徽章、天賦升級（buyTalent）、聖物裝備+升級（equipRelic/upgradeRelic）、職業（chooseClass）；UI smoke 更新
 

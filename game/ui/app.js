@@ -19,6 +19,7 @@ const els = {
   shop: $("shop"),
   collection: $("collection"),
   heroPanel: $("hero-panel"),
+  expeditionPanel: $("expedition-panel"),
   dialog: $("faction-dialog"),
   factionGrid: $("faction-grid")
 };
@@ -215,6 +216,34 @@ function renderHero() {
   }
 }
 
+function renderExpedition() {
+  els.expeditionPanel.hidden = false;
+  els.expeditionPanel.innerHTML = "";
+  const active = game.expedition;
+  const head = document.createElement("p");
+  head.textContent = active !== null ? `進行中：${active.id}（剩 ${active.turnsLeft} 回合，卡牌 ${active.cardId}）` : "尚無進行中出征";
+  els.expeditionPanel.appendChild(head);
+  const owned = game.collectionCards;
+  for (const def of game.availableExpeditions()) {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.textContent = `${def.id} ${def.name}（${def.turns} 回合・門檻 ${def.requiredRank}）`;
+    btn.disabled = active !== null || owned.length === 0;
+    btn.addEventListener("click", () => {
+      const cardId = owned.find((id) => game.proficiencyOf(id).level >= def.requiredRank) ?? owned[0];
+      if (cardId !== undefined) {
+        try {
+          game.startExpedition(def.id, cardId);
+        } catch {
+          /* 門檻不足時忽略 */
+        }
+      }
+      render();
+    });
+    els.expeditionPanel.appendChild(btn);
+  }
+}
+
 for (const f of FACTIONS) {
   const btn = document.createElement("button");
   btn.type = "button";
@@ -241,6 +270,7 @@ $("btn-gacha").addEventListener("click", () => { if (game != null) { try { game.
 $("btn-shop").addEventListener("click", () => { if (game != null) renderShop(); });
 $("btn-collection").addEventListener("click", () => { if (game != null) renderCollection(); });
 $("btn-hero").addEventListener("click", () => { if (game != null) renderHero(); });
+$("btn-expedition").addEventListener("click", () => { if (game != null) renderExpedition(); });
 $("btn-save").addEventListener("click", () => {
   if (game === null) return;
   const data = { game: game.toJSON(), spirit: exportSpiritMemory(), savedAt: Date.now() };
