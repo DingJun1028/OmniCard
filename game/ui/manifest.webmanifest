@@ -1,0 +1,20 @@
+{
+  "name": "萬能卡牌 OmniCard",
+  "short_name": "OmniCard",
+  "description": "集散式卡牌收藏對戰遊戲：碎片合成、十連抽、十大陣營、精靈自學引導。",
+  "lang": "zh-Hant",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#0f1420",
+  "theme_color": "#1a2233",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

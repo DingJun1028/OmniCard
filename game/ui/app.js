@@ -304,3 +304,9 @@ $("btn-load").addEventListener("click", () => {
 if (els.dialog.showModal) {
   els.dialog.showModal();
 }
+
+if ("serviceWorker" in navigator) {
+  navigator.serviceWorker.register("./sw.js").catch(() => {
+    /*離線不可用時忽略*/
+  });
+}

@@ -1,3 +1,6 @@
+## v1.72.0
+- UI PWA 化：manifest.webmanifest（standalone 可安裝）+ icon.svg + sw.js（離線快取，內核預存 core 與 dist 動態快取）；UI smoke +1
+
 ## v1.71.0
 - UI 出征面板：列出 EXP-01…06、進行中進度、選卡出征（availableExpeditions/startExpedition）；UI smoke 更新
 

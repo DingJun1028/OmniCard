@@ -23,6 +23,8 @@ describe("RWD game UI (game/ui)", () => {
     expect(html).toContain('id="hero-panel"');
     expect(html).toContain('id="btn-expedition"');
     expect(html).toContain('id="expedition-panel"');
+    expect(html).toContain('rel="manifest"');
+    expect(html).toContain('name="theme-color"');
   });
 
   it("styles.css is mobile-first RWD with accessibility hooks", () => {
@@ -58,6 +60,19 @@ describe("RWD game UI (game/ui)", () => {
     expect(js).toContain("chooseClass");
     expect(js).toContain("availableExpeditions");
     expect(js).toContain("startExpedition");
+    expect(js).toContain("serviceWorker");
+  });
+
+  it("PWA assets exist and service worker caches core + runtime assets", () => {
+    const manifest = JSON.parse(ui("manifest.webmanifest")) as { display: string; start_url: string; icons: unknown[] };
+    expect(manifest.display).toBe("standalone");
+    expect(manifest.start_url).toBe("./index.html");
+    expect(manifest.icons.length).toBeGreaterThan(0);
+    const sw = ui("sw.js");
+    expect(sw).toContain("addEventListener(\"install\"");
+    expect(sw).toContain("addEventListener(\"fetch\"");
+    expect(sw).toContain("cache.addAll");
+    expect(ui("icon.svg")).toContain("<svg");
   });
 
   it("tsconfig.ui.json compiles library + game sources for the browser", () => {
