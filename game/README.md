@@ -106,7 +106,7 @@ DC03 追加（v1.2.0）：DC03-011 程式介面·API（青｜普通｜神器｜d
 
 ## RWD 遊戲介面（game/ui）
 
-靜態單頁 UI：`index.html` + `styles.css`（mobile-first、斷點 720/1100px、深澺色主題、漸入式 44px 觸控目標、鍵盤焦點可見、prefers-reduced-motion）+ `app.js`（ES module 直連編譯後引擎）。本地預覽：`npm run build:ui` 後以任意靜態伺服器開啟 `game/ui/index.html`。功能：選陣營開局、點卡出牌、最佳出牌提示、精靈引導、自動出牌、攻擊、十連抽、商店購買。測試：`game/tests/ui-smoke.test.ts`。
+靜態單頁 UI：`index.html` + `styles.css`（mobile-first、斷點 720/1100px、深澺色主題、漸入式 44px 觸控目標、鍵盤焦點可見、prefers-reduced-motion）+ `app.js`（ES module 直連編譯後引擎）。本地預覽：`npm run build:ui` 後以任意靜態伺服器開啟 `game/ui/index.html`。功能：選陣營開局、點卡出牌、最佳出牌提示、精靈引導、自動出牌、攻擊、十連抽、商店購買、存檔/讀檔（localStorage + 精靈記憶）。測試：`game/tests/ui-smoke.test.ts`。
 
 
 ## 基礎牌 BASIC 與出征 EXP

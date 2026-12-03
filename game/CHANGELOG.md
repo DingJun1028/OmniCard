@@ -1,3 +1,6 @@
+## v1.67.0
+- UI 存檔/讀檔：localStorage 存專局（toJSON/fromJSON）與精靈記憶（export/loadSpiritMemory）；UI smoke 測試更新
+
 ## v1.66.0
 - 新增 RWD 遊戲介面 `game/ui/`（mobile-first + 720/1100px 斷點、深淺色、漸入式觸控目標、focus-visible、prefers-reduced-motion）；app.js 驅動 engine 與精靈：出牌/最佳提示/引導/自動出牌/攻擊/十連抽/商店；新增 `build:ui` 腳本與 UI smoke 測試 +4
 

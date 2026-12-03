@@ -1,7 +1,7 @@
 import { OmniCardGame } from "./dist/game/src/engine.js";
 import { FACTIONS, findFaction } from "./dist/game/src/factions.js";
 import { findCardDefAny } from "./dist/game/src/deck.js";
-import { suggestBestPlay, spiritGuide, autoPlayTurn } from "./dist/game/src/omni-spirit.js";
+import { suggestBestPlay, spiritGuide, autoPlayTurn, exportSpiritMemory, loadSpiritMemory } from "./dist/game/src/omni-spirit.js";
 
 const $ = (id) => document.getElementById(id);
 const els = {
@@ -151,6 +151,25 @@ $("btn-guide").addEventListener("click", () => render());
 $("btn-auto").addEventListener("click", () => { if (game?.status === "in_progress") { autoPlayTurn(game); } render(); });
 $("btn-gacha").addEventListener("click", () => { if (game != null) { try { game.gachaPull(1); } catch { /* 金幣不足 */ } } render(); });
 $("btn-shop").addEventListener("click", () => { if (game != null) renderShop(); });
+$("btn-save").addEventListener("click", () => {
+  if (game === null) return;
+  const data = { game: game.toJSON(), spirit: exportSpiritMemory(), savedAt: Date.now() };
+  localStorage.setItem("omnicard-save", JSON.stringify(data));
+  render();
+});
+$("btn-load").addEventListener("click", () => {
+  const raw = localStorage.getItem("omnicard-save");
+  if (raw === null || game === null) return;
+  try {
+    const data = JSON.parse(raw) as { game: Record<string, unknown>; spirit: string };
+    game = OmniCardGame.fromJSON(data.game);
+    loadSpiritMemory(data.spirit);
+    hintedCard = null;
+    render();
+  } catch {
+    /* 壞檔忽略 */
+  }
+});
 
 if (els.dialog.showModal) {
   els.dialog.showModal();
