@@ -104,6 +104,11 @@ DC03 追加（v1.2.0）：DC03-011 程式介面·API（青｜普通｜神器｜d
 - `monitor.suggestConfig(5)` 自動比較各難度預設勝率；`awakeningLevel` / `awakeningLevelName` 追蹤樣本累積；`toJSON()` / `fromJSON()` 可序列化存檔
 - 測試：`game/tests/growth-analytics.test.ts`；詳情記錄於 `game/design/PLAYTEST-RESULTS.md`
 
+## RWD 遊戲介面（game/ui）
+
+靜態單頁 UI：`index.html` + `styles.css`（mobile-first、斷點 720/1100px、深澺色主題、漸入式 44px 觸控目標、鍵盤焦點可見、prefers-reduced-motion）+ `app.js`（ES module 直連編譯後引擎）。本地預覽：`npm run build:ui` 後以任意靜態伺服器開啟 `game/ui/index.html`。功能：選陣營開局、點卡出牌、最佳出牌提示、精靈引導、自動出牌、攻擊、十連抽、商店購買。測試：`game/tests/ui-smoke.test.ts`。
+
+
 ## 基礎牌 BASIC 與出征 EXP
 
 `game/src/basic-cards.ts` 收錄 BASIC-001…006 六張普通基礎牌（十色輪替）。出征 EXP-01…EXP-06 見 `game/src/expedition.ts`，EXP-06「覺醒審判」為最高熟練度門檷，獎勵 DC06-004。

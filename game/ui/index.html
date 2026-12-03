@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <meta name="description" content="萬能卡牌 OmniCard — RWD 響應式卡牌對戰介面">
+  <title>萬能卡牌 OmniCard</title>
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">跳到主內容</a>
+  <header class="app-header">
+    <h1 class="app-title">萬能卡牌 <span lang="en">OmniCard</span></h1>
+    <ul class="status-chips" id="status-chips" aria-live="polite"></ul>
+  </header>
+
+  <main class="layout" id="main">
+    <section class="panel board" aria-label="對戰場">
+      <div class="banner" id="banner" hidden></div>
+      <div class="board-info" id="board-info"></div>
+      <div class="controls" role="group" aria-label="操作">
+        <button type="button" id="btn-turn">開始回合</button>
+        <button type="button" id="btn-hint">最佳出牌</button>
+        <button type="button" id="btn-guide">精靈引導</button>
+        <button type="button" id="btn-auto">自動出牌</button>
+        <button type="button" id="btn-attack">攻擊敵人</button>
+        <button type="button" id="btn-end">結束回合</button>
+      </div>
+      <div class="controls" role="group" aria-label="經濟">
+        <button type="button" id="btn-gacha">十連抽</button>
+        <button type="button" id="btn-shop">商店</button>
+      </div>
+      <div class="shop" id="shop" hidden></div>
+    </section>
+
+    <section class="panel hand-panel" aria-label="手牌">
+      <h2 class="panel-title">手牌 <span id="hand-count"></span></h2>
+      <div class="hand" id="hand"></div>
+    </section>
+
+    <aside class="panel side" aria-label="精靈與紀錄">
+      <h2 class="panel-title">精靈引導</h2>
+      <ul class="hints" id="hints"></ul>
+      <h2 class="panel-title">對戰紀錄</h2>
+      <ol class="log" id="log" aria-live="polite"></ol>
+    </aside>
+  </main>
+
+  <dialog class="faction-dialog" id="faction-dialog" aria-label="選擇陣營">
+    <form method="dialog">
+      <h2 class="panel-title">選擇你的陣營（精靈將化身為該陣營主神）</h2>
+      <div class="faction-grid" id="faction-grid"></div>
+    </form>
+  </dialog>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>

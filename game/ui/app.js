@@ -1,0 +1,157 @@
+import { OmniCardGame } from "./dist/game/src/engine.js";
+import { FACTIONS, findFaction } from "./dist/game/src/factions.js";
+import { findCardDefAny } from "./dist/game/src/deck.js";
+import { suggestBestPlay, spiritGuide, autoPlayTurn } from "./dist/game/src/omni-spirit.js";
+
+const $ = (id) => document.getElementById(id);
+const els = {
+  chips: $("status-chips"),
+  banner: $("banner"),
+  board: $("board-info"),
+  hand: $("hand"),
+  handCount: $("hand-count"),
+  hints: $("hints"),
+  log: $("log"),
+  shop: $("shop"),
+  dialog: $("faction-dialog"),
+  factionGrid: $("faction-grid")
+};
+
+let game = null;
+let hintedCard = null;
+
+function pathOf(cardId) {
+  const def = findCardDefAny(cardId);
+  if (def === undefined) return [1];
+  const second = def.choices.find((c) => c.parentSequence === 1);
+  return second !== undefined ? [1, second.sequence] : [1];
+}
+
+function newGame(factionColor) {
+  game = new OmniCardGame({ handSize: 4, deckSize: 12, deckSeed: Date.now() % 100000, startingMana: 3, currency: 500 });
+  game.chooseFaction(factionColor);
+  game.completeQuest("NEWBIE-001");
+  game.startTurn();
+  render();
+}
+
+function render() {
+  if (game === null) return;
+  const s = game.snapshot();
+  els.chips.innerHTML = "";
+  const chips = [
+    `回合 ${s.turn}`,
+    `階段 ${s.phase}`,
+    `HP ${s.hp}`,
+    `敵 HP ${s.enemyHp}`,
+    `護甲 ${s.armor}`,
+    `法力 ${s.mana}`,
+    `貨幣 ${s.currency}`,
+    `場地 ${s.fieldColor}`
+  ];
+  for (const c of chips) {
+    const li = document.createElement("li");
+    li.textContent = c;
+    els.chips.appendChild(li);
+  }
+  els.banner.hidden = s.status === "in_progress";
+  els.banner.className = "banner " + s.status;
+  els.banner.textContent = s.status === "won" ? "勝利！" : s.status === "lost" ? "落敗…" : "";
+  els.board.innerHTML = "";
+  for (const stat of [`敵方封鎖 ${s.enemyEmbargoed}`, `失衡 ${s.imbalance.toFixed(2)}`, `牌庫 ${s.deckCount}`, `棄牌 ${s.discardCount}`]) {
+    const div = document.createElement("div");
+    div.className = "stat";
+    div.textContent = stat;
+    els.board.appendChild(div);
+  }
+  els.hand.innerHTML = "";
+  els.handCount.textContent = `(${s.hand.length})`;
+  for (const cardId of s.hand) {
+    const def = findCardDefAny(cardId);
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "card" + (def !== undefined && def.cost > s.mana ? " unaffordable" : "") + (hintedCard === cardId ? " hint" : "");
+    const name = document.createElement("span");
+    name.className = "name";
+    name.textContent = def?.name ?? cardId;
+    const meta = document.createElement("span");
+    meta.className = "meta";
+    meta.textContent = `${def?.color ?? "無"}・${def?.rarity ?? "普通"}・${def?.category ?? ""}`;
+    const cost = document.createElement("span");
+    cost.className = "cost";
+    cost.textContent = `法力 ${def?.cost ?? "?"}`;
+    btn.append(name, meta, cost);
+    btn.addEventListener("click", () => {
+      try {
+        game.playCard(cardId, pathOf(cardId));
+      } catch {
+        /* 無法出牌時忽略 */
+      }
+      hintedCard = null;
+      render();
+    });
+    els.hand.appendChild(btn);
+  }
+  els.hints.innerHTML = "";
+  for (const h of spiritGuide(game)) {
+    const li = document.createElement("li");
+    li.textContent = h;
+    els.hints.appendChild(li);
+  }
+  els.log.innerHTML = "";
+  for (const line of s.log.slice(-30)) {
+    const li = document.createElement("li");
+    li.textContent = line;
+    els.log.appendChild(li);
+  }
+  els.log.scrollTop = els.log.scrollHeight;
+}
+
+function renderShop() {
+  els.shop.hidden = false;
+  els.shop.innerHTML = "";
+  for (const cardId of game.shopCards) {
+    const def = findCardDefAny(cardId);
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.textContent = `${def?.name ?? cardId}（${cardId}）`;
+    btn.addEventListener("click", () => {
+      try {
+        game.buyCard(cardId);
+      } catch {
+        /* 金幣不足時忽略 */
+      }
+      render();
+    });
+    els.shop.appendChild(btn);
+  }
+}
+
+for (const f of FACTIONS) {
+  const btn = document.createElement("button");
+  btn.type = "button";
+  btn.style.setProperty("--faction-color", f.color);
+  btn.textContent = `${f.color}・${f.name}`;
+  btn.addEventListener("click", () => {
+    els.dialog.close();
+    newGame(f.color);
+  });
+  els.factionGrid.appendChild(btn);
+}
+
+$("btn-turn").addEventListener("click", () => { if (game?.status === "in_progress") { try { game.startTurn(); } catch { /* 已在回合中 */ } } render(); });
+$("btn-end").addEventListener("click", () => { if (game?.status === "in_progress") { game.endTurn(); if (game.status === "in_progress") { try { game.startTurn(); } catch { /* ignore */ } } } render(); });
+$("btn-attack").addEventListener("click", () => { if (game?.status === "in_progress") { try { game.attackEnemy(game.snapshot().enemyHp); } catch { /* ignore */ } } render(); });
+$("btn-hint").addEventListener("click", () => {
+  const sug = game != null ? suggestBestPlay(game) : null;
+  hintedCard = sug?.cardId ?? null;
+  render();
+});
+$("btn-guide").addEventListener("click", () => render());
+$("btn-auto").addEventListener("click", () => { if (game?.status === "in_progress") { autoPlayTurn(game); } render(); });
+$("btn-gacha").addEventListener("click", () => { if (game != null) { try { game.gachaPull(1); } catch { /* 金幣不足 */ } } render(); });
+$("btn-shop").addEventListener("click", () => { if (game != null) renderShop(); });
+
+if (els.dialog.showModal) {
+  els.dialog.showModal();
+}

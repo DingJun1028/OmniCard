@@ -1,0 +1,45 @@
+import { describe, expect, it } from "vitest";
+import fs from "node:fs";
+
+const ui = (name: string): string => fs.readFileSync(new URL(`../ui/${name}`, import.meta.url), "utf8");
+
+describe("RWD game UI (game/ui)", () => {
+  it("index.html follows responsive + a11y best practices", () => {
+    const html = ui("index.html");
+    expect(html).toContain('name="viewport"');
+    expect(html).toContain('lang="zh-Hant"');
+    expect(html).toContain("./styles.css");
+    expect(html).toContain('type="module" src="./app.js"');
+    expect(html).toContain("skip-link");
+    expect(html).toContain("<main");
+    expect(html).toContain("<dialog");
+  });
+
+  it("styles.css is mobile-first RWD with accessibility hooks", () => {
+    const css = ui("styles.css");
+    expect(css).toContain("@media (min-width: 720px)");
+    expect(css).toContain("@media (min-width: 1100px)");
+    expect(css).toContain("clamp(");
+    expect(css).toContain("scroll-snap-type");
+    expect(css).toContain("prefers-reduced-motion");
+    expect(css).toContain("prefers-color-scheme");
+    expect(css).toContain(":focus-visible");
+    expect(css).toContain("min-height: 44px");
+  });
+
+  it("app.js drives the engine and spirit from the compiled UI bundle", () => {
+    const js = ui("app.js");
+    expect(js).toContain("./dist/game/src/engine.js");
+    expect(js).toContain("./dist/game/src/omni-spirit.js");
+    expect(js).toContain("suggestBestPlay");
+    expect(js).toContain("spiritGuide");
+    expect(js).toContain("autoPlayTurn");
+  });
+
+  it("tsconfig.ui.json compiles library + game sources for the browser", () => {
+    const cfg = JSON.parse(fs.readFileSync(new URL("../../tsconfig.ui.json", import.meta.url), "utf8"));
+    expect(cfg.compilerOptions.module).toBe("ES2022");
+    expect(cfg.compilerOptions.outDir).toBe("game/ui/dist");
+    expect(cfg.include).toContain("game/src/**/*.ts");
+  });
+});

@@ -1,6 +1,6 @@
 {
   "name": "@junaikey/choice-gate",
-  "version": "1.65.0",
+  "version": "1.66.0",
   "description": "Typed choice gate IDs, choice trees, validation, cycle detection, git-compatible diffs and GitHub reporting for TCG, dialogue trees, timelines and workflow systems.",
   "type": "module",
   "license": "MIT",
@@ -26,7 +26,8 @@
     "build": "tsc -p tsconfig.json",
     "check:lockfile": "node scripts/check-lockfile.mjs",
     "check:npmrc": "node scripts/check-npmrc.mjs",
-    "check:version": "node scripts/check-release-version.mjs"
+    "check:version": "node scripts/check-release-version.mjs",
+    "build:ui": "tsc -p tsconfig.ui.json"
   },
   "dependencies": {
     "@sinclair/typebox": "^0.34.19",
