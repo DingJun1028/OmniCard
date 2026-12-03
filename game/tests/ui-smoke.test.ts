@@ -19,6 +19,8 @@ describe("RWD game UI (game/ui)", () => {
     expect(html).toContain('id="quests"');
     expect(html).toContain('id="btn-collection"');
     expect(html).toContain('id="collection"');
+    expect(html).toContain('id="btn-hero"');
+    expect(html).toContain('id="hero-panel"');
   });
 
   it("styles.css is mobile-first RWD with accessibility hooks", () => {
@@ -48,6 +50,10 @@ describe("RWD game UI (game/ui)", () => {
     expect(js).toContain("synthesizeCard");
     expect(js).toContain("proficiencyRank");
     expect(js).toContain("ALL_CARDS");
+    expect(js).toContain("buyTalent");
+    expect(js).toContain("equipRelic");
+    expect(js).toContain("upgradeRelic");
+    expect(js).toContain("chooseClass");
   });
 
   it("tsconfig.ui.json compiles library + game sources for the browser", () => {

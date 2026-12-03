@@ -2,6 +2,9 @@ import { OmniCardGame } from "./dist/game/src/engine.js";
 import { FACTIONS, findFaction } from "./dist/game/src/factions.js";
 import { ALL_CARDS, findCardDefAny } from "./dist/game/src/deck.js";
 import { suggestBestPlay, spiritGuide, autoPlayTurn, exportSpiritMemory, loadSpiritMemory } from "./dist/game/src/omni-spirit.js";
+import { TALENTS } from "./dist/game/src/talents.js";
+import { RELICS } from "./dist/game/src/relics.js";
+import { HERO_CLASSES } from "./dist/game/src/classes.js";
 
 const $ = (id) => document.getElementById(id);
 const els = {
@@ -15,6 +18,7 @@ const els = {
   log: $("log"),
   shop: $("shop"),
   collection: $("collection"),
+  heroPanel: $("hero-panel"),
   dialog: $("faction-dialog"),
   factionGrid: $("faction-grid")
 };
@@ -175,6 +179,42 @@ function renderCollection() {
   }
 }
 
+function renderHero() {
+  els.heroPanel.hidden = false;
+  els.heroPanel.innerHTML = "";
+  const s = game.snapshot();
+  const p = game.heroProgress;
+  const head = document.createElement("p");
+  head.textContent = `英雄 Lv.${p.level}（EXP ${p.exp}/${p.next ?? "MAX"}）・職業 ${s.heroClass ?? "未選"}・陣營 ${s.faction ?? "未選"}・陣營勝場 ${s.factionWins}・徽章 ${s.badges.length}`;
+  els.heroPanel.appendChild(head);
+  const mkBtn = (label, fn) => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.textContent = label;
+    b.addEventListener("click", () => {
+      try {
+        fn();
+      } catch {
+        /* 花費不足時忽略 */
+      }
+      render();
+    });
+    els.heroPanel.appendChild(b);
+  };
+  for (const t of TALENTS) {
+    mkBtn(`天賦 ${t.name}（現級 ${game.talentRanks.get(t.id) ?? 0}）`, () => game.buyTalent(t.id));
+  }
+  for (const r of RELICS) {
+    mkBtn(`聖物 ${r.name}（裝備/升級）`, () => {
+      game.equipRelic(r.id);
+      game.upgradeRelic(r.slot);
+    });
+  }
+  for (const c of HERO_CLASSES) {
+    mkBtn(`職業 ${c.name}`, () => game.chooseClass(c.id));
+  }
+}
+
 for (const f of FACTIONS) {
   const btn = document.createElement("button");
   btn.type = "button";
@@ -200,6 +240,7 @@ $("btn-auto").addEventListener("click", () => { if (game?.status === "in_progres
 $("btn-gacha").addEventListener("click", () => { if (game != null) { try { game.gachaPull(1); } catch { /* 金幣不足 */ } } render(); });
 $("btn-shop").addEventListener("click", () => { if (game != null) renderShop(); });
 $("btn-collection").addEventListener("click", () => { if (game != null) renderCollection(); });
+$("btn-hero").addEventListener("click", () => { if (game != null) renderHero(); });
 $("btn-save").addEventListener("click", () => {
   if (game === null) return;
   const data = { game: game.toJSON(), spirit: exportSpiritMemory(), savedAt: Date.now() };

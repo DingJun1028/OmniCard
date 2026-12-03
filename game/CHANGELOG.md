@@ -1,3 +1,6 @@
+## v1.70.0
+- UI 英雄養成面板：等級/EXP/陣營勝場/徽章、天賦升級（buyTalent）、聖物裝備+升級（equipRelic/upgradeRelic）、職業（chooseClass）；UI smoke 更新
+
 ## v1.69.0
 - UI 收藏圖鑑：列出全卡池、擁有狀態、熟練度頭銷與未擁有卡碎片合成（synthesizeCard）；UI smoke 測試更新
 
