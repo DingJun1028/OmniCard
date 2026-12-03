@@ -1,6 +1,6 @@
 import { OmniCardGame } from "./dist/game/src/engine.js";
 import { FACTIONS, findFaction } from "./dist/game/src/factions.js";
-import { findCardDefAny } from "./dist/game/src/deck.js";
+import { ALL_CARDS, findCardDefAny } from "./dist/game/src/deck.js";
 import { suggestBestPlay, spiritGuide, autoPlayTurn, exportSpiritMemory, loadSpiritMemory } from "./dist/game/src/omni-spirit.js";
 
 const $ = (id) => document.getElementById(id);
@@ -14,6 +14,7 @@ const els = {
   quests: $("quests"),
   log: $("log"),
   shop: $("shop"),
+  collection: $("collection"),
   dialog: $("faction-dialog"),
   factionGrid: $("faction-grid")
 };
@@ -145,6 +146,35 @@ function renderShop() {
   }
 }
 
+function renderCollection() {
+  els.collection.hidden = false;
+  els.collection.innerHTML = "";
+  const owned = new Set(game.snapshot().collection);
+  const head = document.createElement("p");
+  head.textContent = `收藏 ${owned.size}/${ALL_CARDS.length} ・ 碎片 ${game.snapshot().shards}`;
+  els.collection.appendChild(head);
+  for (const def of ALL_CARDS) {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    const isOwned = owned.has(def.cardId);
+    const rank = isOwned ? game.proficiencyRank(def.cardId) : "未擁有";
+    btn.textContent = `${def.name}（${def.cardId}）${def.rarity ?? "普通"}・${rank}`;
+    if (!isOwned) {
+      btn.addEventListener("click", () => {
+        try {
+          game.synthesizeCard(def.cardId);
+        } catch {
+          /* 碎片不足時忽略 */
+        }
+        render();
+      });
+    } else {
+      btn.disabled = true;
+    }
+    els.collection.appendChild(btn);
+  }
+}
+
 for (const f of FACTIONS) {
   const btn = document.createElement("button");
   btn.type = "button";
@@ -169,6 +199,7 @@ $("btn-guide").addEventListener("click", () => render());
 $("btn-auto").addEventListener("click", () => { if (game?.status === "in_progress") { autoPlayTurn(game); } render(); });
 $("btn-gacha").addEventListener("click", () => { if (game != null) { try { game.gachaPull(1); } catch { /* 金幣不足 */ } } render(); });
 $("btn-shop").addEventListener("click", () => { if (game != null) renderShop(); });
+$("btn-collection").addEventListener("click", () => { if (game != null) renderCollection(); });
 $("btn-save").addEventListener("click", () => {
   if (game === null) return;
   const data = { game: game.toJSON(), spirit: exportSpiritMemory(), savedAt: Date.now() };

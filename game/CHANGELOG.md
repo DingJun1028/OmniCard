@@ -1,3 +1,6 @@
+## v1.69.0
+- UI 收藏圖鑑：列出全卡池、擁有狀態、熟練度頭銷與未擁有卡碎片合成（synthesizeCard）；UI smoke 測試更新
+
 ## v1.68.0
 - UI 任務面板：「每日任務」領取 + 可完成任務列表（availableQuests/completeQuest/dailyQuests）；UI smoke 測試更新
 
