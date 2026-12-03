@@ -104,6 +104,11 @@ DC03 追加（v1.2.0）：DC03-011 程式介面·API（青｜普通｜神器｜d
 - `monitor.suggestConfig(5)` 自動比較各難度預設勝率；`awakeningLevel` / `awakeningLevelName` 追蹤樣本累積；`toJSON()` / `fromJSON()` 可序列化存檔
 - 測試：`game/tests/growth-analytics.test.ts`；詳情記錄於 `game/design/PLAYTEST-RESULTS.md`
 
+## 基礎牌 BASIC 與出征 EXP
+
+`game/src/basic-cards.ts` 收錄 BASIC-001…006 六張普通基礎牌（十色輪替）。出征 EXP-01…EXP-06 見 `game/src/expedition.ts`，EXP-06「覺醒審判」為最高熟練度門檷，獎勵 DC06-004。
+
+
 ## DC04 卡池：深淸系列（四張）
 
 `game/src/dc04-cards.ts` 收錄 4 張：DC04-001 深淸凝視（黑）、DC04-002 深淸低語（紫）、DC04-003 深淸壁壘（藍）、DC04-004 深淸領主（黑，雙選擇）。已註冊到 `ALL_CARDS`。測試：`game/tests/dc04.test.ts`。
