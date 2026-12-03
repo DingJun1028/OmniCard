@@ -25,6 +25,8 @@ describe("RWD game UI (game/ui)", () => {
     expect(html).toContain('id="expedition-panel"');
     expect(html).toContain('rel="manifest"');
     expect(html).toContain('name="theme-color"');
+    expect(html).toContain('id="difficulty-group"');
+    expect(html).toContain('data-difficulty="nightmare"');
   });
 
   it("styles.css is mobile-first RWD with accessibility hooks", () => {
@@ -61,6 +63,7 @@ describe("RWD game UI (game/ui)", () => {
     expect(js).toContain("availableExpeditions");
     expect(js).toContain("startExpedition");
     expect(js).toContain("serviceWorker");
+    expect(js).toContain("difficulty");
   });
 
   it("PWA assets exist and service worker caches core + runtime assets", () => {

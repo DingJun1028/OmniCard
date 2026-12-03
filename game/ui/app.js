@@ -1,6 +1,7 @@
 import { OmniCardGame } from "./dist/game/src/engine.js";
 import { FACTIONS, findFaction } from "./dist/game/src/factions.js";
 import { ALL_CARDS, findCardDefAny } from "./dist/game/src/deck.js";
+import type { Difficulty } from "./dist/game/src/config.js";
 import { suggestBestPlay, spiritGuide, autoPlayTurn, exportSpiritMemory, loadSpiritMemory } from "./dist/game/src/omni-spirit.js";
 import { TALENTS } from "./dist/game/src/talents.js";
 import { RELICS } from "./dist/game/src/relics.js";
@@ -26,6 +27,7 @@ const els = {
 
 let game = null;
 let hintedCard = null;
+let difficulty: Difficulty = "normal";
 
 function pathOf(cardId) {
   const def = findCardDefAny(cardId);
@@ -35,7 +37,7 @@ function pathOf(cardId) {
 }
 
 function newGame(factionColor) {
-  game = new OmniCardGame({ handSize: 4, deckSize: 12, deckSeed: Date.now() % 100000, startingMana: 3, currency: 500 });
+  game = new OmniCardGame({ handSize: 4, deckSize: 12, deckSeed: Date.now() % 100000, startingMana: 3, currency: 500, difficulty });
   game.chooseFaction(factionColor);
   game.completeQuest("NEWBIE-001");
   game.startTurn();
@@ -242,6 +244,16 @@ function renderExpedition() {
     });
     els.expeditionPanel.appendChild(btn);
   }
+}
+
+for (const btn of document.querySelectorAll<HTMLButtonElement>("#difficulty-group button")) {
+  btn.addEventListener("click", () => {
+    difficulty = btn.dataset.difficulty as Difficulty;
+    for (const b of document.querySelectorAll<HTMLButtonElement>("#difficulty-group button")) {
+      b.classList.toggle("primary", b === btn);
+      b.setAttribute("aria-checked", String(b === btn));
+    }
+  });
 }
 
 for (const f of FACTIONS) {

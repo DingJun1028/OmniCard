@@ -1,3 +1,6 @@
+## v1.73.0
+- UI 開局難度選擇（easy/normal/hard/nightmare，實效專選項對入 dialog）；UI smoke 更新
+
 ## v1.72.0
 - UI PWA 化：manifest.webmanifest（standalone 可安裝）+ icon.svg + sw.js（離線快取，內核預存 core 與 dist 動態快取）；UI smoke +1
 
