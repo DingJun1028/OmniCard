@@ -89,7 +89,7 @@ export const DEFAULT_GAME_CONFIG: GameConfig = {
   bankedManaRatio: 0,
   bankedManaCap: 3,
   achievementDamageBonus: 1,
-  resonanceMaxChain: 1,
+  resonanceMaxChain: 3,
   fieldPulseEvery: 999,
   bondPairs: [],
   mirrorIntentThreshold: 999,

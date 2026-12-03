@@ -46,6 +46,6 @@ describe("DC04 card pool (abyss series)", () => {
     expect(game.snapshot().enemyHp).toBe(before - 2);
     game.playCard("DC04-004", [1, 2]);
     expect(game.snapshot().enemyEmbargoed).toBe(1);
-    expect(game.snapshot().enemyHp).toBe(before - 2 - 3 - 3);
+    expect(game.snapshot().enemyHp).toBe(before - 2 - 4 - 4);
   });
 });

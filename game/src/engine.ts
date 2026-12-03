@@ -817,6 +817,9 @@ export class OmniCardGame {
     }
     this.lastColor = def.color ?? null;
     const chainBonus = Math.min(Math.max(this.chainCount - 1, 0), this.config.resonanceMaxChain - 1);
+    if (chainBonus > 0) {
+      this.log.push("共鳴鏈 x" + this.chainCount + "：效果 +" + chainBonus);
+    }
     const evolveBonus = profLevel >= this.config.proficiencyMaxLevel ? 1 : 0;
     let effectiveCost = Math.max(0, def.cost - envDiscount);
     for (const [a, b] of this.config.bondPairs) {
