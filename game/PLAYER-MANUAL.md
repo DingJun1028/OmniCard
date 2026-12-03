@@ -98,6 +98,7 @@ const played = game.playCard("OMNI-001", [1, 2]);  // 選擇 1 → 其子選擇 
   - 成就：集齊 4 張 DC07 卡牌獲得 ACH-DC07-ALL「回聲大成」。
   - 共鳴鏈：預設 `resonanceMaxChain = 3`，同回合連續打出同色卡，第 2 張起效果 +1、上限 +2；設 1 關閉。
   - 精靈評分：`suggestBestPlay` 會把共鳴鏈潛力納入評分（同色連鏈卡 +0.5/鏈）。
+  - 提示行：對局中鏈長 ≥ 2 時 `spiritGuide` 會顯示共鳴鏈提示，提醒同色連打可再加成。
   - 記憶任務加成：每日任務獎勵在陣營與記憶推薦一致時乘 `questMemoryBonusMultiplier`（預設 2 倍，設 1 關閉）；新手任務不適用。
   - 抽卡記憶加成：記憶推薦陣營的法色卡牌在同稀有度抽卡權重 +`gachaMemoryFactionBonus`（預設 0.5，設 0 關閉）。
   - 熟練度記憶加成：打出記憶推薦陣營的法色的卡牌，熟練度 +`proficiencyMemoryColorMultiplier` 倍（預設 2，設 1 關閉）。

@@ -66,4 +66,22 @@ describe("resonance chain", () => {
     expect(sOff?.cardId).toBe("BASIC-001");
     expect(sOn!.score).toBeGreaterThan(sOff!.score);
   });
+
+  it("spiritGuide surfaces the active resonance chain hint", async () => {
+    const { spiritGuide } = await import("../src/omni-spirit.js");
+    const game = new OmniCardGame({
+      handSize: 2,
+      deckSize: 2,
+      deckSeed: 404,
+      startingMana: 9,
+      startingHand: ["BASIC-001", "BASIC-001"],
+      config: { enemyHp: 50, enemyAttackPower: 0, startingHp: 30 }
+    });
+    game.startTurn();
+    game.advancePhase();
+    game.playCard("BASIC-001", [1]);
+    game.playCard("BASIC-001", [1]);
+    const hints = spiritGuide(game);
+    expect(hints.some((h) => h.includes("\u5171\u9cf4\u93c8") && h.includes("x2"))).toBe(true);
+  });
 });

@@ -215,6 +215,10 @@ export function spiritGuide(game: OmniCardGame): string[] {
   } else if (snap.phase === "END") {
     hints.push("END 階段：回合即將結束，可呼叫 endTurn 進入下一回合。");
   }
+  const chain = game.resonanceChain;
+  if (chain.chainCount >= 2 && chain.lastColor !== null) {
+    hints.push("\u5171\u9cf4\u93c8 x" + chain.chainCount + "\uff08\u8272\u5f69 " + chain.lastColor + "\uff09\uff1a\u7e7c\u7e8c\u6253\u51fa\u540c\u8272\u5361\u53ef\u518d +1\u3002");
+  }
   if (snap.enemyEmbargoed >= 3) {
     hints.push(`敵方封終已達 ${snap.enemyEmbargoed} 層（達 4 層直接勝利），把握 lockout_win 卡牌！`);
   }
