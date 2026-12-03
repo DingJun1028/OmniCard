@@ -1,3 +1,6 @@
+## v1.74.0
+- UI 精靈記憶面板：覺醒等級/樣本/勝率/推薦配置可視化，支援記憶匯出/匯入/重置；UI smoke 更新
+
 ## v1.73.0
 - UI 開局難度選擇（easy/normal/hard/nightmare，實效專選項對入 dialog）；UI smoke 更新
 

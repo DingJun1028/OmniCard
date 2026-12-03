@@ -23,6 +23,8 @@ describe("RWD game UI (game/ui)", () => {
     expect(html).toContain('id="hero-panel"');
     expect(html).toContain('id="btn-expedition"');
     expect(html).toContain('id="expedition-panel"');
+    expect(html).toContain('id="btn-memory"');
+    expect(html).toContain('id="memory-panel"');
     expect(html).toContain('rel="manifest"');
     expect(html).toContain('name="theme-color"');
     expect(html).toContain('id="difficulty-group"');
@@ -64,6 +66,9 @@ describe("RWD game UI (game/ui)", () => {
     expect(js).toContain("startExpedition");
     expect(js).toContain("serviceWorker");
     expect(js).toContain("difficulty");
+    expect(js).toContain("spiritMemoryStats");
+    expect(js).toContain("spiritRecommendLoadout");
+    expect(js).toContain("resetSpiritMemory");
   });
 
   it("PWA assets exist and service worker caches core + runtime assets", () => {

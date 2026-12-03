@@ -2,7 +2,7 @@ import { OmniCardGame } from "./dist/game/src/engine.js";
 import { FACTIONS, findFaction } from "./dist/game/src/factions.js";
 import { ALL_CARDS, findCardDefAny } from "./dist/game/src/deck.js";
 import type { Difficulty } from "./dist/game/src/config.js";
-import { suggestBestPlay, spiritGuide, autoPlayTurn, exportSpiritMemory, loadSpiritMemory } from "./dist/game/src/omni-spirit.js";
+import { suggestBestPlay, spiritGuide, autoPlayTurn, exportSpiritMemory, loadSpiritMemory, spiritMemoryStats, spiritRecommendLoadout, resetSpiritMemory } from "./dist/game/src/omni-spirit.js";
 import { TALENTS } from "./dist/game/src/talents.js";
 import { RELICS } from "./dist/game/src/relics.js";
 import { HERO_CLASSES } from "./dist/game/src/classes.js";
@@ -21,6 +21,7 @@ const els = {
   collection: $("collection"),
   heroPanel: $("hero-panel"),
   expeditionPanel: $("expedition-panel"),
+  memoryPanel: $("memory-panel"),
   dialog: $("faction-dialog"),
   factionGrid: $("faction-grid")
 };
@@ -256,6 +257,41 @@ for (const btn of document.querySelectorAll<HTMLButtonElement>("#difficulty-grou
   });
 }
 
+function renderMemory() {
+  els.memoryPanel.hidden = false;
+  els.memoryPanel.innerHTML = "";
+  const stats = spiritMemoryStats();
+  const rec = spiritRecommendLoadout();
+  const head = document.createElement("p");
+  head.textContent = `覺醒等級 ${stats.awakeningLevelName}（Lv.${stats.awakeningLevel}） ・ 樣本 ${stats.sampleCount} ・ 勝率 ${(stats.winRate * 100).toFixed(0)}% ・ 推薦 ${rec !== null ? `${rec.factionId} + ${rec.classId ?? "?"}（勝率 ${(rec.winRate * 100).toFixed(0)}%，平均 ${rec.avgScore.toFixed(1)} 回合）` : "樣本不足"}`;
+  els.memoryPanel.appendChild(head);
+  const exportBtn = document.createElement("button");
+  exportBtn.type = "button";
+  exportBtn.textContent = "匯出記憶";
+  exportBtn.addEventListener("click", () => {
+    localStorage.setItem("omnicard-spirit-memory", exportSpiritMemory());
+    render();
+  });
+  const importBtn = document.createElement("button");
+  importBtn.type = "button";
+  importBtn.textContent = "匯入記憶";
+  importBtn.addEventListener("click", () => {
+    const raw = localStorage.getItem("omnicard-spirit-memory");
+    if (raw !== null) {
+      loadSpiritMemory(raw);
+    }
+    render();
+  });
+  const resetBtn = document.createElement("button");
+  resetBtn.type = "button";
+  resetBtn.textContent = "重置記憶";
+  resetBtn.addEventListener("click", () => {
+    resetSpiritMemory();
+    render();
+  });
+  els.memoryPanel.append(exportBtn, importBtn, resetBtn);
+}
+
 for (const f of FACTIONS) {
   const btn = document.createElement("button");
   btn.type = "button";
@@ -283,6 +319,7 @@ $("btn-shop").addEventListener("click", () => { if (game != null) renderShop(); 
 $("btn-collection").addEventListener("click", () => { if (game != null) renderCollection(); });
 $("btn-hero").addEventListener("click", () => { if (game != null) renderHero(); });
 $("btn-expedition").addEventListener("click", () => { if (game != null) renderExpedition(); });
+$("btn-memory").addEventListener("click", () => { if (game != null) renderMemory(); });
 $("btn-save").addEventListener("click", () => {
   if (game === null) return;
   const data = { game: game.toJSON(), spirit: exportSpiritMemory(), savedAt: Date.now() };
