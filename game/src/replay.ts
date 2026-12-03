@@ -1,7 +1,7 @@
 import {
   createContextDiff,
   renderGitHubSummary,
-  type GitHubSummaryEntry
+  type SummaryEntry
 } from "../../src/index.js";
 import type { OmniCardSnapshot } from "./types.js";
 
@@ -68,15 +68,15 @@ export function replayEntry(
   before: OmniCardSnapshot,
   after: OmniCardSnapshot,
   options?: ReplayEntryOptions
-): GitHubSummaryEntry {
+): SummaryEntry {
   return {
     name,
     status: options?.status ?? "pass",
-    ...(options?.message !== undefined ? { message: options.message } : {}),
+    ...(options?.message !== undefined ? { detail: options.message } : {}),
     diff: diffSnapshots(before, after)
   };
 }
 
-export function renderReplayReport(entries: readonly GitHubSummaryEntry[]): string {
+export function renderReplayReport(entries: readonly SummaryEntry[]): string {
   return renderGitHubSummary(entries);
 }

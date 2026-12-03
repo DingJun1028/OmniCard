@@ -73,8 +73,8 @@ describe("replay report", () => {
       message: "enemyHp changed unexpectedly"
     });
     const report = renderReplayReport([pass, fail]);
-    expect(report).toContain("✅ PASS turn 1 replay");
-    expect(report).toContain("❌ FAIL turn 1 regression");
+    expect(report).toContain("✅ **turn 1 replay** — PASS");
+    expect(report).toContain("❌ **turn 1 regression** — FAIL");
     expect(report).toContain("```diff");
     expect(report).toContain("<details>");
     expect(report).toContain("enemyHp changed unexpectedly");

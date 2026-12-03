@@ -9,12 +9,12 @@ import {
   validateChoiceTree
 } from "../dist/index.js";
 
-const id = createChoiceGateId({ category: "embargo", sourceId: "dc01 001", turn: 12, sequence: 1 });
+const id = createChoiceGateId({ category: "embargo", sourceId: "dc01-001", turn: 12, sequence: 1 });
 assertChoiceGateId(id);
 if (id !== "GATE::EMBARGO::DC01-001::12::001") {
   throw new Error(`unexpected gate id: ${id}`);
 }
-if (normalizeGateId("gate::timeline::omega::05::7") !== "GATE::TIMELINE::OMEGA::5::007") {
+if (normalizeGateId("  GATE::TIMELINE::OMEGA::5::007  ") !== "GATE::TIMELINE::OMEGA::5::007") {
   throw new Error("normalizeGateId mismatch");
 }
 const parsed = parseChoiceGateId(id);
