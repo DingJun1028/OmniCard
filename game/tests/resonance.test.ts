@@ -43,4 +43,27 @@ describe("resonance chain", () => {
     const d2 = hp0 - d1 - game.snapshot().enemyHp;
     expect(d2).toBe(d1);
   });
+
+  it("suggestBestPlay scores chain potential of same-color follow-ups higher", async () => {
+    const { suggestBestPlay } = await import("../src/omni-spirit.js");
+    const mk = (maxChain: number) => {
+      const game = new OmniCardGame({
+        handSize: 2,
+        deckSize: 2,
+        deckSeed: 403,
+        startingMana: 9,
+        startingHand: ["BASIC-001", "BASIC-001"],
+        config: { enemyHp: 50, enemyAttackPower: 0, startingHp: 30, resonanceMaxChain: maxChain }
+      });
+      game.startTurn();
+      game.advancePhase();
+      game.playCard("BASIC-001", [1]);
+      return game;
+    };
+    const sOn = suggestBestPlay(mk(3));
+    const sOff = suggestBestPlay(mk(1));
+    expect(sOn?.cardId).toBe("BASIC-001");
+    expect(sOff?.cardId).toBe("BASIC-001");
+    expect(sOn!.score).toBeGreaterThan(sOff!.score);
+  });
 });

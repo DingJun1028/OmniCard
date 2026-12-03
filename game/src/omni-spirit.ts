@@ -282,7 +282,11 @@ export function suggestBestPlay(game: OmniCardGame): SpiritSuggestion | null {
       continue;
     }
     const { path, score } = bestPathOf(def, colorBonus(cardId), w);
-    const total = score + colorBonus(cardId) * 0.5;
+    const chain = game.resonanceChain;
+    const chainPotential = def.color !== undefined && def.color === chain.lastColor
+      ? Math.min(chain.chainCount, Math.max(game.gameConfig.resonanceMaxChain - 1, 0))
+      : 0;
+    const total = score + colorBonus(cardId) * 0.5 + chainPotential * 0.5;
     if (best === null || total > best.score) {
       best = {
         cardId: def.cardId,

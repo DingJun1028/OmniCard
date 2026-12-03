@@ -365,6 +365,10 @@ export class OmniCardGame {
     return talent;
   }
 
+  get resonanceChain(): { lastColor: string | null; chainCount: number } {
+    return { lastColor: this.lastColor, chainCount: this.chainCount };
+  }
+
   get factionInfo(): FactionDef | null {
     return this.faction;
   }

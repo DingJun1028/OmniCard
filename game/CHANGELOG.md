@@ -1,3 +1,6 @@
+## v1.63.0
+- 精靈出牌評分納入共鳴鏈：新增 engine.resonanceChain 公開讀值，suggestBestPlay 對同色連鏈卡加權（+0.5/鏈）；測試 +1
+
 ## v1.62.0
 - 共鳴鏈預設啟用：resonanceMaxChain 1→3，連續打出同色卡牌時後續卡牌效果 +1/鏈（上限 2），並記錄「共鳴鏈 xN」log；測試 +2（含舊設定關閉回歸）
 
