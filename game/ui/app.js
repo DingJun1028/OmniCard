@@ -29,6 +29,9 @@ const els = {
 let game = null;
 let hintedCard = null;
 let difficulty: Difficulty = "normal";
+let prevHp = null;
+let prevEnemyHp = null;
+let lastPlayedCard = null;
 
 function pathOf(cardId) {
   const def = findCardDefAny(cardId);
@@ -74,13 +77,21 @@ function render() {
     div.textContent = stat;
     els.board.appendChild(div);
   }
+  if (prevEnemyHp !== null && s.enemyHp < prevEnemyHp) {
+    spawnFloater(`-${(prevEnemyHp - s.enemyHp)}`, "damage");
+  }
+  if (prevHp !== null && s.hp > prevHp) {
+    spawnFloater(`+${s.hp - prevHp}`, "heal");
+  }
+  prevHp = s.hp;
+  prevEnemyHp = s.enemyHp;
   els.hand.innerHTML = "";
   els.handCount.textContent = `(${s.hand.length})`;
   for (const cardId of s.hand) {
     const def = findCardDefAny(cardId);
     const btn = document.createElement("button");
     btn.type = "button";
-    btn.className = "card" + (def !== undefined && def.cost > s.mana ? " unaffordable" : "") + (hintedCard === cardId ? " hint" : "");
+    btn.className = "card" + (def !== undefined && def.cost > s.mana ? " unaffordable" : "") + (hintedCard === cardId ? " hint" : "") + (lastPlayedCard === cardId ? " played" : "");
     const name = document.createElement("span");
     name.className = "name";
     name.textContent = def?.name ?? cardId;
@@ -94,6 +105,7 @@ function render() {
     btn.addEventListener("click", () => {
       try {
         game.playCard(cardId, pathOf(cardId));
+        lastPlayedCard = cardId;
       } catch {
         /* 無法出牌時忽略 */
       }
@@ -142,6 +154,14 @@ function render() {
     els.log.appendChild(li);
   }
   els.log.scrollTop = els.log.scrollHeight;
+}
+
+function spawnFloater(text, kind) {
+  const el = document.createElement("span");
+  el.className = "floater " + kind;
+  el.textContent = text;
+  els.board.appendChild(el);
+  el.addEventListener("animationend", () => el.remove());
 }
 
 function renderShop() {

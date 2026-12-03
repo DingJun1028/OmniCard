@@ -1,3 +1,6 @@
+## v1.76.0
+- UI 戰鬥視覺：傷害/治療飄字、出牌動画（遵守 prefers-reduced-motion）；UI smoke 更新
+
 ## v1.75.0
 - UI 任務進度條（questProgress current/target，progress 元件）；UI smoke 更新
 

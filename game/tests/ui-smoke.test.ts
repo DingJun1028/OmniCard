@@ -41,6 +41,9 @@ describe("RWD game UI (game/ui)", () => {
     expect(css).toContain("prefers-color-scheme");
     expect(css).toContain(":focus-visible");
     expect(css).toContain("min-height: 44px");
+    expect(css).toContain("@keyframes float-up");
+    expect(css).toContain("@keyframes card-play");
+    expect(css).toContain(".floater");
   });
 
   it("app.js drives the engine and spirit from the compiled UI bundle", () => {
@@ -71,6 +74,7 @@ describe("RWD game UI (game/ui)", () => {
     expect(js).toContain("spiritMemoryStats");
     expect(js).toContain("spiritRecommendLoadout");
     expect(js).toContain("resetSpiritMemory");
+    expect(js).toContain("spawnFloater");
   });
 
   it("PWA assets exist and service worker caches core + runtime assets", () => {

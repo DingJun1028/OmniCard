@@ -312,6 +312,57 @@ progress {
   border-top: 6px solid var(--faction-color, var(--accent));
 }
 
+@keyframes float-up {
+  from {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  to {
+    opacity: 0;
+    transform: translateY(-2.5rem);
+  }
+}
+
+@keyframes card-play {
+  0% {
+    transform: scale(1);
+  }
+  40% {
+    transform: scale(1.12) rotate(-2deg);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+.floater {
+  position: absolute;
+  left: 50%;
+  top: 30%;
+  transform: translateX(-50%);
+  font-weight: 800;
+  font-size: 1.3em;
+  pointer-events: none;
+  animation: float-up 1.1s ease-out forwards;
+}
+
+.floater.damage {
+  color: var(--danger);
+}
+
+.floater.heal {
+  color: var(--ok);
+}
+
+.card.played {
+  animation: card-play 0.35s ease-out;
+}
+
+.board {
+  position: relative;
+  overflow: hidden;
+}
+
 @media (prefers-reduced-motion: reduce) {
   * {
     scroll-behavior: auto !important;
