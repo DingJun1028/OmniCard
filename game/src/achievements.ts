@@ -18,6 +18,7 @@ export const ACHIEVEMENTS: readonly AchievementDef[] = [
   { id: "ACH-FANG-03", name: "陣營忠誠", description: "以所選陣營色色得 3 場勝利" },
   { id: "ACH-DC06-ALL", name: "巡梪大成", description: "集齊全部 4 張 DC06 巡梪系列卡牌" },
   { id: "ACH-EXP-06", name: "覺醒審判", description: "完成終極覺醒審判 EXP-06" },
+  { id: "ACH-DC07-ALL", name: "回聲大成", description: "集齊全部 4 張 DC07 回聲系列卡牌" },
 ];
 
 export function findAchievement(id: string): AchievementDef | undefined {

@@ -95,6 +95,7 @@ const played = game.playCard("OMNI-001", [1, 2]);  // 選擇 1 → 其子選擇 
   - 成就：集齊 4 張 DC06 卡牌獲得 ACH-DC06-ALL「巡梪大成」（滿足全部成就時自動頒發 ACH-ALL）。
   - EXP-06「覺醒審判」：最高熟練度門檷，8 回合結算，獎勵 1500 萬能幣 + 24 碎片 + DC06-004，並頒發 ACH-EXP-06。
   - DC07 回聲系列：4 張新卡（回聲啟示/寧護回聲/回響結界/永恒回聲），稀有度 普通→貴重，主題 recycle/draw/heal，已自動進抽卡池與巡檢。
+  - 成就：集齊 4 張 DC07 卡牌獲得 ACH-DC07-ALL「回聲大成」。
   - 記憶任務加成：每日任務獎勵在陣營與記憶推薦一致時乘 `questMemoryBonusMultiplier`（預設 2 倍，設 1 關閉）；新手任務不適用。
   - 抽卡記憶加成：記憶推薦陣營的法色卡牌在同稀有度抽卡權重 +`gachaMemoryFactionBonus`（預設 0.5，設 0 關閉）。
   - 熟練度記憶加成：打出記憶推薦陣營的法色的卡牌，熟練度 +`proficiencyMemoryColorMultiplier` 倍（預設 2，設 1 關閉）。

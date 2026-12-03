@@ -42,4 +42,17 @@ describe("DC07 echo card pack", () => {
     expect(played.length).toBeGreaterThan(0);
     expect(game.snapshot().armor).toBeGreaterThanOrEqual(armorBefore + 2);
   });
+
+  it("awards ACH-DC07-ALL when all 4 DC07 cards are collected", () => {
+    const game = new OmniCardGame({
+      handSize: 0,
+      deckSize: 1,
+      deckSeed: 302,
+      currency: 0,
+      collection: ["DC07-001", "DC07-002", "DC07-003", "DC07-004"]
+    });
+    expect(game.snapshot().badges).not.toContain("ACH-DC07-ALL");
+    game.completeQuest("NEWBIE-001");
+    expect(game.snapshot().badges).toContain("ACH-DC07-ALL");
+  });
 });

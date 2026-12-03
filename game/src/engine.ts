@@ -296,6 +296,10 @@ export class OmniCardGame {
     if (dc06Ids.length > 0 && dc06Ids.every((id) => this.collection.includes(id))) {
       this.awardBadge("ACH-DC06-ALL");
     }
+    const dc07Ids = ALL_CARDS.filter((c) => c.cardId.startsWith("DC07-")).map((c) => c.cardId);
+    if (dc07Ids.length > 0 && dc07Ids.every((id) => this.collection.includes(id))) {
+      this.awardBadge("ACH-DC07-ALL");
+    }
   }
 
   get heroProgress(): { level: number; exp: number; next: number | null } {
