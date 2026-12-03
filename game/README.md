@@ -108,6 +108,10 @@ DC03 追加（v1.2.0）：DC03-011 程式介面·API（青｜普通｜神器｜d
 
 `game/src/dc04-cards.ts` 收錄 4 張：DC04-001 深淸凝視（黑）、DC04-002 深淸低語（紫）、DC04-003 深淸壁壘（藍）、DC04-004 深淸領主（黑，雙選擇）。已註冊到 `ALL_CARDS`。測試：`game/tests/dc04.test.ts`。
 
+## DC07 卡池：回聲系列
+
+`game/src/dc07-cards.ts` 收錄 4 張：DC07-001 回聲啟示（黑）、DC07-002 寧護回聲（綠）、DC07-003 回響結界（橙，雙選擇 armor/recycle→draw:2）、DC07-004 永恒回聲（藍，神器）。已註冊到 `ALL_CARDS`（抽卡池、商店、合成自動生效）。測試：`game/tests/dc07.test.ts`。
+
 ## DC06 卡池：巡檢系列（鵬洛審）
 
 `game/src/dc06-cards.ts` 收錄 4 張：DC06-001 巡檢見習（赤）、DC06-002 偏差修正（青）、DC06-003 封印審問（紫，雙選擇 embargo→lockout_win）、DC06-004 永恆覺醒審判（黑聖典）。已註冊到 `ALL_CARDS`（抽卡池、商店、合成自動生效）。測試：`game/tests/dc06.test.ts`。
