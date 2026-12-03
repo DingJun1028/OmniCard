@@ -55,6 +55,8 @@ describe("RWD game UI (game/ui)", () => {
     expect(js).toContain("loadSpiritMemory");
     expect(js).toContain("dailyQuests");
     expect(js).toContain("availableQuests");
+    expect(js).toContain("questProgress");
+    expect(js).toContain('createElement("progress")');
     expect(js).toContain("synthesizeCard");
     expect(js).toContain("proficiencyRank");
     expect(js).toContain("ALL_CARDS");

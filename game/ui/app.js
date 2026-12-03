@@ -117,6 +117,16 @@ function render() {
       render();
     });
     li.appendChild(btn);
+    if (q.condition !== undefined) {
+      const prog = game.questProgress(q.id);
+      if (prog !== null) {
+        const bar = document.createElement("progress");
+        bar.max = prog.target;
+        bar.value = prog.current;
+        bar.textContent = `${prog.current}/${prog.target}`;
+        li.appendChild(bar);
+      }
+    }
     els.quests.appendChild(li);
   }
   els.hints.innerHTML = "";

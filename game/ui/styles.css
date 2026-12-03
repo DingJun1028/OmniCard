@@ -258,6 +258,12 @@ button:focus-visible,
   opacity: 0.55;
 }
 
+progress {
+  width: 100%;
+  height: 0.6rem;
+  margin-top: 0.25rem;
+}
+
 .hints,
 .log {
   margin: 0;
