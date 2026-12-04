@@ -334,6 +334,29 @@ progress {
   font-size: 0.9em;
 }
 
+.gacha-history > p {
+  grid-column: 1 / -1;
+  margin: 0 0 0.5rem;
+  color: var(--muted);
+  font-size: 0.9em;
+}
+
+.gacha-history-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.35rem;
+  grid-column: 1 / -1;
+}
+
+.gacha-history-list li {
+  padding: 0.4rem 0.55rem;
+  border-radius: 0.5rem;
+  background: var(--panel-2);
+  font-size: 0.9em;
+}
+
 .achievement {
   padding: 0.4rem 0.55rem;
   border-radius: 0.5rem;
