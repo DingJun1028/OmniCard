@@ -60,7 +60,7 @@ export const HERO_GOD_CARDS: readonly OmniCardDef[] = [
     rarity: "聖典",
     category: "單位",
     choices: [
-      { sequence: 1, label: "抜劍", effect: "damage:3" },
+      { sequence: 1, label: "拔劍", effect: "damage:3" },
       { sequence: 2, parentSequence: 1, label: "必殺", effect: "damage:2,piercing:1" }
     ]
   },
@@ -85,7 +85,7 @@ export const HERO_GOD_CARDS: readonly OmniCardDef[] = [
     category: "事件",
     choices: [
       { sequence: 1, label: "魅惑", effect: "damage:2,mana_drain:1" },
-      { sequence: 2, parentSequence: 1, label: "奸食", effect: "heal:2" }
+      { sequence: 2, parentSequence: 1, label: "饗食", effect: "heal:2" }
     ]
   },
   {
@@ -97,7 +97,7 @@ export const HERO_GOD_CARDS: readonly OmniCardDef[] = [
     category: "單位",
     choices: [
       { sequence: 1, label: "收割", effect: "damage:5" },
-      { sequence: 2, parentSequence: 1, label: "永劃", effect: "piercing:3" }
+      { sequence: 2, parentSequence: 1, label: "永痕", effect: "piercing:3" }
     ]
   },
   {
@@ -116,6 +116,7 @@ export const HERO_GOD_CARDS: readonly OmniCardDef[] = [
     cardId: "DC05-010",
     name: "混沌神・Chaos",
     cost: 4,
+    color: "靛",
     rarity: "聖典",
     category: "問題解決",
     choices: [

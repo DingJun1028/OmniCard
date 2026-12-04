@@ -25,7 +25,7 @@ import { DEFAULT_GAME_CONFIG, DIFFICULTY_PRESETS, mergeGameConfig, type Difficul
 import { proficiencyRankName } from "./proficiency.js";
 import { buildExpeditions, type ExpeditionDef } from "./expedition.js";
 import { buildTurnTimeline, validateTimeline } from "./timeline.js";
-import { CARD_COLORS, PHASES, PHASES_WITH_ENEMY, type CardColor, type GamePhase, type GameStatus, type OmniCardDef, type OmniCardSnapshot } from "./types.js";
+import { CARD_COLORS, PHASES, PHASES_WITH_ENEMY, type CardColor, type GachaHistoryEntry, type GamePhase, type GameStatus, type OmniCardDef, type OmniCardSnapshot } from "./types.js";
 
 export interface OmniCardGameOptions {
   startingMana?: number;
@@ -81,6 +81,7 @@ export class OmniCardGame {
   private readonly completedQuests: string[] = [];
   private readonly questStats: Record<QuestConditionKind, number> = { damage: 0, draw: 0, embargo: 0, win: 0, play: 0, upgrade: 0, gacha: 0 };
   private pullCounter = 0;
+  private readonly gachaHistory: GachaHistoryEntry[] = [];
   private heroExp = 0;
   private heroLevel = 1;
   private readonly talents = new Map<string, number>();
@@ -1405,6 +1406,7 @@ export class OmniCardGame {
         details: { count, cost, currency: this.currency }
       });
     }
+    const beforeCollection = new Set(this.collection);
     this.currency -= cost;
     const pulled: string[] = [];
     this.tickQuestStat("gacha", count);
@@ -1447,6 +1449,16 @@ export class OmniCardGame {
       }
     }
     this.checkCollectionAchievements();
+    const seenNew = new Set<string>();
+    let newCount = 0;
+    for (const id of pulled) {
+      if (!beforeCollection.has(id) && !seenNew.has(id)) {
+        seenNew.add(id);
+        newCount += 1;
+      }
+    }
+    this.gachaHistory.unshift({ turn: this.turn, pulled: [...pulled], newCount, spent: cost });
+    if (this.gachaHistory.length > 20) this.gachaHistory.length = 20;
     this.log.push(`抽卡 x${count} 完成：-${cost} 萬能幣，現 ${this.currency}`);
     return pulled;
   }
@@ -1521,6 +1533,7 @@ export class OmniCardGame {
       shop: this.shop,
       completedQuests: this.completedQuests,
       questStats: { ...this.questStats },
+      gachaHistory: this.gachaHistory.map((e) => ({ ...e, pulled: [...e.pulled] })),
       heroLevel: this.heroLevel,
       heroExp: this.heroExp,
       talents: Object.fromEntries(this.talents),
@@ -1611,6 +1624,9 @@ export class OmniCardGame {
     game.envDiscountUsed = Boolean(data["envDiscountUsed"]);
     game.pendingManaDrain = num("pendingManaDrain");
     game.pendingDamageReduce = num("pendingDamageReduce");
+    for (const e of (data["gachaHistory"] as GachaHistoryEntry[]) ?? []) {
+      if (e !== null && e !== undefined) game.gachaHistory.push(e);
+    }
     return game;
   }
 
@@ -1655,7 +1671,8 @@ export class OmniCardGame {
         badges: [...this.badges],
         bankedMana: this.bankedMana,
         questsAvailable: this.availableQuests().length,
-        fieldColor: this.fieldColor
+        fieldColor: this.fieldColor,
+        gachaHistory: this.gachaHistory.map((e) => ({ ...e, pulled: [...e.pulled] }))
     };
   }
 }

@@ -19,6 +19,7 @@ const els = {
   quests: $("quests"),
   log: $("log"),
   gachaPanel: $("gacha-panel"),
+  gachaHistory: $("gacha-history"),
   shop: $("shop"),
   collection: $("collection"),
   heroPanel: $("hero-panel"),
@@ -204,6 +205,24 @@ function renderGacha(pulled, before, spent) {
     list.appendChild(li);
   }
   els.gachaPanel.appendChild(list);
+}
+
+function renderGachaHistory() {
+  els.gachaHistory.hidden = false;
+  els.gachaHistory.innerHTML = "";
+  const history = game.snapshot().gachaHistory;
+  const head = document.createElement("p");
+  head.textContent = `抽卡紀錄（最近 ${history.length} 次）`;
+  els.gachaHistory.appendChild(head);
+  const list = document.createElement("ul");
+  list.className = "gacha-history-list";
+  for (const entry of history) {
+    const li = document.createElement("li");
+    const names = entry.pulled.map((id) => findCardDefAny(id)?.name ?? id).join("、");
+    li.textContent = `第 ${entry.turn} 回合・抽 ${entry.pulled.length} 張・新卡 ${entry.newCount}・花費 ${entry.spent}：${names}`;
+    list.appendChild(li);
+  }
+  els.gachaHistory.appendChild(list);
 }
 
 function renderShop() {
@@ -418,6 +437,7 @@ $("btn-gacha").addEventListener("click", () => {
     renderGacha(pulled, before, beforeCurrency - game.snapshot().currency);
   }
 });
+$("btn-gacha-history").addEventListener("click", () => { if (game != null) renderGachaHistory(); });
 $("btn-shop").addEventListener("click", () => { if (game != null) renderShop(); });
 $("btn-collection").addEventListener("click", () => { if (game != null) renderCollection(); });
 $("btn-hero").addEventListener("click", () => { if (game != null) renderHero(); });

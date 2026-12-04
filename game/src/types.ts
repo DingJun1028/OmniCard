@@ -40,6 +40,13 @@ export type GamePhase = (typeof PHASES)[number] | "ENEMY";
 
 export type GameStatus = "in_progress" | "won" | "lost";
 
+export interface GachaHistoryEntry {
+  turn: number;
+  pulled: string[];
+  newCount: number;
+  spent: number;
+}
+
 export interface OmniCardSnapshot {
   turn: number;
   level: number;
@@ -81,4 +88,5 @@ export interface OmniCardSnapshot {
   bankedMana: number;
   questsAvailable: number;
   fieldColor: CardColor;
+  gachaHistory: GachaHistoryEntry[];
 }

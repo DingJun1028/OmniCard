@@ -91,6 +91,10 @@ describe("RWD game UI (game/ui)", () => {
     expect(js).toContain("gachaPull");
     expect(js).toContain("gachaPanel");
     expect(js).toContain("gacha-card");
+    expect(js).toContain("renderGachaHistory");
+    expect(js).toContain("gachaHistory");
+    expect(js).toContain("btn-gacha-history");
+    expect(ui("index.html")).toContain("gacha-history");
   });
 
   it("PWA assets exist and service worker caches core + runtime assets", () => {

@@ -27,6 +27,19 @@ describe("gacha: pull mechanism shares rarity weights with the deck", () => {
     expect(() => game.gachaPull(1)).toThrow(ValidationError);
   });
 
+  it("records each pull in gachaHistory with new-card count and spend", () => {
+    const game = new OmniCardGame({ handSize: 0, deckSize: 1, deckSeed: 9, currency: 1000 });
+    game.gachaPull(1);
+    game.gachaPull(1);
+    const history = game.snapshot().gachaHistory;
+    expect(history).toHaveLength(2);
+    expect(history[0]!.pulled).toHaveLength(DEFAULT_GAME_CONFIG.gachaCardsPerPull);
+    expect(history[0]!.spent).toBe(DEFAULT_GAME_CONFIG.gachaCostPerPull);
+    expect(history[0]!.newCount).toBeGreaterThan(0);
+    const restored = OmniCardGame.fromJSON(game.toJSON());
+    expect(restored.snapshot().gachaHistory).toHaveLength(2);
+  });
+
   it("pull rates per card follow the shared rarityWeight ordering", () => {
     const game = new OmniCardGame({ handSize: 0, deckSize: 1, deckSeed: 77, currency: 1_000_000 });
     const pulled = game.gachaPull(80); // 80 pulls x 10 cards
