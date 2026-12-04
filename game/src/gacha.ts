@@ -103,7 +103,10 @@ const EFFECT_POWER: Record<string, number> = {
   chill: 0.6,
   volt: 0.7,
   surge: 0.8,
-  chain: 0.7
+  chain: 0.7,
+  bloom: 0.8,
+  spore: 0.7,
+  root: 0.6
 };
 
 /** 卡片強度度量（與稀有度成正比）：成本 + 效果權重加總。 */

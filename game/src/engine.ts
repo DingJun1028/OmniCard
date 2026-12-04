@@ -78,6 +78,9 @@ export class OmniCardGame {
   private pendingVolt = 0;
   private pendingSurge = 0;
   private pendingChain = 0;
+  private pendingBloom = 0;
+  private pendingSpore = 0;
+  private pendingRoot = 0;
   private cardsPlayedThisTurn = 0;
   private imbalance = 0;
   private entropy = 0;
@@ -324,6 +327,10 @@ export class OmniCardGame {
     const dc11Ids = ALL_CARDS.filter((c) => c.cardId.startsWith("DC11-")).map((c) => c.cardId);
     if (dc11Ids.length > 0 && dc11Ids.every((id) => this.collection.includes(id))) {
       this.awardBadge("ACH-DC11-ALL");
+    }
+    const dc12Ids = ALL_CARDS.filter((c) => c.cardId.startsWith("DC12-")).map((c) => c.cardId);
+    if (dc12Ids.length > 0 && dc12Ids.every((id) => this.collection.includes(id))) {
+      this.awardBadge("ACH-DC12-ALL");
     }
   }
 
@@ -659,6 +666,7 @@ export class OmniCardGame {
     this.cardsPlayedThisTurn = 0;
     this.pendingSurge = 0;
     this.pendingChain = 0;
+    this.pendingBloom = 0;
     if (this.pendingBurn > 0) {
       this.combat.enemyHp -= this.pendingBurn;
       this.combat.damageDealt += this.pendingBurn;
@@ -733,6 +741,13 @@ export class OmniCardGame {
         notes.push(`電壓反傷：敵方受到 1 點雷擊（剩餘 ${this.pendingVolt} 層）`);
         this.checkEnd();
       }
+      if (this.pendingSpore > 0) {
+        this.combat.enemyHp -= 1;
+        this.combat.damageDealt += 1;
+        this.pendingSpore -= 1;
+        notes.push(`孢粉中毒：敵方受到 1 點毒傷（剩餘 ${this.pendingSpore} 層）`);
+        this.checkEnd();
+      }
       this.log.push(...notes);
       this.checkEnd();
     }
@@ -778,6 +793,13 @@ export class OmniCardGame {
             this.combat.damageDealt += 1;
             this.pendingVolt -= 1;
             notes.push(`電壓反傷：敵方受到 1 點雷擊（剩餘 ${this.pendingVolt} 層）`);
+            this.checkEnd();
+          }
+          if (this.pendingSpore > 0) {
+            this.combat.enemyHp -= 1;
+            this.combat.damageDealt += 1;
+            this.pendingSpore -= 1;
+            notes.push(`孢粉中毒：敵方受到 1 點毒傷（剩餘 ${this.pendingSpore} 層）`);
             this.checkEnd();
           }
           this.log.push(...notes);
@@ -1133,6 +1155,15 @@ export class OmniCardGame {
         } else if (token.key === "chain") {
           this.pendingChain += token.value;
           notes.push(`連鎖：下 ${this.pendingChain} 張抽到的牌費用 -1`);
+        } else if (token.key === "bloom") {
+          this.pendingBloom += token.value;
+          notes.push(`繁花：本回合結束回復 ${this.pendingBloom} 生命`);
+        } else if (token.key === "spore") {
+          this.pendingSpore += token.value;
+          notes.push(`孢粉：累積 ${this.pendingSpore} 層（敵方攻擊時中毒 1 層並消耗）`);
+        } else if (token.key === "root") {
+          this.pendingRoot += token.value;
+          notes.push(`纏根：下 ${this.pendingRoot} 張牌各抽 1 張`);
         }
       }
       this.log.push(`${def.name}・${node.label}：${notes.join("；")}`);
@@ -1153,6 +1184,11 @@ export class OmniCardGame {
       this.tickQuestStat("damage", this.pendingSurge);
       this.log.push(...surgeNotes);
       this.log.push(`雷湧觸發：本張卡額外造成 ${this.pendingSurge} 傷害`);
+    }
+    if (this.pendingRoot > 0) {
+      this.pendingRoot -= 1;
+      this.drawCards(1);
+      this.log.push(`纏根抽牌：抽 1 張（剩餘 ${this.pendingRoot}）`);
     }
     this.mana -= effectiveCost;
     if (pendingOverload > 0 && this.mana === 0) {
@@ -1306,6 +1342,9 @@ export class OmniCardGame {
       }
       if (def.id === "EXP-10") {
         this.awardBadge("ACH-EXP-10");
+      }
+      if (def.id === "EXP-11") {
+        this.awardBadge("ACH-EXP-11");
       }
       this.log.push(`出征完成：${def.name} 由 ${cardId} 帶回，+${currencyGain}萬能幣，+${shardGain}碎片` + (mult > 1 ? " (記憶加成 x" + mult + ")" : ""));
       const rewardCardId = def.reward.card === "FACTION_GOD" ? (this.faction?.heroGodId ?? "DC05-001") : def.reward.card;
@@ -1680,6 +1719,11 @@ export class OmniCardGame {
         this.log.push(`手牌超過上限 ${this.config.handLimit}，棄置 ${c}`);
       }
     }
+    if (this.pendingBloom > 0) {
+      this.combat.hp += this.pendingBloom;
+      this.log.push(`繁花綻放：回復 ${this.pendingBloom} 生命（現 ${this.combat.hp} HP）`);
+      this.pendingBloom = 0;
+    }
     this.log.push(`第 ${this.turn} 回合結束`);
   }
 
@@ -1746,7 +1790,10 @@ export class OmniCardGame {
       pendingFreeze: this.pendingFreeze,
       pendingVolt: this.pendingVolt,
       pendingSurge: this.pendingSurge,
-      pendingChain: this.pendingChain
+      pendingChain: this.pendingChain,
+      pendingBloom: this.pendingBloom,
+      pendingSpore: this.pendingSpore,
+      pendingRoot: this.pendingRoot
     };
   }
 
@@ -1820,6 +1867,9 @@ export class OmniCardGame {
     game.pendingVolt = num("pendingVolt");
     game.pendingSurge = num("pendingSurge");
     game.pendingChain = num("pendingChain");
+    game.pendingBloom = num("pendingBloom");
+    game.pendingSpore = num("pendingSpore");
+    game.pendingRoot = num("pendingRoot");
     for (const e of (data["gachaHistory"] as GachaHistoryEntry[]) ?? []) {
       if (e !== null && e !== undefined) game.gachaHistory.push(e);
     }

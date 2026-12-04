@@ -27,6 +27,8 @@ export const ACHIEVEMENTS: readonly AchievementDef[] = [
   { id: "ACH-DC11-ALL", name: "雷鳴大成", description: "集齊全部 9 張 DC11 雷鳴澤卡牌" },
   { id: "ACH-EXP-09", name: "霜息谷遠征", description: "完成終極霜息谷遠征 EXP-09" },
   { id: "ACH-EXP-10", name: "雷鳴澤遠征", description: "完成終極雷鳴澤遠征 EXP-10" },
+  { id: "ACH-DC12-ALL", name: "幽林大成", description: "集齊全部 9 張 DC12 幽林深淵卡牌" },
+  { id: "ACH-EXP-11", name: "幽林深淵遠征", description: "完成終極幽林深淵遠征 EXP-11" },
 ];
 
 export function findAchievement(id: string): AchievementDef | undefined {

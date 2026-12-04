@@ -134,6 +134,10 @@ DC03 追加（v1.2.0）：DC03-011 程式介面·API（青｜普通｜神器｜d
 
 `game/src/dc11-cards.ts` 收錄 9 張：DC11-001 沼澤斥候（橙，damage→surge）、DC11-002 引雷木樁（黃，volt→damage）、DC11-003 急雨連發（綠，chain→damage）、DC11-004 雷鳴蟾蜍（靛，surge→damage）、DC11-005 雷雲壓頂（紫，damage+volt→chain）、DC11-006 千伏之怒（黃，damage:5+volt:5→surge）、DC11-007 雷雨交加（事件，熵/失衡）、DC11-008 沼澤陷落（問題狀況）、DC11-009 雷鳴之誓（黑聖骸，embargo+volt→remedy+entropy:-3+damage）。已註冊到 `ALL_CARDS`（抽卡池、商店、合成自動生效）。新關鍵字 surge/chain/volt 由 engine 支援。測試：`game/tests/dc11.test.ts`。
 
+## DC12 卡池：幽林深淵（九張）
+
+`game/src/dc12-cards.ts` 收錄 9 張：DC12-001 幽林漫遊者（橙，bloom→damage）、DC12-002 毒沼孢子（青，spore→damage）、DC12-003 纏根步道（綠，root→draw）、DC12-004 花叢守衛（碧，bloom→damage）、DC12-005 毒霧漫林（紫，damage+spore→root）、DC12-006 深淵花叢（靛，spore:4→bloom:3）、DC12-007 林間迷霧（事件，熵/失衡）、DC12-008 枯枝纏足（問題狀況）、DC12-009 幽林之盟（黑聖骸，embargo→remedy+entropy:-3+heal）。已註冊到 `ALL_CARDS`（抽卡池、商店、合成自動生效）。新關鍵字 bloom/spore/root 由 engine 支援（繁花回合末回血、孢粉敵攻中毒、纏根連抽）。測試：`game/tests/dc12.test.ts`。
+
 ## DC06 卡池：巡檢系列（鵬洛審）
 
 `game/src/dc06-cards.ts` 收錄 4 張：DC06-001 巡檢見習（赤）、DC06-002 偏差修正（青）、DC06-003 封印審問（紫，雙選擇 embargo→lockout_win）、DC06-004 永恆覺醒審判（黑聖典）。已註冊到 `ALL_CARDS`（抽卡池、商店、合成自動生效）。測試：`game/tests/dc06.test.ts`。
