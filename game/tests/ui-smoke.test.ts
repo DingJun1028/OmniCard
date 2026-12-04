@@ -25,6 +25,8 @@ describe("RWD game UI (game/ui)", () => {
     expect(html).toContain('id="expedition-panel"');
     expect(html).toContain('id="btn-memory"');
     expect(html).toContain('id="memory-panel"');
+    expect(html).toContain('id="btn-achievements"');
+    expect(html).toContain('id="achievement-panel"');
     expect(html).toContain('rel="manifest"');
     expect(html).toContain('name="theme-color"');
     expect(html).toContain('id="difficulty-group"');
@@ -44,6 +46,8 @@ describe("RWD game UI (game/ui)", () => {
     expect(css).toContain("@keyframes float-up");
     expect(css).toContain("@keyframes card-play");
     expect(css).toContain(".floater");
+    expect(css).toContain(".achievement");
+    expect(css).toContain(".achievement.earned");
   });
 
   it("app.js drives the engine and spirit from the compiled UI bundle", () => {
@@ -75,6 +79,10 @@ describe("RWD game UI (game/ui)", () => {
     expect(js).toContain("spiritRecommendLoadout");
     expect(js).toContain("resetSpiritMemory");
     expect(js).toContain("spawnFloater");
+    expect(js).toContain("ACHIEVEMENTS");
+    expect(js).toContain("badgesEarned");
+    expect(js).toContain("renderAchievements");
+    expect(js).toContain("achievementDamageBonus");
   });
 
   it("PWA assets exist and service worker caches core + runtime assets", () => {

@@ -85,16 +85,16 @@ const played = game.playCard("OMNI-001", [1, 2]);  // 選擇 1 → 其子選擇 
 - **萬能幣**：可透過關卡/任務賺取（遊戲金幣），也可購買充值（`game.purchaseOmniCoins(n)`）。
 - **萬能卡牌精靈（零算力 AI，純規則不耗模型算力）**：
   - `spiritGuide(game)` — 全程引導新手每個遊戲階段
-  - 自我學習：`spiritGuide` 會依 autoPlayTurn 累積的對戰記錄，主動輸出勝率最高的陣營+职業推薦行（spiritSuggestFromMemory）。
+  - 自我學習：`spiritGuide` 會依 autoPlayTurn 累積的對戰記錄，主動輸出勝率最高的陣營+職業推薦行（spiritSuggestFromMemory）。
   - 記憶持久化：`exportSpiritMemory()` / `loadSpiritMemory(json)` 可將自我學習記憶存入存檔並於居載回（非法資料安全拒絕）；`spiritGuide` 會顯示【覺醒等級】行。
   - 開局建議：`spiritRecommendLoadout()` 回傳記憶最佳 {factionId, classId, winRate, samples}；未選陣營時 `spiritGuide` 會輸出【開局建議】行。
   - 雙維度統計：建議結果附 `avgScore`（平均回合數），勝率相同時以平均分高者優先；library 端可用 `suggestConfigDetail()` 取得完整統計。
-  - 永恆覺醒巡檢：`spiritAuditCard(id)` / `spiritAuditDeck(ids)` 以記憶體的 `diagnose` 稽核卡牌選擇樹（偵測循環/缺父節點），`autoPlayTurn` 會把手牌異常列入備註。
+  - 永恆覺醒巡檢：`spiritAuditCard(id)` / `spiritAuditDeck(ids)` 以記憶體的 `diagnose` 稽核卡牌選擇樹（偵測迴圈/缺父節點），`autoPlayTurn` 會把手牌異常列入備註。
   - 壓力測試：`game/tests/memory-loop-sim.test.ts` 跨十大陣營模擬自動對局，驗證記憶閉環端到端（收斂/覺醒/持久化/開局建議）。
   - DC06 巡檢系列：4 張新卡（巡檢見習/偏差修正/封印審問/永恆覺醒審判），稀有度 普通→聖典，類別「鵬洛審」，已自動進抽卡池與巡檢。
   - 成就：集齊 4 張 DC06 卡牌獲得 ACH-DC06-ALL「巡梪大成」（滿足全部成就時自動頒發 ACH-ALL）。
   - EXP-06「覺醒審判」：最高熟練度門檷，8 回合結算，獎勵 1500 萬能幣 + 24 碎片 + DC06-004，並頒發 ACH-EXP-06。
-  - DC07 回聲系列：4 張新卡（回聲啟示/寧護回聲/回響結界/永恒回聲），稀有度 普通→貴重，主題 recycle/draw/heal，已自動進抽卡池與巡檢。
+  - DC07 回聲系列：4 張新卡（回聲啟示/寧護回聲/回響結界/永恆回聲），稀有度 普通→貴重，主題 recycle/draw/heal，已自動進抽卡池與巡檢。
   - 成就：集齊 4 張 DC07 卡牌獲得 ACH-DC07-ALL「回聲大成」。
   - 共鳴鏈：預設 `resonanceMaxChain = 3`，同回合連續打出同色卡，第 2 張起效果 +1、上限 +2；設 1 關閉。
   - 精靈評分：`suggestBestPlay` 會把共鳴鏈潛力納入評分（同色連鏈卡 +0.5/鏈）。

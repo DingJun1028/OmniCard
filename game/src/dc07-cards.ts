@@ -6,7 +6,7 @@ import type { OmniCardDef } from "./types.js";
 export const DC07_CARDS: readonly OmniCardDef[] = [
   {
     cardId: "DC07-001",
-    name: "回聲與启・Echo",
+    name: "回聲與啟・Echo",
     cost: 1,
     color: "黑",
     rarity: "普通",
@@ -40,7 +40,7 @@ export const DC07_CARDS: readonly OmniCardDef[] = [
   },
   {
     cardId: "DC07-004",
-    name: "永恒回聲・Eternal Echo",
+    name: "永恆回聲・Eternal Echo",
     cost: 4,
     color: "藍",
     rarity: "貴重",

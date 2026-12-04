@@ -6,7 +6,7 @@
 
 | 檔案 | 內容 |
 |---|---|
-| `SPIRIT-MEMORY-LOOP.md` | 萬能卡牌精靈自我學習記憶閉環：七條加成線、可調參數、持久化與巡檢設計總覽 |
+| `SPIRIT-MEMORY-LOOP.md` | 萬能卡牌精靈自我學習記憶閉環：七條加成線、可調引數、持久化與巡檢設計總覽 |
 | `AIOS-系統終極融合矩陣-MECE協同總表-v5.0.pdf` | AIOS 系統架構總表：5 大 AI 行為核心 × 12 個 MECE 萬能元件，定義「元件即代理」哲學 |
 | `12大萬能-OMNI-CANON.pdf` | OMNI-CANON 聖典：12 大萬能架構（OmniBase/Memory/Time/Component/Tag/Evidence/Agent/API/Bus/Gateway/Healing/Evolution）、分身（Clone）治理契約與 3+1 校驗協定 |
 | `荷米斯角色與風格解析-gemini-01.txt` | 荷米斯（Hermes）角色與風格解析：覺醒神格【界域超越者】卡牌設計、三神體系平衡模型 |

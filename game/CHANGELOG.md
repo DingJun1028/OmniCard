@@ -1,17 +1,20 @@
+## v1.77.0
+- UI 成就徽章面板：列出全部 ACHIEVEMENTS、已得/未得狀態（badgesEarned）與每枚徽章本局傷害加成；UI smoke 更新
+
 ## v1.76.0
-- UI 戰鬥視覺：傷害/治療飄字、出牌動画（遵守 prefers-reduced-motion）；UI smoke 更新
+- UI 戰鬥視覺：傷害/治療飄字、出牌動畫（遵守 prefers-reduced-motion）；UI smoke 更新
 
 ## v1.75.0
 - UI 任務進度條（questProgress current/target，progress 元件）；UI smoke 更新
 
 ## v1.74.0
-- UI 精靈記憶面板：覺醒等級/樣本/勝率/推薦配置可視化，支援記憶匯出/匯入/重置；UI smoke 更新
+- UI 精靈記憶面板：覺醒等級/樣本/勝率/推薦配置視覺化，支援記憶匯出/匯入/重置；UI smoke 更新
 
 ## v1.73.0
 - UI 開局難度選擇（easy/normal/hard/nightmare，實效專選項對入 dialog）；UI smoke 更新
 
 ## v1.72.0
-- UI PWA 化：manifest.webmanifest（standalone 可安裝）+ icon.svg + sw.js（離線快取，內核預存 core 與 dist 動態快取）；UI smoke +1
+- UI PWA 化：manifest.webmanifest（standalone 可安裝）+ icon.svg + sw.js（離線快取，核心預存 core 與 dist 動態快取）；UI smoke +1
 
 ## v1.71.0
 - UI 出征面板：列出 EXP-01…06、進行中進度、選卡出征（availableExpeditions/startExpedition）；UI smoke 更新
@@ -29,7 +32,7 @@
 - UI 存檔/讀檔：localStorage 存專局（toJSON/fromJSON）與精靈記憶（export/loadSpiritMemory）；UI smoke 測試更新
 
 ## v1.66.0
-- 新增 RWD 遊戲介面 `game/ui/`（mobile-first + 720/1100px 斷點、深淺色、漸入式觸控目標、focus-visible、prefers-reduced-motion）；app.js 驅動 engine 與精靈：出牌/最佳提示/引導/自動出牌/攻擊/十連抽/商店；新增 `build:ui` 腳本與 UI smoke 測試 +4
+- 新增 RWD 遊戲介面 `game/ui/`（mobile-first + 720/1100px 斷點、深淺色、漸入式觸控目標、focus-visible、prefers-reduced-motion）；app.js 驅動 engine 與精靈：出牌/最佳提示/引導/自動出牌/攻擊/十連抽/商店；新增 `build:ui` 指令碼與 UI smoke 測試 +4
 
 ## v1.65.0
 - 平衡壓力測試（共鳴啟用後）：十大陣營各 5 場 bot 勝率 normal 100% / nightmare 0%，難度極度仍然正確；測試 +1
@@ -44,16 +47,16 @@
 - 共鳴鏈預設啟用：resonanceMaxChain 1→3，連續打出同色卡牌時後續卡牌效果 +1/鏈（上限 2），並記錄「共鳴鏈 xN」log；測試 +2（含舊設定關閉回歸）
 
 ## v1.61.1
-- docs 回歸審查：README 補上基礎牌 BASIC 與出征 EXP-01…06 彙章（與卡池/手冊/設計文件對齊）
+- docs 回歸審查：README 補上基礎牌 BASIC 與出征 EXP-01…06 彙章（與卡池/手冊/設計檔案對齊）
 
 ## v1.61.0
 - 新成就 ACH-DC07-ALL「回聲大成」：集齊全部 4 張 DC07 回聲系列卡牌；測試 +1
 
 ## v1.60.0
-- 新卡包 DC07「回聲系列」：4 張卡（回聲啟示/寧護回聲/回響結界/永恒回聲），普通→貴重，含 recycle/draw 連鏈；已註冊 ALL_CARDS，巡檢 0 異常；測試 +3
+- 新卡包 DC07「回聲系列」：4 張卡（回聲啟示/寧護回聲/回響結界/永恆回聲），普通→貴重，含 recycle/draw 連鏈；已註冊 ALL_CARDS，巡檢 0 異常；測試 +3
 
 ## v1.59.0
-- 新出征 EXP-06「覺醒審判」（最高熟練度門檷，8 回合，獎 1500 萬能幣 + 24 碎片 + DC06-004 永恆覺醒審判）与成就 ACH-EXP-06；測試 +1
+- 新出徵 EXP-06「覺醒審判」（最高熟練度門檷，8 回合，獎 1500 萬能幣 + 24 碎片 + DC06-004 永恆覺醒審判）與成就 ACH-EXP-06；測試 +1
 
 ## v1.58.0
 - 新成就 ACH-DC06-ALL「巡梪大成」：集齊全部 4 張 DC06 卡牌即獲得徽章（自動觸發 ACH-ALL 檢查）；測試 +1
@@ -65,7 +68,7 @@
 - 壓力測試：新增 memory-loop-sim（十大陣營各 3 場自動對局，驗證記憶收斂、覺醒升級、持久化 round-trip、開局建議行）；測試 +1
 
 ## v1.55.1
-- 設計文件：新增 game/design/SPIRIT-MEMORY-LOOP.md（自我學習記憶閉環設計總覽，含七條加成線/可調參數/持久化/巡檢）；design README 檔案清單更新
+- 設計檔案：新增 game/design/SPIRIT-MEMORY-LOOP.md（自我學習記憶閉環設計總覽，含七條加成線/可調引數/持久化/巡檢）；design README 檔案清單更新
 
 ## v1.55.0
 - 商店購買讀取記憶推薦：推薦陣營法色卡牌售價享 shopMemoryFactionDiscount 折扣（預設 0.2，設 0 關閉）；測試 +1
@@ -89,13 +92,13 @@
 - 雙維度開局建議：SelfAwakeningMonitor 新增 suggestConfigDetail()（configHash/n/wins/winRate/avgScore，suggestConfig 改為委派）；spiritRecommendLoadout 回傳 avgScore，開局建議行顯示平均回合數；測試 +3
 
 ## v1.48.0
-- 開局依記憶自動建議：新增 spiritRecommendLoadout() 將記憶推薦解析為結構化陣營+职業建議，未選陣營時 spiritGuide 輸出【開局建議】行；測試 +1
+- 開局依記憶自動建議：新增 spiritRecommendLoadout() 將記憶推薦解析為結構化陣營+職業建議，未選陣營時 spiritGuide 輸出【開局建議】行；測試 +1
 
 ## v1.47.0
-- 精靈記憶持久化：新增 exportSpiritMemory / loadSpiritMemory（存檔導出/載入，非法 JSON 安全拒絕），spiritMemoryStats 露出 awakeningLevelName，spiritGuide 顯示覺醒等級行；測試 +1
+- 精靈記憶持久化：新增 exportSpiritMemory / loadSpiritMemory（存檔匯出/載入，非法 JSON 安全拒絕），spiritMemoryStats 露出 awakeningLevelName，spiritGuide 顯示覺醒等級行；測試 +1
 
 ## v1.46.0
-- 精靈自主動輸出自我學習建議行（基於歷史對戰記錄勝率推薦最佳陣營+职業配置）；測試 +1
+- 精靈自主動輸出自我學習建議行（基於歷史對戰記錄勝率推薦最佳陣營+職業配置）；測試 +1
 
 ## v1.45.0
 - 精靈自我學習（junaikey 學習迴圈）：autoPlayTurn 結果錄入 SelfAwakeningMonitor，新增 spiritMemoryStats / recordSpiritGameResult / spiritSuggestFromMemory / resetSpiritMemory；測試 +1，設計檔案記錄

@@ -6,6 +6,7 @@ import { suggestBestPlay, spiritGuide, autoPlayTurn, exportSpiritMemory, loadSpi
 import { TALENTS } from "./dist/game/src/talents.js";
 import { RELICS } from "./dist/game/src/relics.js";
 import { HERO_CLASSES } from "./dist/game/src/classes.js";
+import { ACHIEVEMENTS } from "./dist/game/src/achievements.js";
 
 const $ = (id) => document.getElementById(id);
 const els = {
@@ -22,6 +23,7 @@ const els = {
   heroPanel: $("hero-panel"),
   expeditionPanel: $("expedition-panel"),
   memoryPanel: $("memory-panel"),
+  achievementPanel: $("achievement-panel"),
   dialog: $("faction-dialog"),
   factionGrid: $("faction-grid")
 };
@@ -322,6 +324,23 @@ function renderMemory() {
   els.memoryPanel.append(exportBtn, importBtn, resetBtn);
 }
 
+function renderAchievements() {
+  els.achievementPanel.hidden = false;
+  els.achievementPanel.innerHTML = "";
+  const earned = new Set(game.badgesEarned);
+  const head = document.createElement("p");
+  head.textContent = `成就 ${earned.size}/${ACHIEVEMENTS.length} ・ 每枚徽章本局傷害 +${game.gameConfig.achievementDamageBonus}`;
+  els.achievementPanel.appendChild(head);
+  const list = document.createElement("ul");
+  for (const a of ACHIEVEMENTS) {
+    const li = document.createElement("li");
+    li.className = "achievement" + (earned.has(a.id) ? " earned" : "");
+    li.textContent = `${earned.has(a.id) ? "★" : "☆"} ${a.name}（${a.id}）— ${a.description}`;
+    list.appendChild(li);
+  }
+  els.achievementPanel.appendChild(list);
+}
+
 for (const f of FACTIONS) {
   const btn = document.createElement("button");
   btn.type = "button";
@@ -350,6 +369,7 @@ $("btn-collection").addEventListener("click", () => { if (game != null) renderCo
 $("btn-hero").addEventListener("click", () => { if (game != null) renderHero(); });
 $("btn-expedition").addEventListener("click", () => { if (game != null) renderExpedition(); });
 $("btn-memory").addEventListener("click", () => { if (game != null) renderMemory(); });
+$("btn-achievements").addEventListener("click", () => { if (game != null) renderAchievements(); });
 $("btn-save").addEventListener("click", () => {
   if (game === null) return;
   const data = { game: game.toJSON(), spirit: exportSpiritMemory(), savedAt: Date.now() };

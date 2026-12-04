@@ -31,15 +31,15 @@ exportSpiritMemory() / loadSpiritMemory(json)：記憶可存檔持久化（v1.47
 | 元件 | 位置 | 說明 |
 |---|---|---|
 | `SelfAwakeningMonitor` | `src/selfgrowth/self-awakening.ts` | library 層監控器：record / winRate / awakeningLevel(+Name) / suggestConfig(Detail) / diagnose / toJSON / fromJSON / reset |
-| `spiritMemory`（模組級） | `game/src/omni-spirit.ts` | 遊戲內唯一記憶體實例 |
+| `spiritMemory`（模組級） | `game/src/omni-spirit.ts` | 遊戲內唯一記憶體例項 |
 | 記錄 | `recordSpiritGameResult(game)`，`autoPlayTurn` 結尾自動呼叫 | configHash = `faction=<id>\|class=<id>`，score = 結束回合數 |
 | 推薦 | `spiritSuggestFromMemory(minSamples=3)`、`spiritRecommendLoadout(minSamples=3)` | 前者回傳 hash 字串，後者解析為結構化建議（附 winRate/avgScore/samples） |
-| 持久化 | `exportSpiritMemory()` / `loadSpiritMemory(json)` | load 對非法 JSON 或欄位型別不符安全回傳 false，不污染現有記憶 |
+| 持久化 | `exportSpiritMemory()` / `loadSpiritMemory(json)` | load 對非法 JSON 或欄位型別不符安全回傳 false，不汙染現有記憶 |
 | 巡檢 | `spiritAuditCard(id)` / `spiritAuditDeck(ids)` | 卡牌 choices → choice-gate tree → `diagnose()`；全卡池目前 0 異常 |
 
-## 三、可調參數（皆在 DEFAULT_GAME_CONFIG，設 1/0 即關閉）
+## 三、可調引數（皆在 DEFAULT_GAME_CONFIG，設 1/0 即關閉）
 
-| 參數 | 預設 | 作用線 |
+| 引數 | 預設 | 作用線 |
 |---|---|---|
 | `questMemoryBonusMultiplier` | 2 | 每日任務獎勵倍率（新手任務不適用） |
 | `gachaMemoryFactionBonus` | 0.5 | 抽卡同稀有度內推薦法色權重 +bonus |

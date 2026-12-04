@@ -289,6 +289,29 @@ progress {
   margin-top: 0.5rem;
 }
 
+.shop ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.35rem;
+  grid-column: 1 / -1;
+}
+
+.achievement {
+  padding: 0.4rem 0.55rem;
+  border-radius: 0.5rem;
+  background: var(--panel-2);
+  font-size: 0.9em;
+  opacity: 0.7;
+}
+
+.achievement.earned {
+  opacity: 1;
+  font-weight: 600;
+  box-shadow: inset 3px 0 0 var(--accent);
+}
+
 .faction-dialog {
   border: 0;
   border-radius: var(--radius);
