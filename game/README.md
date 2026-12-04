@@ -1,4 +1,4 @@
-﻿# OmniCard game logic (on @junaikey/choice-gate)
+# OmniCard game logic (on @junaikey/choice-gate)
 
 以 choice-gate 建立萬能卡牌（OmniCard）的遊戲邏輯層：
 
@@ -129,6 +129,10 @@ DC03 追加（v1.2.0）：DC03-011 程式介面·API（青｜普通｜神器｜d
 ## DC10 卡池：霜息谷（九張）
 
 `game/src/dc10-cards.ts` 收錄 9 張：DC10-001 霜谷獵人（青，damage→chill）、DC10-002 結界學徒（碧，ward→armor）、DC10-003 冰裂長槍（藍，damage+chill）、DC10-004 霜息寒靈（靛，freeze）、DC10-005 吹雪陷阱（青，freeze+chill→ward）、DC10-006 極寒之結（藍，ward:5→freeze+damage）、DC10-007 山崩雪落（事件，熵/失衡）、DC10-008 霜谷迷途（問題狀況）、DC10-009 封谷之令（黑聖骸，embargo+chill→remedy+entropy:-3+ward）。已註冊到 `ALL_CARDS`（抽卡池、商店、合成自動生效）。新關鍵字 freeze/ward/chill 由 engine 支援。測試：`game/tests/dc10.test.ts`。
+
+## DC11 卡池：雷鳴澤（九張）
+
+`game/src/dc11-cards.ts` 收錄 9 張：DC11-001 沼澤斥候（橙，damage→surge）、DC11-002 引雷木樁（黃，volt→damage）、DC11-003 急雨連發（綠，chain→damage）、DC11-004 雷鳴蟾蜍（靛，surge→damage）、DC11-005 雷雲壓頂（紫，damage+volt→chain）、DC11-006 千伏之怒（黃，damage:5+volt:5→surge）、DC11-007 雷雨交加（事件，熵/失衡）、DC11-008 沼澤陷落（問題狀況）、DC11-009 雷鳴之誓（黑聖骸，embargo+volt→remedy+entropy:-3+damage）。已註冊到 `ALL_CARDS`（抽卡池、商店、合成自動生效）。新關鍵字 surge/chain/volt 由 engine 支援。測試：`game/tests/dc11.test.ts`。
 
 ## DC06 卡池：巡檢系列（鵬洛審）
 

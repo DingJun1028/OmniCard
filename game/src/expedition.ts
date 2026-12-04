@@ -29,6 +29,7 @@ export function buildExpeditions(config: GameConfig): readonly ExpeditionDef[] {
     { id: "EXP-07", name: "星環遠征", description: "穿越星環回廊的終極遠征，獎2000萬能幣+32碎片+DC08-008", turns: 10, requiredRank: rank, reward: { currency: 2000, shards: 32, card: "DC08-008" } }
   ,
     { id: "EXP-08", name: "燼痕港遠征", description: "穿越燼痕港的終極遠征，獎2500萬能幣+40碎片+DC09-009", turns: 12, requiredRank: rank, reward: { currency: 2500, shards: 40, card: "DC09-009" } },
-    { id: "EXP-09", name: "霜息谷遠征", description: "穿越霜息谷的終極遠征，獎3000萬能幣+48碎片+DC10-009", turns: 14, requiredRank: rank, reward: { currency: 3000, shards: 48, card: "DC10-009" } }
+    { id: "EXP-09", name: "霜息谷遠征", description: "穿越霜息谷的終極遠征，獎3000萬能幣+48碎片+DC10-009", turns: 14, requiredRank: rank, reward: { currency: 3000, shards: 48, card: "DC10-009" } },
+    { id: "EXP-10", name: "雷鳴澤遠征", description: "穿越雷鳴澤的終極遠征，獎3500萬能幣+56碎片+DC11-009", turns: 16, requiredRank: rank, reward: { currency: 3500, shards: 56, card: "DC11-009" } }
   ];
 }

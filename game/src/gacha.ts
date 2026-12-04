@@ -97,7 +97,13 @@ const EFFECT_POWER: Record<string, number> = {
   overload: 1,
   shatter: 0.9,
   execute: 1.5,
-  burn: 0.6
+  burn: 0.6,
+  freeze: 0.8,
+  ward: 0.7,
+  chill: 0.6,
+  volt: 0.7,
+  surge: 0.8,
+  chain: 0.7
 };
 
 /** 卡片強度度量（與稀有度成正比）：成本 + 效果權重加總。 */

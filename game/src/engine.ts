@@ -1,4 +1,4 @@
-﻿import {
+import {
   detectChoiceCycle,
   parseChoiceGateId,
   validateChoiceTree,
@@ -75,6 +75,9 @@ export class OmniCardGame {
   private pendingBurn = 0;
   private pendingWard = 0;
   private pendingFreeze = 0;
+  private pendingVolt = 0;
+  private pendingSurge = 0;
+  private pendingChain = 0;
   private cardsPlayedThisTurn = 0;
   private imbalance = 0;
   private entropy = 0;
@@ -317,6 +320,10 @@ export class OmniCardGame {
     const dc10Ids = ALL_CARDS.filter((c) => c.cardId.startsWith("DC10-")).map((c) => c.cardId);
     if (dc10Ids.length > 0 && dc10Ids.every((id) => this.collection.includes(id))) {
       this.awardBadge("ACH-DC10-ALL");
+    }
+    const dc11Ids = ALL_CARDS.filter((c) => c.cardId.startsWith("DC11-")).map((c) => c.cardId);
+    if (dc11Ids.length > 0 && dc11Ids.every((id) => this.collection.includes(id))) {
+      this.awardBadge("ACH-DC11-ALL");
     }
   }
 
@@ -650,6 +657,8 @@ export class OmniCardGame {
     }
     this.envDiscountUsed = false;
     this.cardsPlayedThisTurn = 0;
+    this.pendingSurge = 0;
+    this.pendingChain = 0;
     if (this.pendingBurn > 0) {
       this.combat.enemyHp -= this.pendingBurn;
       this.combat.damageDealt += this.pendingBurn;
@@ -717,6 +726,13 @@ export class OmniCardGame {
         this.pendingThorns = 0;
         this.checkEnd();
       }
+      if (this.pendingVolt > 0) {
+        this.combat.enemyHp -= 1;
+        this.combat.damageDealt += 1;
+        this.pendingVolt -= 1;
+        notes.push(`電壓反傷：敵方受到 1 點雷擊（剩餘 ${this.pendingVolt} 層）`);
+        this.checkEnd();
+      }
       this.log.push(...notes);
       this.checkEnd();
     }
@@ -755,6 +771,13 @@ export class OmniCardGame {
             this.combat.damageDealt += this.pendingThorns;
             notes.push(`荊棘反擊：對敵方造成 ${this.pendingThorns} 傷害`);
             this.pendingThorns = 0;
+            this.checkEnd();
+          }
+          if (this.pendingVolt > 0) {
+            this.combat.enemyHp -= 1;
+            this.combat.damageDealt += 1;
+            this.pendingVolt -= 1;
+            notes.push(`電壓反傷：敵方受到 1 點雷擊（剩餘 ${this.pendingVolt} 層）`);
             this.checkEnd();
           }
           this.log.push(...notes);
@@ -900,6 +923,11 @@ export class OmniCardGame {
     }
     if (this.whispered.has(def.cardId)) {
       effectiveCost = 0;
+    }
+    if (this.pendingChain > 0) {
+      effectiveCost = Math.max(0, effectiveCost - 1);
+      this.pendingChain -= 1;
+      this.log.push(`連鎖折扣：本張費用 -1（剩餘 ${this.pendingChain}）`);
     }
     if (effectiveCost > this.mana) {
       throw new ValidationError({
@@ -1096,6 +1124,15 @@ export class OmniCardGame {
         } else if (token.key === "chill") {
           this.enemyAttackPower = Math.max(1, this.enemyAttackPower - token.value);
           notes.push(`寒蝕：敵方攻擊力 -${token.value}（現 ${this.enemyAttackPower}）`);
+        } else if (token.key === "volt") {
+          this.pendingVolt += token.value;
+          notes.push(`電壓：累積 ${this.pendingVolt} 層（敵方攻擊時反傷 1 層並消耗）`);
+        } else if (token.key === "surge") {
+          this.pendingSurge += token.value;
+          notes.push(`雷湧：本回合每打出 1 張卡額外造成 ${this.pendingSurge} 傷害`);
+        } else if (token.key === "chain") {
+          this.pendingChain += token.value;
+          notes.push(`連鎖：下 ${this.pendingChain} 張抽到的牌費用 -1`);
         }
       }
       this.log.push(`${def.name}・${node.label}：${notes.join("；")}`);
@@ -1110,6 +1147,12 @@ export class OmniCardGame {
     }
     if (colorBonus > 0) {
       this.log.push(`場域同色加成已套用（${this.fieldColor}）`);
+    }
+    if (this.pendingSurge > 0) {
+      const surgeNotes = this.attackEnemy(this.pendingSurge);
+      this.tickQuestStat("damage", this.pendingSurge);
+      this.log.push(...surgeNotes);
+      this.log.push(`雷湧觸發：本張卡額外造成 ${this.pendingSurge} 傷害`);
     }
     this.mana -= effectiveCost;
     if (pendingOverload > 0 && this.mana === 0) {
@@ -1260,6 +1303,9 @@ export class OmniCardGame {
       }
       if (def.id === "EXP-09") {
         this.awardBadge("ACH-EXP-09");
+      }
+      if (def.id === "EXP-10") {
+        this.awardBadge("ACH-EXP-10");
       }
       this.log.push(`出征完成：${def.name} 由 ${cardId} 帶回，+${currencyGain}萬能幣，+${shardGain}碎片` + (mult > 1 ? " (記憶加成 x" + mult + ")" : ""));
       const rewardCardId = def.reward.card === "FACTION_GOD" ? (this.faction?.heroGodId ?? "DC05-001") : def.reward.card;
@@ -1697,7 +1743,10 @@ export class OmniCardGame {
       pendingManaDrain: this.pendingManaDrain,
       pendingDamageReduce: this.pendingDamageReduce,
       pendingWard: this.pendingWard,
-      pendingFreeze: this.pendingFreeze
+      pendingFreeze: this.pendingFreeze,
+      pendingVolt: this.pendingVolt,
+      pendingSurge: this.pendingSurge,
+      pendingChain: this.pendingChain
     };
   }
 
@@ -1768,6 +1817,9 @@ export class OmniCardGame {
     game.pendingDamageReduce = num("pendingDamageReduce");
     game.pendingWard = num("pendingWard");
     game.pendingFreeze = num("pendingFreeze");
+    game.pendingVolt = num("pendingVolt");
+    game.pendingSurge = num("pendingSurge");
+    game.pendingChain = num("pendingChain");
     for (const e of (data["gachaHistory"] as GachaHistoryEntry[]) ?? []) {
       if (e !== null && e !== undefined) game.gachaHistory.push(e);
     }
