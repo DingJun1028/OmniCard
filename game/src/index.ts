@@ -12,6 +12,7 @@ export { JUNAI_CARDS, findJunaiCard } from "./junai-cards.js";
 export { DC03_CARDS, findDc03Card } from "./omnicanon-cards.js";
 
 export { DC08_CARDS, findDc08Card } from "./dc08-cards.js";
+export { DC09_CARDS, findDc09Card } from "./dc09-cards.js";
 
 export { ACHIEVEMENTS, findAchievement, type AchievementDef } from "./achievements.js";
 

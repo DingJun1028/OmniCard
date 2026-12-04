@@ -72,6 +72,7 @@ export class OmniCardGame {
   private pendingDamageReduce = 0;
   private pendingManaDrain = 0;
   private pendingThorns = 0;
+  private pendingBurn = 0;
   private cardsPlayedThisTurn = 0;
   private imbalance = 0;
   private entropy = 0;
@@ -140,7 +141,7 @@ export class OmniCardGame {
     this.startingManaRef = startingMana;
     this.maxMana = Math.max(maxMana, startingMana);
     this.mana = startingMana;
-    this.combat = { hp: startingHp, enemyHp, armor: 0, enemyArmor: 0, damageDealt: 0, damageTaken: 0, status: {} };
+    this.combat = { hp: startingHp, enemyHp, maxEnemyHp: enemyHp, armor: 0, enemyArmor: 0, damageDealt: 0, damageTaken: 0, status: {} };
     const handSize = options?.handSize ?? this.config.handSize;
     if (!Number.isSafeInteger(handSize) || handSize < 0) {
       throw new ValidationError({
@@ -306,6 +307,10 @@ export class OmniCardGame {
     const dc08Ids = ALL_CARDS.filter((c) => c.cardId.startsWith("DC08-")).map((c) => c.cardId);
     if (dc08Ids.length > 0 && dc08Ids.every((id) => this.collection.includes(id))) {
       this.awardBadge("ACH-DC08-ALL");
+    }
+    const dc09Ids = ALL_CARDS.filter((c) => c.cardId.startsWith("DC09-")).map((c) => c.cardId);
+    if (dc09Ids.length > 0 && dc09Ids.every((id) => this.collection.includes(id))) {
+      this.awardBadge("ACH-DC09-ALL");
     }
   }
 
@@ -639,6 +644,14 @@ export class OmniCardGame {
     }
     this.envDiscountUsed = false;
     this.cardsPlayedThisTurn = 0;
+    if (this.pendingBurn > 0) {
+      this.combat.enemyHp -= this.pendingBurn;
+      this.combat.damageDealt += this.pendingBurn;
+      this.tickQuestStat("damage", this.pendingBurn);
+      this.log.push(`燃燒爆發：對敵方造成 ${this.pendingBurn} 傷害`);
+      this.pendingBurn = 0;
+      this.checkEnd();
+    }
     const gates = buildTurnTimeline(this.turn, this.config.enemyTurnEnabled);
     this.timeline.push(...gates);
     validateTimeline(this.timeline);
@@ -737,6 +750,7 @@ export class OmniCardGame {
 
   private armorReset(): void {
     this.combat.armor = 0;
+    this.combat.enemyArmor = 0;
   }
 
   private drawCards(count: number): void {
@@ -1016,6 +1030,34 @@ export class OmniCardGame {
           } else {
             notes.push("連擊未觸發（本回合首張卡）");
           }
+        } else if (token.key === "shatter") {
+          const shield = this.combat.enemyArmor;
+          this.combat.enemyArmor = Math.max(0, shield - token.value);
+          const overflow = Math.max(0, token.value - shield);
+          if (overflow > 0) {
+            this.combat.enemyHp -= overflow + this.badgeDamageBonus();
+            this.combat.damageDealt += overflow;
+            this.tickQuestStat("damage", overflow);
+            notes.push(`碎甲 ${token.value}：護盾全破，溢出 ${overflow} 傷害直擊敵方`);
+          } else {
+            notes.push(`碎甲 ${token.value}：破除敵方護盾 ${shield}`);
+          }
+        } else if (token.key === "execute") {
+          const threshold = token.value;
+          const pct = this.combat.enemyHp / Math.max(1, this.combat.maxEnemyHp);
+          if (pct <= threshold) {
+            const dealt = this.combat.enemyHp;
+            this.combat.enemyHp = 0;
+            this.combat.damageDealt += dealt;
+            this.tickQuestStat("damage", dealt);
+            notes.push(`斬殺觸發：敵方血量 ${Math.round(pct * 100)}% 低於門檻，直接擊殺（${dealt} 傷害）`);
+            this.checkEnd();
+          } else {
+            notes.push(`斬殺未觸發（敵方血量 ${Math.round(pct * 100)}% > ${Math.round(threshold * 100)}%）`);
+          }
+        } else if (token.key === "burn") {
+          this.pendingBurn += token.value;
+          notes.push(`點燃：累積燃燒 ${this.pendingBurn}（下回合開始時爆發）`);
         }
       }
       this.log.push(`${def.name}・${node.label}：${notes.join("；")}`);
@@ -1174,6 +1216,9 @@ export class OmniCardGame {
       }
       if (def.id === "EXP-07") {
         this.awardBadge("ACH-EXP-07");
+      }
+      if (def.id === "EXP-08") {
+        this.awardBadge("ACH-EXP-08");
       }
       this.log.push(`出征完成：${def.name} 由 ${cardId} 帶回，+${currencyGain}萬能幣，+${shardGain}碎片` + (mult > 1 ? " (記憶加成 x" + mult + ")" : ""));
       const rewardCardId = def.reward.card === "FACTION_GOD" ? (this.faction?.heroGodId ?? "DC05-001") : def.reward.card;
@@ -1627,6 +1672,9 @@ export class OmniCardGame {
     game.timeline = (data["timeline"] as ChoiceGate[]) ?? [];
     game.playedGateIds = (data["playedGateIds"] as ChoiceGateId[]) ?? [];
     game.combat = (data["combat"] as CombatState) ?? { hp: 30, enemyHp: 42, armor: 0, enemyArmor: 0, damageDealt: 0, damageTaken: 0, status: {} };
+      if (typeof game.combat.maxEnemyHp !== "number" || game.combat.maxEnemyHp <= 0) {
+        game.combat.maxEnemyHp = Math.max(1, game.combat.enemyHp);
+      }
     game.deck = (data["deck"] as string[]) ?? [];
     game.hand = (data["hand"] as string[]) ?? [];
     game.discard = (data["discard"] as string[]) ?? [];

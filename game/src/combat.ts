@@ -3,6 +3,7 @@ import { parseEffect } from "./effects.js";
 export interface CombatState {
   hp: number;
   enemyHp: number;
+  maxEnemyHp: number;
   armor: number;
   enemyArmor: number;
   damageDealt: number;

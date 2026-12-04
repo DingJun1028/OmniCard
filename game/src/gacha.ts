@@ -94,7 +94,10 @@ const EFFECT_POWER: Record<string, number> = {
   lifesteal: 0.8,
   thorns: 0.7,
   combo: 0.8,
-  overload: 1
+  overload: 1,
+  shatter: 0.9,
+  execute: 1.5,
+  burn: 0.6
 };
 
 /** 卡片強度度量（與稀有度成正比）：成本 + 效果權重加總。 */
