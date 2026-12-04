@@ -27,6 +27,8 @@ describe("RWD game UI (game/ui)", () => {
     expect(html).toContain('id="memory-panel"');
     expect(html).toContain('id="btn-achievements"');
     expect(html).toContain('id="achievement-panel"');
+    expect(html).toContain('id="btn-gacha"');
+    expect(html).toContain('id="gacha-panel"');
     expect(html).toContain('rel="manifest"');
     expect(html).toContain('name="theme-color"');
     expect(html).toContain('id="difficulty-group"');
@@ -48,6 +50,8 @@ describe("RWD game UI (game/ui)", () => {
     expect(css).toContain(".floater");
     expect(css).toContain(".achievement");
     expect(css).toContain(".achievement.earned");
+    expect(css).toContain(".gacha-card");
+    expect(css).toContain('.gacha-card[data-rarity="聖典"]');
   });
 
   it("app.js drives the engine and spirit from the compiled UI bundle", () => {
@@ -83,6 +87,10 @@ describe("RWD game UI (game/ui)", () => {
     expect(js).toContain("badgesEarned");
     expect(js).toContain("renderAchievements");
     expect(js).toContain("achievementDamageBonus");
+    expect(js).toContain("renderGacha");
+    expect(js).toContain("gachaPull");
+    expect(js).toContain("gachaPanel");
+    expect(js).toContain("gacha-card");
   });
 
   it("PWA assets exist and service worker caches core + runtime assets", () => {

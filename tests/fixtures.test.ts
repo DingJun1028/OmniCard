@@ -1,6 +1,6 @@
 import { mkdtempSync, writeFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { join, basename } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 import { createContextDiff, ValidationError } from "../src/index.js";
 import { listFixtureDirs, loadDiffFixture } from "./helpers/fixtures.js";
@@ -21,7 +21,7 @@ describe("diff fixtures", () => {
   });
 
   for (const dir of dirs) {
-    it(`loads and snapshots "${dir.split("/").at(-1)}"`, () => {
+    it(`loads and snapshots "${basename(dir)}"`, () => {
       const fixture = loadDiffFixture(dir);
       expect(fixture.name).toBeTruthy();
       const diff = createContextDiff(fixture.before, fixture.after, {

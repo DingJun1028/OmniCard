@@ -298,6 +298,42 @@ progress {
   grid-column: 1 / -1;
 }
 
+.gacha-grid {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr));
+  gap: 0.35rem;
+  grid-column: 1 / -1;
+}
+
+.gacha-card {
+  padding: 0.4rem 0.55rem;
+  border-radius: 0.5rem;
+  background: var(--panel-2);
+  border-left: 4px solid var(--rarity-color, var(--accent));
+  font-size: 0.9em;
+}
+
+.gacha-card.new {
+  font-weight: 700;
+  box-shadow: 0 0 0 1px var(--accent);
+}
+
+.gacha-card[data-rarity="普通"] { --rarity-color: #8a94a6; }
+.gacha-card[data-rarity="稀有"] { --rarity-color: #6ee7ff; }
+.gacha-card[data-rarity="貴重"] { --rarity-color: #7bed9f; }
+.gacha-card[data-rarity="聖骸"] { --rarity-color: #c084fc; }
+.gacha-card[data-rarity="聖典"] { --rarity-color: #ffd166; }
+
+.gacha-summary {
+  grid-column: 1 / -1;
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.9em;
+}
+
 .achievement {
   padding: 0.4rem 0.55rem;
   border-radius: 0.5rem;

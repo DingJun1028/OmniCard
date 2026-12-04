@@ -18,6 +18,7 @@ const els = {
   hints: $("hints"),
   quests: $("quests"),
   log: $("log"),
+  gachaPanel: $("gacha-panel"),
   shop: $("shop"),
   collection: $("collection"),
   heroPanel: $("hero-panel"),
@@ -164,6 +165,45 @@ function spawnFloater(text, kind) {
   el.textContent = text;
   els.board.appendChild(el);
   el.addEventListener("animationend", () => el.remove());
+}
+
+function renderGacha(pulled, before, spent) {
+  els.gachaPanel.hidden = false;
+  els.gachaPanel.innerHTML = "";
+  const s = game.snapshot();
+  const seen = new Set();
+  const newly = pulled.filter((id) => {
+    if (before.has(id) || seen.has(id)) return false;
+    seen.add(id);
+    return true;
+  });
+  const head = document.createElement("p");
+  head.textContent = `抽卡 ${pulled.length} 張・花費 ${spent} 萬能幣・現有 ${s.currency}・新卡 ${newly.length}`;
+  els.gachaPanel.appendChild(head);
+  const counts = new Map();
+  for (const id of pulled) {
+    const rarity = findCardDefAny(id)?.rarity ?? "普通";
+    counts.set(rarity, (counts.get(rarity) ?? 0) + 1);
+  }
+  const summary = document.createElement("p");
+  summary.className = "gacha-summary";
+  summary.textContent = [...counts.entries()].map(([rarity, n]) => `${rarity}×${n}`).join("・");
+  els.gachaPanel.appendChild(summary);
+  const list = document.createElement("ul");
+  list.className = "gacha-grid";
+  const marked = new Set();
+  for (const id of pulled) {
+    const def = findCardDefAny(id);
+    const rarity = def?.rarity ?? "普通";
+    const isNew = !before.has(id) && !marked.has(id);
+    marked.add(id);
+    const li = document.createElement("li");
+    li.className = "gacha-card" + (isNew ? " new" : "");
+    li.dataset.rarity = rarity;
+    li.textContent = `${isNew ? "NEW " : ""}${def?.name ?? id}（${id}）・${rarity}`;
+    list.appendChild(li);
+  }
+  els.gachaPanel.appendChild(list);
 }
 
 function renderShop() {
@@ -363,7 +403,21 @@ $("btn-hint").addEventListener("click", () => {
 });
 $("btn-guide").addEventListener("click", () => render());
 $("btn-auto").addEventListener("click", () => { if (game?.status === "in_progress") { autoPlayTurn(game); } render(); });
-$("btn-gacha").addEventListener("click", () => { if (game != null) { try { game.gachaPull(1); } catch { /* 金幣不足 */ } } render(); });
+$("btn-gacha").addEventListener("click", () => {
+  if (game === null) return;
+  const before = new Set(game.snapshot().collection);
+  const beforeCurrency = game.snapshot().currency;
+  let pulled = null;
+  try {
+    pulled = game.gachaPull(1);
+  } catch {
+    /* 金幣不足 */
+  }
+  render();
+  if (pulled !== null) {
+    renderGacha(pulled, before, beforeCurrency - game.snapshot().currency);
+  }
+});
 $("btn-shop").addEventListener("click", () => { if (game != null) renderShop(); });
 $("btn-collection").addEventListener("click", () => { if (game != null) renderCollection(); });
 $("btn-hero").addEventListener("click", () => { if (game != null) renderHero(); });
