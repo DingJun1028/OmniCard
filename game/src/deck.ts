@@ -1,4 +1,4 @@
-import { ValidationError, ValidationErrorCode } from "../../src/index.js";
+﻿import { ValidationError, ValidationErrorCode } from "../../src/index.js";
 
 import { OMNI_CARDS } from "./cards.js";
 import { DC01_CARDS } from "./design-cards.js";
@@ -11,10 +11,11 @@ import { DC06_CARDS } from "./dc06-cards.js";
 import { DC07_CARDS } from "./dc07-cards.js";
 import { DC08_CARDS } from "./dc08-cards.js";
 import { DC09_CARDS } from "./dc09-cards.js";
+import { DC10_CARDS } from "./dc10-cards.js";
 import { DEFAULT_GAME_CONFIG } from "./config.js";
 import type { OmniCardDef } from "./types.js";
 
-export const ALL_CARDS: readonly OmniCardDef[] = [...OMNI_CARDS, ...DC01_CARDS, ...JUNAI_CARDS, ...DC03_CARDS, ...BASIC_CARDS, ...DC04_CARDS, ...HERO_GOD_CARDS, ...DC06_CARDS, ...DC07_CARDS, ...DC08_CARDS, ...DC09_CARDS];
+export const ALL_CARDS: readonly OmniCardDef[] = [...OMNI_CARDS, ...DC01_CARDS, ...JUNAI_CARDS, ...DC03_CARDS, ...BASIC_CARDS, ...DC04_CARDS, ...HERO_GOD_CARDS, ...DC06_CARDS, ...DC07_CARDS, ...DC08_CARDS, ...DC09_CARDS, ...DC10_CARDS];
 
 export function findCardDefAny(cardId: string): OmniCardDef | undefined {
   const normalized = cardId.trim().toUpperCase();

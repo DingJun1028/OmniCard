@@ -126,6 +126,10 @@ DC03 追加（v1.2.0）：DC03-011 程式介面·API（青｜普通｜神器｜d
 
 `game/src/dc08-cards.ts` 收錄 9 張：DC08-001 星環侍從（赤，combo）、DC08-002 夜梟獵手（紫，lifesteal）、DC08-003 荊棘星盾（綠，thorns）、DC08-004 星圖連奏（藍，combo）、DC08-005 過載星砲（黃，overload）、DC08-006 墜星事件（事件，熵/失衡）、DC08-007 星環難題（問題狀況）、DC08-008 環狀封印術（黑聖骸，embargo:3→remedy+entropy:-3）、DC08-009 星象觀測（事件觸發）。已註冊到 `ALL_CARDS`（抽卡池、商店、合成自動生效）。新關鍵字 lifesteal/thorns/combo/overload 由 engine 支援。測試：`game/tests/dc08.test.ts`。
 
+## DC10 卡池：霜息谷（九張）
+
+`game/src/dc10-cards.ts` 收錄 9 張：DC10-001 霜谷獵人（青，damage→chill）、DC10-002 結界學徒（碧，ward→armor）、DC10-003 冰裂長槍（藍，damage+chill）、DC10-004 霜息寒靈（靛，freeze）、DC10-005 吹雪陷阱（青，freeze+chill→ward）、DC10-006 極寒之結（藍，ward:5→freeze+damage）、DC10-007 山崩雪落（事件，熵/失衡）、DC10-008 霜谷迷途（問題狀況）、DC10-009 封谷之令（黑聖骸，embargo+chill→remedy+entropy:-3+ward）。已註冊到 `ALL_CARDS`（抽卡池、商店、合成自動生效）。新關鍵字 freeze/ward/chill 由 engine 支援。測試：`game/tests/dc10.test.ts`。
+
 ## DC06 卡池：巡檢系列（鵬洛審）
 
 `game/src/dc06-cards.ts` 收錄 4 張：DC06-001 巡檢見習（赤）、DC06-002 偏差修正（青）、DC06-003 封印審問（紫，雙選擇 embargo→lockout_win）、DC06-004 永恆覺醒審判（黑聖典）。已註冊到 `ALL_CARDS`（抽卡池、商店、合成自動生效）。測試：`game/tests/dc06.test.ts`。

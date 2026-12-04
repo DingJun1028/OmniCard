@@ -1,4 +1,4 @@
-export { findCardDef, OMNI_CARDS } from "./cards.js";
+﻿export { findCardDef, OMNI_CARDS } from "./cards.js";
 
 export { BASIC_CARDS, findBasicCard } from "./basic-cards.js";
 export { buildShop, LEVEL_REWARD, priceOfCard, rarityOfCard, RARITY_PRICE, RARITY_SHARD_COST, SHOP_SIZE, shardCostOfCard } from "./collection.js";
@@ -13,6 +13,7 @@ export { DC03_CARDS, findDc03Card } from "./omnicanon-cards.js";
 
 export { DC08_CARDS, findDc08Card } from "./dc08-cards.js";
 export { DC09_CARDS, findDc09Card } from "./dc09-cards.js";
+export { DC10_CARDS, findDc10Card } from "./dc10-cards.js";
 
 export { ACHIEVEMENTS, findAchievement, type AchievementDef } from "./achievements.js";
 

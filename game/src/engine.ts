@@ -73,6 +73,8 @@ export class OmniCardGame {
   private pendingManaDrain = 0;
   private pendingThorns = 0;
   private pendingBurn = 0;
+  private pendingWard = 0;
+  private pendingFreeze = 0;
   private cardsPlayedThisTurn = 0;
   private imbalance = 0;
   private entropy = 0;
@@ -311,6 +313,10 @@ export class OmniCardGame {
     const dc09Ids = ALL_CARDS.filter((c) => c.cardId.startsWith("DC09-")).map((c) => c.cardId);
     if (dc09Ids.length > 0 && dc09Ids.every((id) => this.collection.includes(id))) {
       this.awardBadge("ACH-DC09-ALL");
+    }
+    const dc10Ids = ALL_CARDS.filter((c) => c.cardId.startsWith("DC10-")).map((c) => c.cardId);
+    if (dc10Ids.length > 0 && dc10Ids.every((id) => this.collection.includes(id))) {
+      this.awardBadge("ACH-DC10-ALL");
     }
   }
 
@@ -676,14 +682,26 @@ export class OmniCardGame {
         this.checkEnd();
       }
     }
-    if (!this.config.enemyTurnEnabled && this.turn % this.enemyAttackEveryTurns === 0) {
+    const frozenThisAttack = this.pendingFreeze > 0 && this.turn % this.enemyAttackEveryTurns === 0;
+    if (frozenThisAttack) {
+      this.pendingFreeze -= 1;
+      this.log.push(`凍結生效：敵方本次攻擊被跳過（剩餘 ${this.pendingFreeze}）`);
+    }
+    if (!this.config.enemyTurnEnabled && this.turn % this.enemyAttackEveryTurns === 0 && !frozenThisAttack) {
       const raw = this.enemyAttackPower;
       const drained = Math.min(this.pendingManaDrain, raw);
       const afterDrain = raw - drained;
       const absorbedByReduce = Math.min(this.pendingDamageReduce, afterDrain);
       const embargo = this.combat.status["embargo"] ?? 0;
-      const finalDamage = Math.max(0, afterDrain - this.pendingDamageReduce - embargo * this.config.cursePerEmbargo);
+      const wardAbsorbed = Math.min(this.pendingWard, Math.max(0, afterDrain - this.pendingDamageReduce - embargo * this.config.cursePerEmbargo));
+      if (wardAbsorbed > 0) {
+        this.pendingWard -= wardAbsorbed;
+      }
+      const finalDamage = Math.max(0, afterDrain - this.pendingDamageReduce - embargo * this.config.cursePerEmbargo - wardAbsorbed);
       const notes = enemyAttack(this.combat, finalDamage);
+      if (wardAbsorbed > 0) {
+        notes.push(`結界吸收 ${wardAbsorbed} 傷害（剩餘 ${this.pendingWard}）`);
+      }
       if (drained > 0) {
         notes.push(`費用剝奪壓制敵方攻擊 -${drained}`);
       }
@@ -713,14 +731,25 @@ export class OmniCardGame {
       const [key, rawVal] = action.split(":");
       const val = rawVal !== undefined ? Number(rawVal) : 1;
       if (key === "attack") {
-        if (this.turn % this.enemyAttackEveryTurns === 0) {
+        const frozenThisAttack = this.pendingFreeze > 0 && this.turn % this.enemyAttackEveryTurns === 0;
+        if (frozenThisAttack) {
+          this.pendingFreeze -= 1;
+          this.log.push(`凍結生效：敵方本次攻擊被跳過（剩餘 ${this.pendingFreeze}）`);
+        } else if (this.turn % this.enemyAttackEveryTurns === 0) {
           const embargo = this.combat.status["embargo"] ?? 0;
           const raw = this.enemyAttackPower;
           const drained = Math.min(this.pendingManaDrain, raw);
-          const finalDamage = Math.max(0, raw - drained - this.pendingDamageReduce - embargo * this.config.cursePerEmbargo);
+          const wardAbsorbed = Math.min(this.pendingWard, Math.max(0, raw - drained - this.pendingDamageReduce - embargo * this.config.cursePerEmbargo));
+          if (wardAbsorbed > 0) {
+            this.pendingWard -= wardAbsorbed;
+          }
+          const finalDamage = Math.max(0, raw - drained - this.pendingDamageReduce - embargo * this.config.cursePerEmbargo - wardAbsorbed);
           this.pendingManaDrain = 0;
           this.pendingDamageReduce = 0;
           const notes = enemyAttack(this.combat, finalDamage);
+          if (wardAbsorbed > 0) {
+            notes.push(`結界吸收 ${wardAbsorbed} 傷害（剩餘 ${this.pendingWard}）`);
+          }
           if (this.pendingThorns > 0) {
             this.combat.enemyHp -= this.pendingThorns;
             this.combat.damageDealt += this.pendingThorns;
@@ -1058,6 +1087,15 @@ export class OmniCardGame {
         } else if (token.key === "burn") {
           this.pendingBurn += token.value;
           notes.push(`點燃：累積燃燒 ${this.pendingBurn}（下回合開始時爆發）`);
+        } else if (token.key === "ward") {
+          this.pendingWard += token.value;
+          notes.push(`結界：累積抵擋 ${this.pendingWard}（優先於護甲吸收）`);
+        } else if (token.key === "freeze") {
+          this.pendingFreeze += token.value;
+          notes.push(`凍結：敵方跳過 ${this.pendingFreeze} 次攻擊`);
+        } else if (token.key === "chill") {
+          this.enemyAttackPower = Math.max(1, this.enemyAttackPower - token.value);
+          notes.push(`寒蝕：敵方攻擊力 -${token.value}（現 ${this.enemyAttackPower}）`);
         }
       }
       this.log.push(`${def.name}・${node.label}：${notes.join("；")}`);
@@ -1219,6 +1257,9 @@ export class OmniCardGame {
       }
       if (def.id === "EXP-08") {
         this.awardBadge("ACH-EXP-08");
+      }
+      if (def.id === "EXP-09") {
+        this.awardBadge("ACH-EXP-09");
       }
       this.log.push(`出征完成：${def.name} 由 ${cardId} 帶回，+${currencyGain}萬能幣，+${shardGain}碎片` + (mult > 1 ? " (記憶加成 x" + mult + ")" : ""));
       const rewardCardId = def.reward.card === "FACTION_GOD" ? (this.faction?.heroGodId ?? "DC05-001") : def.reward.card;
@@ -1654,7 +1695,9 @@ export class OmniCardGame {
       enemyAttackEveryTurns: this.enemyAttackEveryTurns,
       envDiscountUsed: this.envDiscountUsed,
       pendingManaDrain: this.pendingManaDrain,
-      pendingDamageReduce: this.pendingDamageReduce
+      pendingDamageReduce: this.pendingDamageReduce,
+      pendingWard: this.pendingWard,
+      pendingFreeze: this.pendingFreeze
     };
   }
 
@@ -1723,6 +1766,8 @@ export class OmniCardGame {
     game.envDiscountUsed = Boolean(data["envDiscountUsed"]);
     game.pendingManaDrain = num("pendingManaDrain");
     game.pendingDamageReduce = num("pendingDamageReduce");
+    game.pendingWard = num("pendingWard");
+    game.pendingFreeze = num("pendingFreeze");
     for (const e of (data["gachaHistory"] as GachaHistoryEntry[]) ?? []) {
       if (e !== null && e !== undefined) game.gachaHistory.push(e);
     }
