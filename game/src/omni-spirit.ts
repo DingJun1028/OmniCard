@@ -1,4 +1,4 @@
-import { findCardDefAny } from "./deck.js";
+﻿import { findCardDefAny } from "./deck.js";
 import { parseEffect } from "./effects.js";
 import type { OmniCardGame } from "./engine.js";
 import { findFaction } from "./factions.js";
@@ -36,7 +36,11 @@ const EFFECT_SCORE: Record<string, number> = {
   damage_reduce: 0.8,
   mana_drain: 0.8,
   damage_self: -2,
-  imbalance: -1.5
+  imbalance: -1.5,
+  lifesteal: 1.5,
+  thorns: 1.5,
+  combo: 2,
+  overload: 2.5
 };
 
 function scoreEffect(effect: string, colorBonus: number): number {

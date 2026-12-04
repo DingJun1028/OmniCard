@@ -90,7 +90,11 @@ const EFFECT_POWER: Record<string, number> = {
   remedy: 1,
   event_trigger: 0.5,
   recycle: 0.5,
-  entropy: 0.5
+  entropy: 0.5,
+  lifesteal: 0.8,
+  thorns: 0.7,
+  combo: 0.8,
+  overload: 1
 };
 
 /** 卡片強度度量（與稀有度成正比）：成本 + 效果權重加總。 */

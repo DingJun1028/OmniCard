@@ -25,6 +25,7 @@ export function buildExpeditions(config: GameConfig): readonly ExpeditionDef[] {
     { id: "EXP-03", name: "\u8056\u5178\u9060\u5f81", description: "\u6700\u9ad8\u6bbf\u5b9a\u9060\u5f81\uff0c\u734e500\u842c\u80fd\u5e63+8\u788e\u7247\u5361", turns: 3, requiredRank: rank, reward: { currency: 500, shards: 8, card: "DC03-009" } },
         { id: "EXP-04", name: "終烉深境", description: "超越聖典的終極挑戰，獎800萬能幣+12碎片+DC03-010", turns: 5, requiredRank: rank, reward: { currency: 800, shards: 12, card: "DC03-010" } },
     { id: "EXP-05", name: "主神試煉", description: "十大陣營的終極試煉，獎所選陣營主神卡（DC05）", turns: 7, requiredRank: rank, reward: { currency: 1200, shards: 20, card: "FACTION_GOD" } },
-    { id: "EXP-06", name: "覺醒審判", description: "永恆覺醒的終極審判，獎1500萬能幣+24碎片+DC06-004", turns: 8, requiredRank: rank, reward: { currency: 1500, shards: 24, card: "DC06-004" } }
+    { id: "EXP-06", name: "覺醒審判", description: "永恆覺醒的終極審判，獎1500萬能幣+24碎片+DC06-004", turns: 8, requiredRank: rank, reward: { currency: 1500, shards: 24, card: "DC06-004" } },
+    { id: "EXP-07", name: "星環遠征", description: "穿越星環回廊的終極遠征，獎2000萬能幣+32碎片+DC08-008", turns: 10, requiredRank: rank, reward: { currency: 2000, shards: 32, card: "DC08-008" } }
   ];
 }

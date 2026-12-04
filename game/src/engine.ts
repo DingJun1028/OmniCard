@@ -71,6 +71,8 @@ export class OmniCardGame {
   private envDiscountUsed = false;
   private pendingDamageReduce = 0;
   private pendingManaDrain = 0;
+  private pendingThorns = 0;
+  private cardsPlayedThisTurn = 0;
   private imbalance = 0;
   private entropy = 0;
   private eventTriggers = 0;
@@ -300,6 +302,10 @@ export class OmniCardGame {
     const dc07Ids = ALL_CARDS.filter((c) => c.cardId.startsWith("DC07-")).map((c) => c.cardId);
     if (dc07Ids.length > 0 && dc07Ids.every((id) => this.collection.includes(id))) {
       this.awardBadge("ACH-DC07-ALL");
+    }
+    const dc08Ids = ALL_CARDS.filter((c) => c.cardId.startsWith("DC08-")).map((c) => c.cardId);
+    if (dc08Ids.length > 0 && dc08Ids.every((id) => this.collection.includes(id))) {
+      this.awardBadge("ACH-DC08-ALL");
     }
   }
 
@@ -632,6 +638,7 @@ export class OmniCardGame {
       this.log.push("\u93e1\u50cf\u8b77\u76fe\uff1a\u654d\u65b9\u610f\u5716 " + this.enemyIntent + "\uff0c\u8b77\u7532 +" + mirrorArmor);
     }
     this.envDiscountUsed = false;
+    this.cardsPlayedThisTurn = 0;
     const gates = buildTurnTimeline(this.turn, this.config.enemyTurnEnabled);
     this.timeline.push(...gates);
     validateTimeline(this.timeline);
@@ -672,6 +679,13 @@ export class OmniCardGame {
       }
       this.pendingManaDrain = 0;
       this.pendingDamageReduce = 0;
+      if (this.pendingThorns > 0) {
+        this.combat.enemyHp -= this.pendingThorns;
+        this.combat.damageDealt += this.pendingThorns;
+        notes.push(`荊棘反擊：對敵方造成 ${this.pendingThorns} 傷害`);
+        this.pendingThorns = 0;
+        this.checkEnd();
+      }
       this.log.push(...notes);
       this.checkEnd();
     }
@@ -694,6 +708,13 @@ export class OmniCardGame {
           this.pendingManaDrain = 0;
           this.pendingDamageReduce = 0;
           const notes = enemyAttack(this.combat, finalDamage);
+          if (this.pendingThorns > 0) {
+            this.combat.enemyHp -= this.pendingThorns;
+            this.combat.damageDealt += this.pendingThorns;
+            notes.push(`荊棘反擊：對敵方造成 ${this.pendingThorns} 傷害`);
+            this.pendingThorns = 0;
+            this.checkEnd();
+          }
           this.log.push(...notes);
           this.checkEnd();
         }
@@ -868,6 +889,7 @@ export class OmniCardGame {
     }
 
     const played: ChoiceGateId[] = [];
+    let pendingOverload = 0;
     for (const sequence of choiceSequences) {
       const node = bySequence.get(sequence);
       if (node === undefined) {
@@ -977,6 +999,23 @@ export class OmniCardGame {
             this.hand.push(c);
             notes.push(`回收 ${c} 回手牌`);
           }
+        } else if (token.key === "overload") {
+          pendingOverload += token.value;
+          notes.push(`過載充能 ${token.value}（法力歸零時引爆）`);
+        } else if (token.key === "lifesteal") {
+          this.combat.hp += token.value;
+          notes.push(`吸血：回復 ${token.value} 生命`);
+        } else if (token.key === "thorns") {
+          this.pendingThorns += token.value;
+          notes.push(`荊棘：下次敵方攻擊反彈 ${token.value} 傷害`);
+        } else if (token.key === "combo") {
+          if (this.cardsPlayedThisTurn >= 1) {
+            notes.push(...this.attackEnemy(token.value));
+            this.tickQuestStat("damage", token.value);
+            notes.push(`連擊觸發：額外 ${token.value} 傷害`);
+          } else {
+            notes.push("連擊未觸發（本回合首張卡）");
+          }
         }
       }
       this.log.push(`${def.name}・${node.label}：${notes.join("；")}`);
@@ -984,6 +1023,7 @@ export class OmniCardGame {
 
     this.hand.splice(handIndex, 1);
     this.discard.push(def.cardId);
+    this.cardsPlayedThisTurn += 1;
     if (envDiscount > 0) {
       this.envDiscountUsed = true;
       this.log.push(`資料雨：本回合首張卡費用 -${envDiscount}`);
@@ -992,6 +1032,14 @@ export class OmniCardGame {
       this.log.push(`場域同色加成已套用（${this.fieldColor}）`);
     }
     this.mana -= effectiveCost;
+    if (pendingOverload > 0 && this.mana === 0) {
+      {
+        const dealt = this.attackEnemy(pendingOverload);
+        this.tickQuestStat("damage", pendingOverload);
+        this.log.push(...dealt);
+        this.log.push(`過載引爆：對敵方造成 ${pendingOverload} 傷害`);
+      }
+    }
     this.lastPlay = { cardId: def.cardId, cost: effectiveCost };
     this.recordUse(def.cardId);
     this.checkEnd();
@@ -1123,6 +1171,9 @@ export class OmniCardGame {
       }
       if (def.id === "EXP-06") {
         this.awardBadge("ACH-EXP-06");
+      }
+      if (def.id === "EXP-07") {
+        this.awardBadge("ACH-EXP-07");
       }
       this.log.push(`出征完成：${def.name} 由 ${cardId} 帶回，+${currencyGain}萬能幣，+${shardGain}碎片` + (mult > 1 ? " (記憶加成 x" + mult + ")" : ""));
       const rewardCardId = def.reward.card === "FACTION_GOD" ? (this.faction?.heroGodId ?? "DC05-001") : def.reward.card;
