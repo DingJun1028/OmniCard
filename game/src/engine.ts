@@ -81,6 +81,9 @@ export class OmniCardGame {
   private pendingBloom = 0;
   private pendingSpore = 0;
   private pendingRoot = 0;
+  private pendingTide = 0;
+  private pendingMirror = 0;
+  private pendingVeil = 0;
   private cardsPlayedThisTurn = 0;
   private imbalance = 0;
   private entropy = 0;
@@ -331,6 +334,10 @@ export class OmniCardGame {
     const dc12Ids = ALL_CARDS.filter((c) => c.cardId.startsWith("DC12-")).map((c) => c.cardId);
     if (dc12Ids.length > 0 && dc12Ids.every((id) => this.collection.includes(id))) {
       this.awardBadge("ACH-DC12-ALL");
+    }
+    const dc13Ids = ALL_CARDS.filter((c) => c.cardId.startsWith("DC13-")).map((c) => c.cardId);
+    if (dc13Ids.length > 0 && dc13Ids.every((id) => this.collection.includes(id))) {
+      this.awardBadge("ACH-DC13-ALL");
     }
   }
 
@@ -667,6 +674,8 @@ export class OmniCardGame {
     this.pendingSurge = 0;
     this.pendingChain = 0;
     this.pendingBloom = 0;
+    this.pendingTide = 0;
+    this.pendingMirror = 0;
     if (this.pendingBurn > 0) {
       this.combat.enemyHp -= this.pendingBurn;
       this.combat.damageDealt += this.pendingBurn;
@@ -714,7 +723,13 @@ export class OmniCardGame {
       if (wardAbsorbed > 0) {
         this.pendingWard -= wardAbsorbed;
       }
-      const finalDamage = Math.max(0, afterDrain - this.pendingDamageReduce - embargo * this.config.cursePerEmbargo - wardAbsorbed);
+      let finalDamage = Math.max(0, afterDrain - this.pendingDamageReduce - embargo * this.config.cursePerEmbargo - wardAbsorbed);
+      let veilBlocked = 0;
+      if (this.pendingVeil > 0) {
+        veilBlocked = Math.min(this.pendingVeil, finalDamage);
+        this.pendingVeil -= veilBlocked;
+        finalDamage -= veilBlocked;
+      }
       const notes = enemyAttack(this.combat, finalDamage);
       if (wardAbsorbed > 0) {
         notes.push(`結界吸收 ${wardAbsorbed} 傷害（剩餘 ${this.pendingWard}）`);
@@ -748,6 +763,9 @@ export class OmniCardGame {
         notes.push(`孢粉中毒：敵方受到 1 點毒傷（剩餘 ${this.pendingSpore} 層）`);
         this.checkEnd();
       }
+      if (veilBlocked > 0) {
+        notes.push(`幕障抵擋 ${veilBlocked} 傷害（剩餘 ${this.pendingVeil} 層）`);
+      }
       this.log.push(...notes);
       this.checkEnd();
     }
@@ -774,9 +792,15 @@ export class OmniCardGame {
           if (wardAbsorbed > 0) {
             this.pendingWard -= wardAbsorbed;
           }
-          const finalDamage = Math.max(0, raw - drained - this.pendingDamageReduce - embargo * this.config.cursePerEmbargo - wardAbsorbed);
+          let finalDamage = Math.max(0, raw - drained - this.pendingDamageReduce - embargo * this.config.cursePerEmbargo - wardAbsorbed);
           this.pendingManaDrain = 0;
           this.pendingDamageReduce = 0;
+          let veilBlocked = 0;
+          if (this.pendingVeil > 0) {
+            veilBlocked = Math.min(this.pendingVeil, finalDamage);
+            this.pendingVeil -= veilBlocked;
+            finalDamage -= veilBlocked;
+          }
           const notes = enemyAttack(this.combat, finalDamage);
           if (wardAbsorbed > 0) {
             notes.push(`結界吸收 ${wardAbsorbed} 傷害（剩餘 ${this.pendingWard}）`);
@@ -801,6 +825,9 @@ export class OmniCardGame {
             this.pendingSpore -= 1;
             notes.push(`孢粉中毒：敵方受到 1 點毒傷（剩餘 ${this.pendingSpore} 層）`);
             this.checkEnd();
+          }
+          if (veilBlocked > 0) {
+            notes.push(`幕障抵擋 ${veilBlocked} 傷害（剩餘 ${this.pendingVeil} 層）`);
           }
           this.log.push(...notes);
           this.checkEnd();
@@ -1164,6 +1191,15 @@ export class OmniCardGame {
         } else if (token.key === "root") {
           this.pendingRoot += token.value;
           notes.push(`纏根：下 ${this.pendingRoot} 張牌各抽 1 張`);
+        } else if (token.key === "tide") {
+          this.pendingTide += token.value;
+          notes.push(`潮汐：本回合結束每層抽 1 張牌（累積 ${this.pendingTide} 層）`);
+        } else if (token.key === "mirror") {
+          this.pendingMirror += token.value;
+          notes.push(`鏡映：本回合每打出 1 張牌額外造成 1 點鏡傷（累積 ${this.pendingMirror} 層）`);
+        } else if (token.key === "veil") {
+          this.pendingVeil += token.value;
+          notes.push(`幕障：累積 ${this.pendingVeil} 層（敵方攻擊時每層抵擋 1 點傷害並消耗）`);
         }
       }
       this.log.push(`${def.name}・${node.label}：${notes.join("；")}`);
@@ -1184,6 +1220,13 @@ export class OmniCardGame {
       this.tickQuestStat("damage", this.pendingSurge);
       this.log.push(...surgeNotes);
       this.log.push(`雷湧觸發：本張卡額外造成 ${this.pendingSurge} 傷害`);
+    }
+    if (this.pendingMirror > 0) {
+      const mirrorNotes = this.attackEnemy(1);
+      this.tickQuestStat("damage", 1);
+      this.log.push(...mirrorNotes);
+      this.pendingMirror -= 1;
+      this.log.push(`鏡映反射：本張卡額外造成 1 點鏡傷（剩餘 ${this.pendingMirror} 層）`);
     }
     if (this.pendingRoot > 0) {
       this.pendingRoot -= 1;
@@ -1345,6 +1388,9 @@ export class OmniCardGame {
       }
       if (def.id === "EXP-11") {
         this.awardBadge("ACH-EXP-11");
+      }
+      if (def.id === "EXP-12") {
+        this.awardBadge("ACH-EXP-12");
       }
       this.log.push(`出征完成：${def.name} 由 ${cardId} 帶回，+${currencyGain}萬能幣，+${shardGain}碎片` + (mult > 1 ? " (記憶加成 x" + mult + ")" : ""));
       const rewardCardId = def.reward.card === "FACTION_GOD" ? (this.faction?.heroGodId ?? "DC05-001") : def.reward.card;
@@ -1724,6 +1770,11 @@ export class OmniCardGame {
       this.log.push(`繁花綻放：回復 ${this.pendingBloom} 生命（現 ${this.combat.hp} HP）`);
       this.pendingBloom = 0;
     }
+    if (this.pendingTide > 0) {
+      this.drawCards(this.pendingTide);
+      this.log.push(`潮汐退去：抽 ${this.pendingTide} 張牌`);
+      this.pendingTide = 0;
+    }
     this.log.push(`第 ${this.turn} 回合結束`);
   }
 
@@ -1793,7 +1844,10 @@ export class OmniCardGame {
       pendingChain: this.pendingChain,
       pendingBloom: this.pendingBloom,
       pendingSpore: this.pendingSpore,
-      pendingRoot: this.pendingRoot
+      pendingRoot: this.pendingRoot,
+      pendingTide: this.pendingTide,
+      pendingMirror: this.pendingMirror,
+      pendingVeil: this.pendingVeil
     };
   }
 
@@ -1870,6 +1924,9 @@ export class OmniCardGame {
     game.pendingBloom = num("pendingBloom");
     game.pendingSpore = num("pendingSpore");
     game.pendingRoot = num("pendingRoot");
+    game.pendingTide = num("pendingTide");
+    game.pendingMirror = num("pendingMirror");
+    game.pendingVeil = num("pendingVeil");
     for (const e of (data["gachaHistory"] as GachaHistoryEntry[]) ?? []) {
       if (e !== null && e !== undefined) game.gachaHistory.push(e);
     }

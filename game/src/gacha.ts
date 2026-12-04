@@ -106,7 +106,10 @@ const EFFECT_POWER: Record<string, number> = {
   chain: 0.7,
   bloom: 0.8,
   spore: 0.7,
-  root: 0.6
+  root: 0.6,
+  tide: 0.6,
+  mirror: 0.8,
+  veil: 0.7
 };
 
 /** 卡片強度度量（與稀有度成正比）：成本 + 效果權重加總。 */

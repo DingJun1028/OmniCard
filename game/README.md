@@ -138,6 +138,10 @@ DC03 追加（v1.2.0）：DC03-011 程式介面·API（青｜普通｜神器｜d
 
 `game/src/dc12-cards.ts` 收錄 9 張：DC12-001 幽林漫遊者（橙，bloom→damage）、DC12-002 毒沼孢子（青，spore→damage）、DC12-003 纏根步道（綠，root→draw）、DC12-004 花叢守衛（碧，bloom→damage）、DC12-005 毒霧漫林（紫，damage+spore→root）、DC12-006 深淵花叢（靛，spore:4→bloom:3）、DC12-007 林間迷霧（事件，熵/失衡）、DC12-008 枯枝纏足（問題狀況）、DC12-009 幽林之盟（黑聖骸，embargo→remedy+entropy:-3+heal）。已註冊到 `ALL_CARDS`（抽卡池、商店、合成自動生效）。新關鍵字 bloom/spore/root 由 engine 支援（繁花回合末回血、孢粉敵攻中毒、纏根連抽）。測試：`game/tests/dc12.test.ts`。
 
+## DC13 卡池：琉璃海灣（九張）
+
+`game/src/dc13-cards.ts` 收錄 9 張：DC13-001 潮汐拾貝（橙，tide→damage）、DC13-002 鏡面漣漪（青，mirror→damage）、DC13-003 幕障晨霧（綠，veil→draw）、DC13-004 琉璃水母（碧，tide:3→damage）、DC13-005 鏡廳倒影（紫，damage+mirror→veil）、DC13-006 深海鏡淵（靛，mirror:3→tide:2）、DC13-007 漁火夜潮（事件，熵/失衡）、DC13-008 暗流漩渦（問題狀況）、DC13-009 海鏡之盟（黑聖骸，embargo→remedy+entropy:-3+heal）。已註冊到 `ALL_CARDS`（抽卡池、商店、合成自動生效）。新關鍵字 tide/mirror/veil 由 engine 支援（潮汐回合末連抽、鏡映每張牌額外鏡傷、幕障敵攻逐層抵擋）。測試：`game/tests/dc13.test.ts`。
+
 ## DC06 卡池：巡檢系列（鵬洛審）
 
 `game/src/dc06-cards.ts` 收錄 4 張：DC06-001 巡檢見習（赤）、DC06-002 偏差修正（青）、DC06-003 封印審問（紫，雙選擇 embargo→lockout_win）、DC06-004 永恆覺醒審判（黑聖典）。已註冊到 `ALL_CARDS`（抽卡池、商店、合成自動生效）。測試：`game/tests/dc06.test.ts`。
