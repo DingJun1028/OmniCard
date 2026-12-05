@@ -33,6 +33,9 @@ describe("RWD game UI (game/ui)", () => {
     expect(html).toContain('name="theme-color"');
     expect(html).toContain('id="difficulty-group"');
     expect(html).toContain('data-difficulty="nightmare"');
+    expect(html).toContain('id="card-dialog"');
+    expect(html).toContain('id="card-dialog-title"');
+    expect(html).toContain('id="card-detail"');
   });
 
   it("styles.css is mobile-first RWD with accessibility hooks", () => {
@@ -52,6 +55,10 @@ describe("RWD game UI (game/ui)", () => {
     expect(css).toContain(".achievement.earned");
     expect(css).toContain(".gacha-card");
     expect(css).toContain('.gacha-card[data-rarity="聖典"]');
+    expect(css).toContain(".card-wrap");
+    expect(css).toContain(".card-info");
+    expect(css).toContain(".card-dialog");
+    expect(css).toContain(".card-detail");
   });
 
   it("app.js drives the engine and spirit from the compiled UI bundle", () => {
@@ -68,6 +75,10 @@ describe("RWD game UI (game/ui)", () => {
     expect(js).toContain("availableQuests");
     expect(js).toContain("questProgress");
     expect(js).toContain('createElement("progress")');
+    expect(js).toContain("explainCard");
+    expect(js).toContain("showCardDetail");
+    expect(js).toContain("showModal");
+    expect(js).toContain('card-info');
     expect(js).toContain("synthesizeCard");
     expect(js).toContain("proficiencyRank");
     expect(js).toContain("ALL_CARDS");

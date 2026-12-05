@@ -2,7 +2,7 @@ import { OmniCardGame } from "./dist/game/src/engine.js";
 import { FACTIONS, findFaction } from "./dist/game/src/factions.js";
 import { ALL_CARDS, findCardDefAny } from "./dist/game/src/deck.js";
 import type { Difficulty } from "./dist/game/src/config.js";
-import { suggestBestPlay, spiritGuide, autoPlayTurn, exportSpiritMemory, loadSpiritMemory, spiritMemoryStats, spiritRecommendLoadout, resetSpiritMemory } from "./dist/game/src/omni-spirit.js";
+import { suggestBestPlay, spiritGuide, autoPlayTurn, explainCard, exportSpiritMemory, loadSpiritMemory, spiritMemoryStats, spiritRecommendLoadout, resetSpiritMemory } from "./dist/game/src/omni-spirit.js";
 import { TALENTS } from "./dist/game/src/talents.js";
 import { RELICS } from "./dist/game/src/relics.js";
 import { HERO_CLASSES } from "./dist/game/src/classes.js";
@@ -26,6 +26,9 @@ const els = {
   expeditionPanel: $("expedition-panel"),
   memoryPanel: $("memory-panel"),
   achievementPanel: $("achievement-panel"),
+  cardDialog: $("card-dialog"),
+  cardDialogTitle: $("card-dialog-title"),
+  cardDetail: $("card-detail"),
   dialog: $("faction-dialog"),
   factionGrid: $("faction-grid")
 };
@@ -36,6 +39,13 @@ let difficulty: Difficulty = "normal";
 let prevHp = null;
 let prevEnemyHp = null;
 let lastPlayedCard = null;
+
+function showCardDetail(cardId) {
+  const def = findCardDefAny(cardId);
+  els.cardDialogTitle.textContent = def !== undefined ? `${def.name}（${def.cardId}）` : cardId;
+  els.cardDetail.textContent = explainCard(cardId);
+  els.cardDialog.showModal();
+}
 
 function pathOf(cardId) {
   const def = findCardDefAny(cardId);
@@ -116,7 +126,16 @@ function render() {
       hintedCard = null;
       render();
     });
-    els.hand.appendChild(btn);
+    const wrap = document.createElement("div");
+    wrap.className = "card-wrap";
+    const info = document.createElement("button");
+    info.type = "button";
+    info.className = "card-info";
+    info.textContent = "詳";
+    info.setAttribute("aria-label", `檢視 ${def?.name ?? cardId} 詳情`);
+    info.addEventListener("click", () => showCardDetail(cardId));
+    wrap.append(btn, info);
+    els.hand.appendChild(wrap);
   }
   els.quests.innerHTML = "";
   for (const q of game.availableQuests()) {

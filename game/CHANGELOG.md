@@ -1,3 +1,6 @@
+## v1.86.0
+- UI 卡牌詳情對話框：手牌每張卡右上角新增「詳」鈕，點開以 dialog 顯示完整選擇樹與效果說明（explainCard）；含 card-wrap/card-info/card-dialog 樣式與 a11y（aria-label、focus-visible）；UI smoke test +3 Assertions
+
 ## v1.85.0
 - DC13 琉璃海灣卡池（9 張：潮汐拾貝/鏡面漣漪/幕障晨霧/琉璃水母/鏡廳倒影/深海鏡淵/漁火夜潮/暗流漩渦/海鏡之盟），已註冊到 ALL_CARDS
 - 新關鍵字：tide（潮汐，回合結束每層抽 1 張）、mirror（鏡映，每打出 1 張牌額外 1 鏡傷並消耗）、veil（幕障，敵方攻擊每層抵擋 1 傷並消耗）
