@@ -84,6 +84,8 @@ export class OmniCardGame {
   private pendingTide = 0;
   private pendingMirror = 0;
   private pendingVeil = 0;
+  private pendingCurse = 0;
+  private pendingSoul = 0;
   private cardsPlayedThisTurn = 0;
   private imbalance = 0;
   private entropy = 0;
@@ -676,6 +678,8 @@ export class OmniCardGame {
     this.pendingBloom = 0;
     this.pendingTide = 0;
     this.pendingMirror = 0;
+    this.pendingCurse = 0;
+    this.pendingSoul = 0;
     if (this.pendingBurn > 0) {
       this.combat.enemyHp -= this.pendingBurn;
       this.combat.damageDealt += this.pendingBurn;
@@ -1197,6 +1201,18 @@ export class OmniCardGame {
         } else if (token.key === "mirror") {
           this.pendingMirror += token.value;
           notes.push(`鏡映：本回合每打出 1 張牌額外造成 1 點鏡傷（累積 ${this.pendingMirror} 層）`);
+        } else if (token.key === "curse") {
+          this.pendingCurse += token.value;
+          notes.push(`詛咒：累積 ${this.pendingCurse} 層（每回合結束對敵方造成同等傷害，層數保留）`);
+        } else if (token.key === "soul") {
+          this.pendingSoul += token.value;
+          notes.push(`聚魂：累積 ${this.pendingSoul} 層（回合結束回復同等生命）`);
+        } else if (token.key === "hex") {
+          const stacks = this.pendingCurse;
+          const total = token.value + stacks * 2;
+          this.pendingCurse = 0;
+          notes.push(...this.attackEnemy(total));
+          notes.push(`惡咒爆發：消耗 ${stacks} 層詛咒，共造成 ${total} 傷害`);
         } else if (token.key === "veil") {
           this.pendingVeil += token.value;
           notes.push(`幕障：累積 ${this.pendingVeil} 層（敵方攻擊時每層抵擋 1 點傷害並消耗）`);
@@ -1775,6 +1791,16 @@ export class OmniCardGame {
       this.log.push(`潮汐退去：抽 ${this.pendingTide} 張牌`);
       this.pendingTide = 0;
     }
+    if (this.pendingCurse > 0) {
+      const dmg = this.pendingCurse;
+      const curseNotes = this.attackEnemy(dmg);
+      this.log.push(`詛咒發作：對敵方造成 ${dmg} 傷害（剩餘 ${this.pendingCurse} 層）（${curseNotes.join("；")}）`);
+    }
+    if (this.pendingSoul > 0) {
+      this.combat.hp += this.pendingSoul;
+      this.log.push(`幽魂歸來：回復 ${this.pendingSoul} 生命（現 ${this.combat.hp} HP）`);
+      this.pendingSoul = 0;
+    }
     this.log.push(`第 ${this.turn} 回合結束`);
   }
 
@@ -1847,7 +1873,9 @@ export class OmniCardGame {
       pendingRoot: this.pendingRoot,
       pendingTide: this.pendingTide,
       pendingMirror: this.pendingMirror,
-      pendingVeil: this.pendingVeil
+      pendingVeil: this.pendingVeil,
+      pendingCurse: this.pendingCurse,
+      pendingSoul: this.pendingSoul
     };
   }
 
@@ -1927,6 +1955,8 @@ export class OmniCardGame {
     game.pendingTide = num("pendingTide");
     game.pendingMirror = num("pendingMirror");
     game.pendingVeil = num("pendingVeil");
+    game.pendingCurse = num("pendingCurse");
+    game.pendingSoul = num("pendingSoul");
     for (const e of (data["gachaHistory"] as GachaHistoryEntry[]) ?? []) {
       if (e !== null && e !== undefined) game.gachaHistory.push(e);
     }
