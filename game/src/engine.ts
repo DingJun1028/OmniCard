@@ -84,6 +84,8 @@ export class OmniCardGame {
   private pendingTide = 0;
   private pendingMirror = 0;
   private pendingVeil = 0;
+  private pendingGust = 0;
+  private pendingGale = 0;
   private cardsPlayedThisTurn = 0;
   private imbalance = 0;
   private entropy = 0;
@@ -676,6 +678,8 @@ export class OmniCardGame {
     this.pendingBloom = 0;
     this.pendingTide = 0;
     this.pendingMirror = 0;
+    this.pendingGust = 0;
+    this.pendingGale = 0;
     if (this.pendingBurn > 0) {
       this.combat.enemyHp -= this.pendingBurn;
       this.combat.damageDealt += this.pendingBurn;
@@ -729,6 +733,11 @@ export class OmniCardGame {
         veilBlocked = Math.min(this.pendingVeil, finalDamage);
         this.pendingVeil -= veilBlocked;
         finalDamage -= veilBlocked;
+      }
+      if (this.pendingGale > 0) {
+        const galeBlocked = Math.min(this.pendingGale, finalDamage);
+        this.pendingGale -= galeBlocked;
+        finalDamage -= galeBlocked;
       }
       const notes = enemyAttack(this.combat, finalDamage);
       if (wardAbsorbed > 0) {
@@ -800,6 +809,11 @@ export class OmniCardGame {
             veilBlocked = Math.min(this.pendingVeil, finalDamage);
             this.pendingVeil -= veilBlocked;
             finalDamage -= veilBlocked;
+          }
+          if (this.pendingGale > 0) {
+            const galeBlocked = Math.min(this.pendingGale, finalDamage);
+            this.pendingGale -= galeBlocked;
+            finalDamage -= galeBlocked;
           }
           const notes = enemyAttack(this.combat, finalDamage);
           if (wardAbsorbed > 0) {
@@ -1197,6 +1211,18 @@ export class OmniCardGame {
         } else if (token.key === "mirror") {
           this.pendingMirror += token.value;
           notes.push(`鏡映：本回合每打出 1 張牌額外造成 1 點鏡傷（累積 ${this.pendingMirror} 層）`);
+        } else if (token.key === "gust") {
+          this.pendingGust += token.value;
+          notes.push(`陣風：累積 ${this.pendingGust} 層（回合結束抽同等張數卡）`);
+        } else if (token.key === "gale") {
+          this.pendingGale += token.value;
+          notes.push(`狂風：累積 ${this.pendingGale} 層（敵方攻擊時每層抵擋 1 傷害並消耗）`);
+        } else if (token.key === "tempest") {
+          const stacks = this.pendingGale;
+          const total = token.value + stacks * 2;
+          this.pendingGale = 0;
+          notes.push(...this.attackEnemy(total));
+          notes.push(`雷霆風暴：消耗 ${stacks} 層狂風，共造成 ${total} 傷害`);
         } else if (token.key === "veil") {
           this.pendingVeil += token.value;
           notes.push(`幕障：累積 ${this.pendingVeil} 層（敵方攻擊時每層抵擋 1 點傷害並消耗）`);
@@ -1775,6 +1801,11 @@ export class OmniCardGame {
       this.log.push(`潮汐退去：抽 ${this.pendingTide} 張牌`);
       this.pendingTide = 0;
     }
+    if (this.pendingGust > 0) {
+      this.drawCards(this.pendingGust);
+      this.log.push(`陣風過境：抽 ${this.pendingGust} 張卡`);
+      this.pendingGust = 0;
+    }
     this.log.push(`第 ${this.turn} 回合結束`);
   }
 
@@ -1847,7 +1878,9 @@ export class OmniCardGame {
       pendingRoot: this.pendingRoot,
       pendingTide: this.pendingTide,
       pendingMirror: this.pendingMirror,
-      pendingVeil: this.pendingVeil
+      pendingVeil: this.pendingVeil,
+      pendingGust: this.pendingGust,
+      pendingGale: this.pendingGale
     };
   }
 
@@ -1927,6 +1960,8 @@ export class OmniCardGame {
     game.pendingTide = num("pendingTide");
     game.pendingMirror = num("pendingMirror");
     game.pendingVeil = num("pendingVeil");
+    game.pendingGust = num("pendingGust");
+    game.pendingGale = num("pendingGale");
     for (const e of (data["gachaHistory"] as GachaHistoryEntry[]) ?? []) {
       if (e !== null && e !== undefined) game.gachaHistory.push(e);
     }

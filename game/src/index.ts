@@ -21,6 +21,8 @@ export { DC12_CARDS, findDc12Card } from "./dc12-cards.js";
 
 export { DC13_CARDS, findDc13Card } from "./dc13-cards.js";
 
+export { DC16_CARDS, findDc16Card } from "./dc16-cards.js";
+
 export { ACHIEVEMENTS, findAchievement, type AchievementDef } from "./achievements.js";
 
 export { buildExpeditions, expeditionRequiredRank, type ExpeditionDef } from "./expedition.js";
