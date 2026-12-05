@@ -1,5 +1,6 @@
 import { OmniCardGame } from "./dist/game/src/engine.js";
 import { FACTIONS, findFaction } from "./dist/game/src/factions.js";
+import { findHeroLore } from "./dist/game/src/hero-lore.js";
 import { ALL_CARDS, findCardDefAny } from "./dist/game/src/deck.js";
 import type { Difficulty } from "./dist/game/src/config.js";
 import { suggestBestPlay, spiritGuide, autoPlayTurn, exportSpiritMemory, loadSpiritMemory, spiritMemoryStats, spiritRecommendLoadout, resetSpiritMemory } from "./dist/game/src/omni-spirit.js";
@@ -282,6 +283,20 @@ function renderHero() {
   const head = document.createElement("p");
   head.textContent = `英雄 Lv.${p.level}（EXP ${p.exp}/${p.next ?? "MAX"}）・職業 ${s.heroClass ?? "未選"}・陣營 ${s.faction ?? "未選"}・陣營勝場 ${s.factionWins}・徽章 ${s.badges.length}`;
   els.heroPanel.appendChild(head);
+  if (s.faction !== null) {
+    const faction = findFaction(s.faction);
+    const lore = faction !== undefined ? findHeroLore(faction.heroGodId) : undefined;
+    if (lore !== undefined) {
+      const loreBox = document.createElement("div");
+      loreBox.className = "hero-lore";
+      const loreTitle = document.createElement("h3");
+      loreTitle.textContent = `【英雄史詩】${lore.godName} — ${lore.title}`;
+      const loreBody = document.createElement("p");
+      loreBody.textContent = lore.lore;
+      loreBox.append(loreTitle, loreBody);
+      els.heroPanel.appendChild(loreBox);
+    }
+  }
   const mkBtn = (label, fn) => {
     const b = document.createElement("button");
     b.type = "button";

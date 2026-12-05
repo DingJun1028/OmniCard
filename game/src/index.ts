@@ -45,6 +45,8 @@ export { cardGateId, timelineGateId, CARD_CATEGORY, TIMELINE_CATEGORY, TIMELINE_
 
 export { buildTurnTimeline, phaseAt, validateTimeline } from "./timeline.js";
 
+export { HERO_LORE, findHeroLore, type HeroLoreEntry } from "./hero-lore.js";
+
 export {
   diffSnapshots,
   replayEntry,

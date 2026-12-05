@@ -52,6 +52,7 @@ describe("RWD game UI (game/ui)", () => {
     expect(css).toContain(".achievement.earned");
     expect(css).toContain(".gacha-card");
     expect(css).toContain('.gacha-card[data-rarity="聖典"]');
+    expect(css).toContain(".hero-lore");
   });
 
   it("app.js drives the engine and spirit from the compiled UI bundle", () => {
@@ -68,6 +69,9 @@ describe("RWD game UI (game/ui)", () => {
     expect(js).toContain("availableQuests");
     expect(js).toContain("questProgress");
     expect(js).toContain('createElement("progress")');
+    expect(js).toContain("hero-lore.js");
+    expect(js).toContain("findHeroLore");
+    expect(js).toContain("hero-lore");
     expect(js).toContain("synthesizeCard");
     expect(js).toContain("proficiencyRank");
     expect(js).toContain("ALL_CARDS");

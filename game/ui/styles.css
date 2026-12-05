@@ -452,3 +452,23 @@ progress {
     animation: none !important;
   }
 }
+
+.hero-lore {
+  margin-top: 0.6rem;
+  padding: 0.7rem 0.8rem;
+  border-radius: 10px;
+  border-left: 4px solid var(--accent);
+  background: var(--panel-2);
+}
+
+.hero-lore h3 {
+  margin: 0 0 0.35rem;
+  font-size: 0.95rem;
+}
+
+.hero-lore p {
+  margin: 0;
+  font-size: 0.85rem;
+  line-height: 1.6;
+  color: var(--text);
+}
