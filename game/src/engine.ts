@@ -84,6 +84,8 @@ export class OmniCardGame {
   private pendingTide = 0;
   private pendingMirror = 0;
   private pendingVeil = 0;
+  private pendingMeteor = 0;
+  private pendingCharge = 0;
   private cardsPlayedThisTurn = 0;
   private imbalance = 0;
   private entropy = 0;
@@ -676,6 +678,8 @@ export class OmniCardGame {
     this.pendingBloom = 0;
     this.pendingTide = 0;
     this.pendingMirror = 0;
+    this.pendingMeteor = 0;
+    this.pendingCharge = 0;
     if (this.pendingBurn > 0) {
       this.combat.enemyHp -= this.pendingBurn;
       this.combat.damageDealt += this.pendingBurn;
@@ -1197,6 +1201,18 @@ export class OmniCardGame {
         } else if (token.key === "mirror") {
           this.pendingMirror += token.value;
           notes.push(`鏡映：本回合每打出 1 張牌額外造成 1 點鏡傷（累積 ${this.pendingMirror} 層）`);
+        } else if (token.key === "meteor") {
+          this.pendingMeteor += token.value;
+          notes.push(`隕星：累積 ${this.pendingMeteor} 層（回合結束對敵方造成同等傷害）`);
+        } else if (token.key === "charge") {
+          this.pendingCharge += token.value;
+          notes.push(`充能：累積 ${this.pendingCharge} 層（回合結束恢復同等法力）`);
+        } else if (token.key === "nova") {
+          const stacks = this.pendingMeteor;
+          const total = token.value + stacks * 2;
+          this.pendingMeteor = 0;
+          notes.push(...this.attackEnemy(total));
+          notes.push(`新星爆發：消耗 ${stacks} 層隕星，共造成 ${total} 傷害`);
         } else if (token.key === "veil") {
           this.pendingVeil += token.value;
           notes.push(`幕障：累積 ${this.pendingVeil} 層（敵方攻擊時每層抵擋 1 點傷害並消耗）`);
@@ -1775,6 +1791,18 @@ export class OmniCardGame {
       this.log.push(`潮汐退去：抽 ${this.pendingTide} 張牌`);
       this.pendingTide = 0;
     }
+    if (this.pendingMeteor > 0) {
+      const dmg = this.pendingMeteor;
+      this.pendingMeteor = 0;
+      const meteorNotes = this.attackEnemy(dmg);
+      this.log.push(`隕星墜落：對敵方造成 ${dmg} 傷害（${meteorNotes.join("；")}）`);
+    }
+    if (this.pendingCharge > 0) {
+      const gain = Math.min(this.pendingCharge, Math.max(0, this.maxMana - this.mana));
+      this.mana += gain;
+      this.pendingCharge = 0;
+      this.log.push(`星能充能：恢復 ${gain} 法力（現 ${this.mana}/${this.maxMana}）`);
+    }
     this.log.push(`第 ${this.turn} 回合結束`);
   }
 
@@ -1847,7 +1875,9 @@ export class OmniCardGame {
       pendingRoot: this.pendingRoot,
       pendingTide: this.pendingTide,
       pendingMirror: this.pendingMirror,
-      pendingVeil: this.pendingVeil
+      pendingVeil: this.pendingVeil,
+      pendingMeteor: this.pendingMeteor,
+      pendingCharge: this.pendingCharge
     };
   }
 
@@ -1927,6 +1957,8 @@ export class OmniCardGame {
     game.pendingTide = num("pendingTide");
     game.pendingMirror = num("pendingMirror");
     game.pendingVeil = num("pendingVeil");
+    game.pendingMeteor = num("pendingMeteor");
+    game.pendingCharge = num("pendingCharge");
     for (const e of (data["gachaHistory"] as GachaHistoryEntry[]) ?? []) {
       if (e !== null && e !== undefined) game.gachaHistory.push(e);
     }
