@@ -28,6 +28,7 @@
     "check:lockfile": "node scripts/check-lockfile.mjs",
     "check:npmrc": "node scripts/check-npmrc.mjs",
     "check:version": "node scripts/check-release-version.mjs",
+    "release": "node scripts/release.mjs",
     "build:ui": "tsc -p tsconfig.ui.json"
   },
   "dependencies": {
