@@ -15,10 +15,11 @@ import { DC10_CARDS } from "./dc10-cards.js";
 import { DC11_CARDS } from "./dc11-cards.js";
 import { DC12_CARDS } from "./dc12-cards.js";
 import { DC13_CARDS } from "./dc13-cards.js";
+import { DC22_CARDS } from "./dc22-cards.js";
 import { DEFAULT_GAME_CONFIG } from "./config.js";
 import type { OmniCardDef } from "./types.js";
 
-export const ALL_CARDS: readonly OmniCardDef[] = [...OMNI_CARDS, ...DC01_CARDS, ...JUNAI_CARDS, ...DC03_CARDS, ...BASIC_CARDS, ...DC04_CARDS, ...HERO_GOD_CARDS, ...DC06_CARDS, ...DC07_CARDS, ...DC08_CARDS, ...DC09_CARDS, ...DC10_CARDS, ...DC11_CARDS, ...DC12_CARDS, ...DC13_CARDS];
+export const ALL_CARDS: readonly OmniCardDef[] = [...OMNI_CARDS, ...DC01_CARDS, ...JUNAI_CARDS, ...DC03_CARDS, ...BASIC_CARDS, ...DC04_CARDS, ...HERO_GOD_CARDS, ...DC06_CARDS, ...DC07_CARDS, ...DC08_CARDS, ...DC09_CARDS, ...DC10_CARDS, ...DC11_CARDS, ...DC12_CARDS, ...DC13_CARDS, ...DC22_CARDS];
 
 export function findCardDefAny(cardId: string): OmniCardDef | undefined {
   const normalized = cardId.trim().toUpperCase();
