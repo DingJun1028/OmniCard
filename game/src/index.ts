@@ -20,6 +20,7 @@ export { DC11_CARDS, findDc11Card } from "./dc11-cards.js";
 export { DC12_CARDS, findDc12Card } from "./dc12-cards.js";
 
 export { DC13_CARDS, findDc13Card } from "./dc13-cards.js";
+export { DC20_CARDS, findDc20Card } from "./dc20-cards.js";
 
 export { ACHIEVEMENTS, findAchievement, type AchievementDef } from "./achievements.js";
 
