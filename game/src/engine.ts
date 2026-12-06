@@ -84,6 +84,8 @@ export class OmniCardGame {
   private pendingTide = 0;
   private pendingMirror = 0;
   private pendingVeil = 0;
+  private pendingVenom = 0;
+  private pendingAntidote = 0;
   private cardsPlayedThisTurn = 0;
   private imbalance = 0;
   private entropy = 0;
@@ -676,6 +678,8 @@ export class OmniCardGame {
     this.pendingBloom = 0;
     this.pendingTide = 0;
     this.pendingMirror = 0;
+    this.pendingVenom = 0;
+    this.pendingAntidote = 0;
     if (this.pendingBurn > 0) {
       this.combat.enemyHp -= this.pendingBurn;
       this.combat.damageDealt += this.pendingBurn;
@@ -1197,6 +1201,22 @@ export class OmniCardGame {
         } else if (token.key === "mirror") {
           this.pendingMirror += token.value;
           notes.push(`鏡映：本回合每打出 1 張牌額外造成 1 點鏡傷（累積 ${this.pendingMirror} 層）`);
+        } else if (token.key === "venom") {
+          this.pendingVenom += token.value;
+          notes.push(`毒液：累積 ${this.pendingVenom} 層（本回合結束對敵方造成同等傷害並清零）`);
+        } else if (token.key === "antidote") {
+          this.pendingAntidote += token.value;
+          notes.push(`解毒：累積 ${this.pendingAntidote} 層（本回合結束回復同等生命並清零）`);
+        } else if (token.key === "plague") {
+          const stacks = this.pendingVenom;
+          if (stacks > 0) {
+            const bonus = stacks * 2 * token.value;
+            notes.push(...this.attackEnemy(bonus));
+            notes.push(`瘟疫：消耗 ${stacks} 層毒液，額外造成 ${bonus} 傷害`);
+            this.pendingVenom = 0;
+          } else {
+            notes.push("瘟疫：沒有毒液層可消耗，無額外傷害");
+          }
         } else if (token.key === "veil") {
           this.pendingVeil += token.value;
           notes.push(`幕障：累積 ${this.pendingVeil} 層（敵方攻擊時每層抵擋 1 點傷害並消耗）`);
@@ -1775,6 +1795,18 @@ export class OmniCardGame {
       this.log.push(`潮汐退去：抽 ${this.pendingTide} 張牌`);
       this.pendingTide = 0;
     }
+    if (this.pendingVenom > 0) {
+      this.combat.enemyHp -= this.pendingVenom;
+      this.combat.damageDealt += this.pendingVenom;
+      this.tickQuestStat("damage", this.pendingVenom);
+      this.log.push(`毒液發作：對敵方造成 ${this.pendingVenom} 傷害`);
+      this.pendingVenom = 0;
+    }
+    if (this.pendingAntidote > 0) {
+      this.combat.hp += this.pendingAntidote;
+      this.log.push(`解毒生效：回復 ${this.pendingAntidote} 生命（現 ${this.combat.hp} HP）`);
+      this.pendingAntidote = 0;
+    }
     this.log.push(`第 ${this.turn} 回合結束`);
   }
 
@@ -1847,7 +1879,9 @@ export class OmniCardGame {
       pendingRoot: this.pendingRoot,
       pendingTide: this.pendingTide,
       pendingMirror: this.pendingMirror,
-      pendingVeil: this.pendingVeil
+      pendingVeil: this.pendingVeil,
+      pendingVenom: this.pendingVenom,
+      pendingAntidote: this.pendingAntidote
     };
   }
 
@@ -1927,6 +1961,8 @@ export class OmniCardGame {
     game.pendingTide = num("pendingTide");
     game.pendingMirror = num("pendingMirror");
     game.pendingVeil = num("pendingVeil");
+    game.pendingVenom = num("pendingVenom");
+    game.pendingAntidote = num("pendingAntidote");
     for (const e of (data["gachaHistory"] as GachaHistoryEntry[]) ?? []) {
       if (e !== null && e !== undefined) game.gachaHistory.push(e);
     }
