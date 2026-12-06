@@ -84,6 +84,8 @@ export class OmniCardGame {
   private pendingTide = 0;
   private pendingMirror = 0;
   private pendingVeil = 0;
+  private pendingFrost = 0;
+  private pendingThaw = 0;
   private cardsPlayedThisTurn = 0;
   private imbalance = 0;
   private entropy = 0;
@@ -676,6 +678,8 @@ export class OmniCardGame {
     this.pendingBloom = 0;
     this.pendingTide = 0;
     this.pendingMirror = 0;
+    this.pendingFrost = 0;
+    this.pendingThaw = 0;
     if (this.pendingBurn > 0) {
       this.combat.enemyHp -= this.pendingBurn;
       this.combat.damageDealt += this.pendingBurn;
@@ -1197,6 +1201,22 @@ export class OmniCardGame {
         } else if (token.key === "mirror") {
           this.pendingMirror += token.value;
           notes.push(`鏡映：本回合每打出 1 張牌額外造成 1 點鏡傷（累積 ${this.pendingMirror} 層）`);
+        } else if (token.key === "frost") {
+          this.pendingFrost += token.value;
+          notes.push(`霜蝕：累積 ${this.pendingFrost} 層（本回合結束對敵方造成同等傷害並清零）`);
+        } else if (token.key === "thaw") {
+          this.pendingThaw += token.value;
+          notes.push(`融雪：累積 ${this.pendingThaw} 層（本回合結束回復同等生命並清零）`);
+        } else if (token.key === "avalanche") {
+          const stacks = this.pendingFrost;
+          if (stacks > 0) {
+            const bonus = stacks * 2 * token.value;
+            notes.push(...this.attackEnemy(bonus));
+            notes.push(`雪崩：消耗 ${stacks} 層霜蝕，額外造成 ${bonus} 傷害`);
+            this.pendingFrost = 0;
+          } else {
+            notes.push("雪崩：沒有霜蝕層可消耗，無額外傷害");
+          }
         } else if (token.key === "veil") {
           this.pendingVeil += token.value;
           notes.push(`幕障：累積 ${this.pendingVeil} 層（敵方攻擊時每層抵擋 1 點傷害並消耗）`);
@@ -1775,6 +1795,18 @@ export class OmniCardGame {
       this.log.push(`潮汐退去：抽 ${this.pendingTide} 張牌`);
       this.pendingTide = 0;
     }
+    if (this.pendingFrost > 0) {
+      this.combat.enemyHp -= this.pendingFrost;
+      this.combat.damageDealt += this.pendingFrost;
+      this.tickQuestStat("damage", this.pendingFrost);
+      this.log.push(`霜蝕蔓延：對敵方造成 ${this.pendingFrost} 傷害`);
+      this.pendingFrost = 0;
+    }
+    if (this.pendingThaw > 0) {
+      this.combat.hp += this.pendingThaw;
+      this.log.push(`融雪回春：回復 ${this.pendingThaw} 生命（現 ${this.combat.hp} HP）`);
+      this.pendingThaw = 0;
+    }
     this.log.push(`第 ${this.turn} 回合結束`);
   }
 
@@ -1847,7 +1879,9 @@ export class OmniCardGame {
       pendingRoot: this.pendingRoot,
       pendingTide: this.pendingTide,
       pendingMirror: this.pendingMirror,
-      pendingVeil: this.pendingVeil
+      pendingVeil: this.pendingVeil,
+      pendingFrost: this.pendingFrost,
+      pendingThaw: this.pendingThaw
     };
   }
 
@@ -1927,6 +1961,8 @@ export class OmniCardGame {
     game.pendingTide = num("pendingTide");
     game.pendingMirror = num("pendingMirror");
     game.pendingVeil = num("pendingVeil");
+    game.pendingFrost = num("pendingFrost");
+    game.pendingThaw = num("pendingThaw");
     for (const e of (data["gachaHistory"] as GachaHistoryEntry[]) ?? []) {
       if (e !== null && e !== undefined) game.gachaHistory.push(e);
     }
