@@ -84,6 +84,8 @@ export class OmniCardGame {
   private pendingTide = 0;
   private pendingMirror = 0;
   private pendingVeil = 0;
+  private pendingIngot = 0;
+  private pendingTemper = 0;
   private cardsPlayedThisTurn = 0;
   private imbalance = 0;
   private entropy = 0;
@@ -676,6 +678,8 @@ export class OmniCardGame {
     this.pendingBloom = 0;
     this.pendingTide = 0;
     this.pendingMirror = 0;
+    this.pendingIngot = 0;
+    this.pendingTemper = 0;
     if (this.pendingBurn > 0) {
       this.combat.enemyHp -= this.pendingBurn;
       this.combat.damageDealt += this.pendingBurn;
@@ -1197,6 +1201,22 @@ export class OmniCardGame {
         } else if (token.key === "mirror") {
           this.pendingMirror += token.value;
           notes.push(`鏡映：本回合每打出 1 張牌額外造成 1 點鏡傷（累積 ${this.pendingMirror} 層）`);
+        } else if (token.key === "ingot") {
+          this.pendingIngot += token.value;
+          notes.push(`鋼錠：累積 ${this.pendingIngot} 層（本回合結束對敵方造成同等傷害並清零）`);
+        } else if (token.key === "temper") {
+          this.pendingTemper += token.value;
+          notes.push(`回火：累積 ${this.pendingTemper} 層（本回合結束回復同等生命並清零）`);
+        } else if (token.key === "forge") {
+          const stacks = this.pendingIngot;
+          if (stacks > 0) {
+            const bonus = stacks * 2 * token.value;
+            notes.push(...this.attackEnemy(bonus));
+            notes.push(`鍛打：消耗 ${stacks} 層鋼錠，額外造成 ${bonus} 傷害`);
+            this.pendingIngot = 0;
+          } else {
+            notes.push("鍛打：沒有鋼錠層可消耗，無額外傷害");
+          }
         } else if (token.key === "veil") {
           this.pendingVeil += token.value;
           notes.push(`幕障：累積 ${this.pendingVeil} 層（敵方攻擊時每層抵擋 1 點傷害並消耗）`);
@@ -1775,6 +1795,18 @@ export class OmniCardGame {
       this.log.push(`潮汐退去：抽 ${this.pendingTide} 張牌`);
       this.pendingTide = 0;
     }
+    if (this.pendingIngot > 0) {
+      this.combat.enemyHp -= this.pendingIngot;
+      this.combat.damageDealt += this.pendingIngot;
+      this.tickQuestStat("damage", this.pendingIngot);
+      this.log.push(`鋼錠迸發：對敵方造成 ${this.pendingIngot} 傷害`);
+      this.pendingIngot = 0;
+    }
+    if (this.pendingTemper > 0) {
+      this.combat.hp += this.pendingTemper;
+      this.log.push(`回火歸返：回復 ${this.pendingTemper} 生命（現 ${this.combat.hp} HP）`);
+      this.pendingTemper = 0;
+    }
     this.log.push(`第 ${this.turn} 回合結束`);
   }
 
@@ -1847,7 +1879,9 @@ export class OmniCardGame {
       pendingRoot: this.pendingRoot,
       pendingTide: this.pendingTide,
       pendingMirror: this.pendingMirror,
-      pendingVeil: this.pendingVeil
+      pendingVeil: this.pendingVeil,
+      pendingIngot: this.pendingIngot,
+      pendingTemper: this.pendingTemper
     };
   }
 
@@ -1927,6 +1961,8 @@ export class OmniCardGame {
     game.pendingTide = num("pendingTide");
     game.pendingMirror = num("pendingMirror");
     game.pendingVeil = num("pendingVeil");
+    game.pendingIngot = num("pendingIngot");
+    game.pendingTemper = num("pendingTemper");
     for (const e of (data["gachaHistory"] as GachaHistoryEntry[]) ?? []) {
       if (e !== null && e !== undefined) game.gachaHistory.push(e);
     }
