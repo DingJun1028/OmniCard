@@ -1,0 +1,89 @@
+{
+  "name": "@junaikey/soul-archive",
+  "version": "3.0.0",
+  "description": "JunAiKey Soul Archive - CRDT-powered offline-first architecture with 5T protocol compliance",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "module": "dist/index.mjs",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.mjs",
+      "require": "./dist/index.js"
+    },
+    "./crdt": {
+      "types": "./dist/crdt-engine.d.ts",
+      "import": "./dist/crdt-engine.mjs",
+      "require": "./dist/crdt-engine.js"
+    },
+    "./sqlite": {
+      "types": "./dist/sqlite-storage.d.ts",
+      "import": "./dist/sqlite-storage.mjs",
+      "require": "./dist/sqlite-storage.js"
+    }
+  },
+  "files": [
+    "dist",
+    "src",
+    "docs",
+    "LICENSE",
+    "README.md"
+  ],
+  "scripts": {
+    "build": "tsup src/*.ts --format cjs,esm --dts --splitting",
+    "build:watch": "tsup src/*.ts --format cjs,esm --dts --splitting --watch",
+    "lint": "biome check src/",
+    "lint:fix": "biome check src/ --apply",
+    "typecheck": "tsc --noEmit",
+    "test": "node tests/test-soul-entity.js",
+    "prepublishOnly": "npm run build && npm run test",
+    "release": "npm version patch && npm publish",
+    "release:minor": "npm version minor && npm publish",
+    "release:major": "npm version major && npm publish"
+  },
+  "keywords": [
+    "junaikey",
+    "soul-archive",
+    "crdt",
+    "offline-first",
+    "5t-protocol",
+    "trustworthy",
+    "traceable",
+    "transparent",
+    "trackable",
+    "tangible",
+    "typescript",
+    "typebox",
+    "sqlite-wasm",
+    "temporal"
+  ],
+  "author": "DingJun Hong <dingjun1028@gmail.com>",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/dingjun1028/JunAiKey-Dashboard.git",
+    "directory": "packages/soul-archive"
+  },
+  "bugs": {
+    "url": "https://github.com/dingjun1028/JunAiKey-Dashboard/issues"
+  },
+  "homepage": "https://dingjun1028.github.io/JunAiKey-Dashboard/docs/SOUL-ARCHIVE-GUIDE.html",
+  "peerDependencies": {
+    "@sinclair/typebox": "^0.34.0",
+    "sql.js": "^1.10.0"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "^1.9.0",
+    "@sinclair/typebox": "^0.34.0",
+    "@types/node": "^22.0.0",
+    "sql.js": "^1.10.0",
+    "tsup": "^8.0.0",
+    "typescript": "^5.6.0"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
+}

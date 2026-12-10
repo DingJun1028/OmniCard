@@ -1,0 +1,53 @@
+version: '3.8'
+
+services:
+  # PostgreSQL (Temporal 需要)
+  postgresql:
+    image: postgres:15-alpine
+    environment:
+      POSTGRES_USER: temporal
+      POSTGRES_PASSWORD: temporal
+      POSTGRES_DB: temporal
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+  # Temporal Server
+  temporal:
+    image: temporalio/auto-setup:1.22
+    ports:
+      - "7233:7233"
+    environment:
+      - DB=postgresql
+      - DB_PORT=5432
+      - POSTGRES_USER=temporal
+      - POSTGRES_PWD=temporal
+      - POSTGRES_SEEDS=postgresql
+    depends_on:
+      postgresql:
+        condition: service_healthy
+
+  # Temporal Web UI
+  temporal-ui:
+    image: temporalio/ui:2.20
+    ports:
+      - "8233:8233"
+    environment:
+      - TEMPORAL_ADDRESS=temporal:7233
+    depends_on:
+      - temporal
+
+  # JunAiKey Worker
+  junaikey-worker:
+    build:
+      context: ../../
+      dockerfile: examples/temporal-workflows/Dockerfile.worker
+    environment:
+      - TEMPORAL_ADDRESS=temporal:7233
+      - NODE_ENV=production
+    depends_on:
+      - temporal
+
+volumes:
+  postgres_data:
