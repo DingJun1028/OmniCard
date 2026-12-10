@@ -1,6 +1,6 @@
 {
   "name": "@junaikey/soul-archive",
-  "version": "3.0.2",
+  "version": "3.0.3",
   "description": "JunAiKey Soul Archive - CRDT-powered offline-first architecture with 5T protocol compliance",
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
@@ -11,6 +11,16 @@
       "import": "./dist/index.mjs",
       "require": "./dist/index.js"
     },
+    "./soul-entity": {
+      "types": "./dist/soul-entity.d.ts",
+      "import": "./dist/soul-entity.mjs",
+      "require": "./dist/soul-entity.js"
+    },
+    "./crdt-engine": {
+      "types": "./dist/crdt-engine.d.ts",
+      "import": "./dist/crdt-engine.mjs",
+      "require": "./dist/crdt-engine.js"
+    },
     "./crdt": {
       "types": "./dist/crdt-engine.d.ts",
       "import": "./dist/crdt-engine.mjs",
@@ -20,6 +30,31 @@
       "types": "./dist/sqlite-storage.d.ts",
       "import": "./dist/sqlite-storage.mjs",
       "require": "./dist/sqlite-storage.js"
+    },
+    "./sqlite-storage": {
+      "types": "./dist/sqlite-storage.d.ts",
+      "import": "./dist/sqlite-storage.mjs",
+      "require": "./dist/sqlite-storage.js"
+    },
+    "./temporal/worker": {
+      "types": "./dist/temporal/worker.d.ts",
+      "import": "./dist/temporal/worker.mjs",
+      "require": "./dist/temporal/worker.js"
+    },
+    "./temporal/client": {
+      "types": "./dist/temporal/client.d.ts",
+      "import": "./dist/temporal/client.mjs",
+      "require": "./dist/temporal/client.js"
+    },
+    "./temporal/workflows": {
+      "types": "./dist/temporal/workflows.d.ts",
+      "import": "./dist/temporal/workflows.mjs",
+      "require": "./dist/temporal/workflows.js"
+    },
+    "./temporal/activities": {
+      "types": "./dist/temporal/activities.d.ts",
+      "import": "./dist/temporal/activities.mjs",
+      "require": "./dist/temporal/activities.js"
     }
   },
   "files": [
