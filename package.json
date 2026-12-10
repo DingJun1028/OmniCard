@@ -1,6 +1,6 @@
 {
   "name": "@junaikey/soul-archive",
-  "version": "3.0.0",
+  "version": "3.0.1",
   "description": "JunAiKey Soul Archive - CRDT-powered offline-first architecture with 5T protocol compliance",
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
