@@ -111,6 +111,7 @@
     "@biomejs/biome": "^1.9.0",
     "@sinclair/typebox": "^0.34.0",
     "@types/node": "^22.0.0",
+    "esbuild": "^0.28.2",
     "sql.js": "^1.10.0",
     "tsup": "^8.0.0",
     "typescript": "^5.6.0"
