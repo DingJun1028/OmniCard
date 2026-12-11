@@ -11,8 +11,7 @@
  * @author DingJun Hong (JunAiKey / 第一建築師)
  */
 
-import { Type } from '@sinclair/typebox';
-import type { Static } from '@sinclair/typebox';
+import { Type, Static } from '@sinclair/typebox';
 import { TypeCompiler } from '@sinclair/typebox/compiler';
 
 // ────────────────────────────────────────
@@ -21,9 +20,14 @@ import { TypeCompiler } from '@sinclair/typebox/compiler';
 
 /**
  * UUID 格式
+ *
+ * 注意：TypeBox 0.34 的 FormatRegistry 預設未註冊 'uuid'，編譯器遇到
+ * 未註冊的 format 會直接拋錯（`Unknown format 'uuid'`），導致
+ * validateOmniCardFace / createOmniCardFace 對任何卡都失敗。
+ * 此處不寫 `format: 'uuid'`，只留 pattern——pattern 已完整限定
+ * UUID 字形，驗證行為不變。
  */
 const UUIDSchema = Type.String({
-  format: 'uuid',
   pattern: '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$'
 });
 
@@ -201,7 +205,9 @@ export const OmniCardFaceSchema = Type.Object(
     loyalty: Type.Optional(Type.Integer({ minimum: 0, maximum: 10 })),
     keywords: Type.Array(KeywordSchema, { maxItems: 3 }),
     trigger: Type.Optional(TriggerSchema),
-    effectId: Type.Optional(Type.String({ pattern: '^EFFECT_[A-Z0-9_]+$' })),
+    effectId: Type.Optional(
+      Type.String({ pattern: '^EFFECT_[A-Z0-9_]+$' })
+    ),
     rulesText: Type.String({ maxLength: 120 }),
     flavorText: Type.Optional(Type.String({ maxLength: 200 })),
     tags: Type.Array(Type.String({ minLength: 1, maxLength: 50 }), {
@@ -262,7 +268,11 @@ export function validateOmniCardFace(entity: unknown): {
 
   // 法術卡：不能有攻 / 防 / 忠誠度
   if (face.type === 'spell') {
-    if (face.atk !== undefined || face.hp !== undefined || face.loyalty !== undefined) {
+    if (
+      face.atk !== undefined ||
+      face.hp !== undefined ||
+      face.loyalty !== undefined
+    ) {
       errors.push('atk/hp/loyalty: 法術卡不能有 atk/hp/loyalty');
     }
   }

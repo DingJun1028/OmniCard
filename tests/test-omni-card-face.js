@@ -147,22 +147,26 @@ const hermes = {
 };
 
 const omniKeyCore = {
-  soulId: mockUUID,
+  soulId: '72616924-e26c-4a40-aeef-85c55f590d0e',
   cardId: 'OMNI-CORE-01',
   chapterId: 'CH00',
   name: '萬用元鑰核心',
+  subtitle: '母牌・第一建築師之鑰',
   type: 'junaikey',
   rarity: 'legendary',
   element: 'spirit',
   color: 'prismatic',
-  faction: '無',
+  faction: 'JunAiKey 萬能代理',
   costCpu: 4,
-  costDataThreads: 0,
+  costDataThreads: 1,
+  costAlt: '棄一張手牌',
   loyalty: 3,
-  keywords: [],
+  keywords: ['shroud'],
   trigger: 'passive',
-  rulesText: '[+1] 檢索一張奧義卡；[-X] 犧牲換取神器；[-10] 萬能終結。',
-  tags: ['核心'],
+  effectId: 'EFFECT_OMNI_CORE_MASTER_KEY',
+  rulesText: '[+1] 檢索一張奧義卡；[-X] 奉獻換取神器；[-10] 萬能終結。',
+  flavorText: '以神聖代碼契約鑄造永恆架構，在熵增的混沌中開闢秩序之路。',
+  tags: ['核心', '母牌', 'JunAiKey', '萬能'],
   status: 'published',
   version: '1.4.0'
 };
