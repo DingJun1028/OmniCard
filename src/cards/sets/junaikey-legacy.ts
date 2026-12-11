@@ -265,7 +265,7 @@ export const legacySolutionArtisanIntent = createOmniCardFace({
 // ────────────────────────────────────────
 // 新增事件卡（2026-12-11，本書定版）：共用事件牌庫補齊 10 張
 // 皆為 event / CH00 / JunAiKey 萬能代理 / 費用 0（共用牌庫翻開結算，不支付費用）。
-// 配對問題卡／解決卡待設計（見 docs/GAME-MODES.md 第三節事件牌庫名單）。
+// 配對問題卡／解決卡已於 2026-12-11 核准補齊（見下節與 docs/GAME-MODES.md 第三節）。
 // ────────────────────────────────────────
 
 /** 本書定版：熵增浪潮，dark／black；全場削弱事件。 */
@@ -428,6 +428,334 @@ export const legacyEventSpiritResonance = createOmniCardFace({
   version: '2.1.0'
 });
 
+
+// ────────────────────────────────────────
+// 配對問題卡／解決卡（2026-12-11 核准）：8 張新事件各配一對
+// 問題卡：problem-situation / uncommon / dark / black / 費用 0，嚴重度固定值寫入規則文字。
+// 解決卡：problem-resolution / rare / wood / green / 費用 2，解題者抽 1 張牌；
+// 場上有己方 JunAiKey 卡時，可改為該卡忠誠度 +1 代替抽牌。
+// ────────────────────────────────────────
+
+/** 配對問題卡：診斷: 熵增失衡，嚴重度 3；由事件「熵增浪潮」生成置場。 */
+export const legacyProblemEntropySurge = createOmniCardFace({
+  cardId: 'PROBLEM-ENTROPY-SURGE',
+  chapterId: 'CH00',
+  name: '診斷: 熵增失衡',
+  type: 'problem-situation',
+  rarity: 'uncommon',
+  element: 'dark',
+  color: 'black',
+  faction: 'JunAiKey 萬能代理',
+  costCpu: 0,
+  costDataThreads: 0,
+  keywords: [],
+  effectId: 'EFFECT_PROBLEM_DIAGNOSIS_ENTROPY_SURGE',
+  rulesText: '由「熵增浪潮」引發的系統失衡；影響效能，嚴重度 3。',
+  tags: ['問題', '診斷', '熵增'],
+  status: 'draft',
+  version: '2.2.0'
+});
+
+/** 配對解決卡：解決: 熵增失衡，費用 2；解題者抽 1 張牌，或己方 JunAiKey 忠誠度 +1。 */
+export const legacySolutionEntropySurge = createOmniCardFace({
+  cardId: 'SOLUTION-ENTROPY-SURGE',
+  chapterId: 'CH00',
+  name: '解決: 熵增失衡',
+  type: 'problem-resolution',
+  rarity: 'rare',
+  element: 'wood',
+  color: 'green',
+  faction: '萬能代理',
+  costCpu: 2,
+  costDataThreads: 0,
+  keywords: [],
+  effectId: 'EFFECT_SOLUTION_REPAIR_ENTROPY_SURGE',
+  rulesText: '以萬能符文與進化引擎修復熵增失衡；萬能代理執行，預期熵減為嚴重度 × 0.5。解題者抽 1 張牌；場上有己方 JunAiKey 卡時，可改為該卡忠誠度 +1。',
+  tags: ['解決', '修復', '萬能符文', '進化引擎'],
+  status: 'draft',
+  version: '2.2.0'
+});
+
+/** 配對問題卡：診斷: 記憶滲漏，嚴重度 3；由事件「記憶滲漏」生成置場。 */
+export const legacyProblemMemoryLeak = createOmniCardFace({
+  cardId: 'PROBLEM-MEMORY-LEAK',
+  chapterId: 'CH00',
+  name: '診斷: 記憶滲漏',
+  type: 'problem-situation',
+  rarity: 'uncommon',
+  element: 'dark',
+  color: 'black',
+  faction: 'JunAiKey 萬能代理',
+  costCpu: 0,
+  costDataThreads: 0,
+  keywords: [],
+  effectId: 'EFFECT_PROBLEM_DIAGNOSIS_MEMORY_LEAK',
+  rulesText: '由「記憶滲漏」引發的系統失衡；影響效能，嚴重度 3。',
+  tags: ['問題', '診斷', '記憶'],
+  status: 'draft',
+  version: '2.2.0'
+});
+
+/** 配對解決卡：解決: 記憶滲漏，費用 2；解題者抽 1 張牌，或己方 JunAiKey 忠誠度 +1。 */
+export const legacySolutionMemoryLeak = createOmniCardFace({
+  cardId: 'SOLUTION-MEMORY-LEAK',
+  chapterId: 'CH00',
+  name: '解決: 記憶滲漏',
+  type: 'problem-resolution',
+  rarity: 'rare',
+  element: 'wood',
+  color: 'green',
+  faction: '萬能代理',
+  costCpu: 2,
+  costDataThreads: 0,
+  keywords: [],
+  effectId: 'EFFECT_SOLUTION_REPAIR_MEMORY_LEAK',
+  rulesText: '以萬能符文與進化引擎修復記憶滲漏；萬能代理執行，預期熵減為嚴重度 × 0.5。解題者抽 1 張牌；場上有己方 JunAiKey 卡時，可改為該卡忠誠度 +1。',
+  tags: ['解決', '修復', '萬能符文', '進化引擎'],
+  status: 'draft',
+  version: '2.2.0'
+});
+
+/** 配對問題卡：診斷: 訊號干擾，嚴重度 2；由事件「訊號干擾」生成置場。 */
+export const legacyProblemSignalJam = createOmniCardFace({
+  cardId: 'PROBLEM-SIGNAL-JAM',
+  chapterId: 'CH00',
+  name: '診斷: 訊號干擾',
+  type: 'problem-situation',
+  rarity: 'uncommon',
+  element: 'dark',
+  color: 'black',
+  faction: 'JunAiKey 萬能代理',
+  costCpu: 0,
+  costDataThreads: 0,
+  keywords: [],
+  effectId: 'EFFECT_PROBLEM_DIAGNOSIS_SIGNAL_JAM',
+  rulesText: '由「訊號干擾」引發的系統失衡；影響效能，嚴重度 2。',
+  tags: ['問題', '診斷', '干擾'],
+  status: 'draft',
+  version: '2.2.0'
+});
+
+/** 配對解決卡：解決: 訊號干擾，費用 2；解題者抽 1 張牌，或己方 JunAiKey 忠誠度 +1。 */
+export const legacySolutionSignalJam = createOmniCardFace({
+  cardId: 'SOLUTION-SIGNAL-JAM',
+  chapterId: 'CH00',
+  name: '解決: 訊號干擾',
+  type: 'problem-resolution',
+  rarity: 'rare',
+  element: 'wood',
+  color: 'green',
+  faction: '萬能代理',
+  costCpu: 2,
+  costDataThreads: 0,
+  keywords: [],
+  effectId: 'EFFECT_SOLUTION_REPAIR_SIGNAL_JAM',
+  rulesText: '以萬能符文與進化引擎修復訊號干擾；萬能代理執行，預期熵減為嚴重度 × 0.5。解題者抽 1 張牌；場上有己方 JunAiKey 卡時，可改為該卡忠誠度 +1。',
+  tags: ['解決', '修復', '萬能符文', '進化引擎'],
+  status: 'draft',
+  version: '2.2.0'
+});
+
+/** 配對問題卡：診斷: 信任裂縫，嚴重度 4；由事件「信任裂縫」生成置場。 */
+export const legacyProblemTrustFracture = createOmniCardFace({
+  cardId: 'PROBLEM-TRUST-FRACTURE',
+  chapterId: 'CH00',
+  name: '診斷: 信任裂縫',
+  type: 'problem-situation',
+  rarity: 'uncommon',
+  element: 'dark',
+  color: 'black',
+  faction: 'JunAiKey 萬能代理',
+  costCpu: 0,
+  costDataThreads: 0,
+  keywords: [],
+  effectId: 'EFFECT_PROBLEM_DIAGNOSIS_TRUST_FRACTURE',
+  rulesText: '由「信任裂縫」引發的系統失衡；影響效能，嚴重度 4。',
+  tags: ['問題', '診斷', '信任'],
+  status: 'draft',
+  version: '2.2.0'
+});
+
+/** 配對解決卡：解決: 信任裂縫，費用 2；解題者抽 1 張牌，或己方 JunAiKey 忠誠度 +1。 */
+export const legacySolutionTrustFracture = createOmniCardFace({
+  cardId: 'SOLUTION-TRUST-FRACTURE',
+  chapterId: 'CH00',
+  name: '解決: 信任裂縫',
+  type: 'problem-resolution',
+  rarity: 'rare',
+  element: 'wood',
+  color: 'green',
+  faction: '萬能代理',
+  costCpu: 2,
+  costDataThreads: 0,
+  keywords: [],
+  effectId: 'EFFECT_SOLUTION_REPAIR_TRUST_FRACTURE',
+  rulesText: '以萬能符文與進化引擎修復信任裂縫；萬能代理執行，預期熵減為嚴重度 × 0.5。解題者抽 1 張牌；場上有己方 JunAiKey 卡時，可改為該卡忠誠度 +1。',
+  tags: ['解決', '修復', '萬能符文', '進化引擎'],
+  status: 'draft',
+  version: '2.2.0'
+});
+
+/** 配對問題卡：診斷: 帳本失衡，嚴重度 3；由事件「黃金帳本顯現」生成置場。 */
+export const legacyProblemGoldenLedger = createOmniCardFace({
+  cardId: 'PROBLEM-GOLDEN-LEDGER',
+  chapterId: 'CH00',
+  name: '診斷: 帳本失衡',
+  type: 'problem-situation',
+  rarity: 'uncommon',
+  element: 'dark',
+  color: 'black',
+  faction: 'JunAiKey 萬能代理',
+  costCpu: 0,
+  costDataThreads: 0,
+  keywords: [],
+  effectId: 'EFFECT_PROBLEM_DIAGNOSIS_GOLDEN_LEDGER',
+  rulesText: '由「黃金帳本顯現」引發的系統失衡；影響效能，嚴重度 3。',
+  tags: ['問題', '診斷', '帳本'],
+  status: 'draft',
+  version: '2.2.0'
+});
+
+/** 配對解決卡：解決: 帳本失衡，費用 2；解題者抽 1 張牌，或己方 JunAiKey 忠誠度 +1。 */
+export const legacySolutionGoldenLedger = createOmniCardFace({
+  cardId: 'SOLUTION-GOLDEN-LEDGER',
+  chapterId: 'CH00',
+  name: '解決: 帳本失衡',
+  type: 'problem-resolution',
+  rarity: 'rare',
+  element: 'wood',
+  color: 'green',
+  faction: '萬能代理',
+  costCpu: 2,
+  costDataThreads: 0,
+  keywords: [],
+  effectId: 'EFFECT_SOLUTION_REPAIR_GOLDEN_LEDGER',
+  rulesText: '以萬能符文與進化引擎修復帳本失衡；萬能代理執行，預期熵減為嚴重度 × 0.5。解題者抽 1 張牌；場上有己方 JunAiKey 卡時，可改為該卡忠誠度 +1。',
+  tags: ['解決', '修復', '萬能符文', '進化引擎'],
+  status: 'draft',
+  version: '2.2.0'
+});
+
+/** 配對問題卡：診斷: 時間漂移，嚴重度 4；由事件「時間漂移」生成置場。 */
+export const legacyProblemTimeDrift = createOmniCardFace({
+  cardId: 'PROBLEM-TIME-DRIFT',
+  chapterId: 'CH00',
+  name: '診斷: 時間漂移',
+  type: 'problem-situation',
+  rarity: 'uncommon',
+  element: 'dark',
+  color: 'black',
+  faction: 'JunAiKey 萬能代理',
+  costCpu: 0,
+  costDataThreads: 0,
+  keywords: [],
+  effectId: 'EFFECT_PROBLEM_DIAGNOSIS_TIME_DRIFT',
+  rulesText: '由「時間漂移」引發的系統失衡；影響效能，嚴重度 4。',
+  tags: ['問題', '診斷', '時間'],
+  status: 'draft',
+  version: '2.2.0'
+});
+
+/** 配對解決卡：解決: 時間漂移，費用 2；解題者抽 1 張牌，或己方 JunAiKey 忠誠度 +1。 */
+export const legacySolutionTimeDrift = createOmniCardFace({
+  cardId: 'SOLUTION-TIME-DRIFT',
+  chapterId: 'CH00',
+  name: '解決: 時間漂移',
+  type: 'problem-resolution',
+  rarity: 'rare',
+  element: 'wood',
+  color: 'green',
+  faction: '萬能代理',
+  costCpu: 2,
+  costDataThreads: 0,
+  keywords: [],
+  effectId: 'EFFECT_SOLUTION_REPAIR_TIME_DRIFT',
+  rulesText: '以萬能符文與進化引擎修復時間漂移；萬能代理執行，預期熵減為嚴重度 × 0.5。解題者抽 1 張牌；場上有己方 JunAiKey 卡時，可改為該卡忠誠度 +1。',
+  tags: ['解決', '修復', '萬能符文', '進化引擎'],
+  status: 'draft',
+  version: '2.2.0'
+});
+
+/** 配對問題卡：診斷: 地脈震盪，嚴重度 3；由事件「地脈震盪」生成置場。 */
+export const legacyProblemEarthTremor = createOmniCardFace({
+  cardId: 'PROBLEM-EARTH-TREMOR',
+  chapterId: 'CH00',
+  name: '診斷: 地脈震盪',
+  type: 'problem-situation',
+  rarity: 'uncommon',
+  element: 'dark',
+  color: 'black',
+  faction: 'JunAiKey 萬能代理',
+  costCpu: 0,
+  costDataThreads: 0,
+  keywords: [],
+  effectId: 'EFFECT_PROBLEM_DIAGNOSIS_EARTH_TREMOR',
+  rulesText: '由「地脈震盪」引發的系統失衡；影響效能，嚴重度 3。',
+  tags: ['問題', '診斷', '地脈'],
+  status: 'draft',
+  version: '2.2.0'
+});
+
+/** 配對解決卡：解決: 地脈震盪，費用 2；解題者抽 1 張牌，或己方 JunAiKey 忠誠度 +1。 */
+export const legacySolutionEarthTremor = createOmniCardFace({
+  cardId: 'SOLUTION-EARTH-TREMOR',
+  chapterId: 'CH00',
+  name: '解決: 地脈震盪',
+  type: 'problem-resolution',
+  rarity: 'rare',
+  element: 'wood',
+  color: 'green',
+  faction: '萬能代理',
+  costCpu: 2,
+  costDataThreads: 0,
+  keywords: [],
+  effectId: 'EFFECT_SOLUTION_REPAIR_EARTH_TREMOR',
+  rulesText: '以萬能符文與進化引擎修復地脈震盪；萬能代理執行，預期熵減為嚴重度 × 0.5。解題者抽 1 張牌；場上有己方 JunAiKey 卡時，可改為該卡忠誠度 +1。',
+  tags: ['解決', '修復', '萬能符文', '進化引擎'],
+  status: 'draft',
+  version: '2.2.0'
+});
+
+/** 配對問題卡：診斷: 靈感過載，嚴重度 2；由事件「靈感共鳴」生成置場。 */
+export const legacyProblemSpiritResonance = createOmniCardFace({
+  cardId: 'PROBLEM-SPIRIT-RESONANCE',
+  chapterId: 'CH00',
+  name: '診斷: 靈感過載',
+  type: 'problem-situation',
+  rarity: 'uncommon',
+  element: 'dark',
+  color: 'black',
+  faction: 'JunAiKey 萬能代理',
+  costCpu: 0,
+  costDataThreads: 0,
+  keywords: [],
+  effectId: 'EFFECT_PROBLEM_DIAGNOSIS_SPIRIT_RESONANCE',
+  rulesText: '由「靈感共鳴」引發的系統失衡；影響效能，嚴重度 2。',
+  tags: ['問題', '診斷', '靈感'],
+  status: 'draft',
+  version: '2.2.0'
+});
+
+/** 配對解決卡：解決: 靈感過載，費用 2；解題者抽 1 張牌，或己方 JunAiKey 忠誠度 +1。 */
+export const legacySolutionSpiritResonance = createOmniCardFace({
+  cardId: 'SOLUTION-SPIRIT-RESONANCE',
+  chapterId: 'CH00',
+  name: '解決: 靈感過載',
+  type: 'problem-resolution',
+  rarity: 'rare',
+  element: 'wood',
+  color: 'green',
+  faction: '萬能代理',
+  costCpu: 2,
+  costDataThreads: 0,
+  keywords: [],
+  effectId: 'EFFECT_SOLUTION_REPAIR_SPIRIT_RESONANCE',
+  rulesText: '以萬能符文與進化引擎修復靈感過載；萬能代理執行，預期熵減為嚴重度 × 0.5。解題者抽 1 張牌；場上有己方 JunAiKey 卡時，可改為該卡忠誠度 +1。',
+  tags: ['解決', '修復', '萬能符文', '進化引擎'],
+  status: 'draft',
+  version: '2.2.0'
+});
+
 // ────────────────────────────────────────
 // 牌套匯總
 // ────────────────────────────────────────
@@ -447,7 +775,23 @@ export const junaikeyLegacyCards: OmniCardFace[] = [
   legacyEventGoldenLedger,
   legacyEventTimeDrift,
   legacyEventEarthTremor,
-  legacyEventSpiritResonance
+  legacyEventSpiritResonance,
+  legacyProblemEntropySurge,
+  legacySolutionEntropySurge,
+  legacyProblemMemoryLeak,
+  legacySolutionMemoryLeak,
+  legacyProblemSignalJam,
+  legacySolutionSignalJam,
+  legacyProblemTrustFracture,
+  legacySolutionTrustFracture,
+  legacyProblemGoldenLedger,
+  legacySolutionGoldenLedger,
+  legacyProblemTimeDrift,
+  legacySolutionTimeDrift,
+  legacyProblemEarthTremor,
+  legacySolutionEarthTremor,
+  legacyProblemSpiritResonance,
+  legacySolutionSpiritResonance
 ];
 
 console.log(`✅ JunAiKey 舊牌套已載入：${junaikeyLegacyCards.length} 張`);

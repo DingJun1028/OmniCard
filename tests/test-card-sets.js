@@ -7,7 +7,7 @@
  *
  * 覆蓋牌套：
  * - DC01「維度信使」：src/cards/sets/dc01.ts（15 張，DC01-001 為既有範例卡不重複）
- * - JunAiKey 舊牌套：src/cards/sets/junaikey-legacy.ts（15 張，含 v2.1.0 新增 8 張事件卡）
+ * - JunAiKey 舊牌套：src/cards/sets/junaikey-legacy.ts（31 張，含 v2.1.0 新增 8 張事件卡與 2026-12-11 核准的 16 張配對問題／解決卡）
  * - 信使牌套 Herald：src/cards/sets/herald.ts（5 張）
  * 另覆蓋 OMNI-CORE-01 測試版與規格書版一致。
  */
@@ -289,7 +289,23 @@ const junaikeyLegacyCards = [
   { cardId: 'EVENT-GOLDEN-LEDGER', chapterId: 'CH00', name: '黃金帳本顯現', type: 'event', rarity: 'rare', element: 'gold', color: 'golden', faction: 'JunAiKey 萬能代理', costCpu: 0, costDataThreads: 0, keywords: [], effectId: 'EFFECT_EVENT_GOLDEN_LEDGER', rulesText: '黃金帳本顯現：雙方各抽 1 張牌；雙方主將各失去 2 點生命。', tags: ['事件', '帳本', '抽牌'], status: 'draft', version: '2.1.0' },
   { cardId: 'EVENT-TIME-DRIFT', chapterId: 'CH00', name: '時間漂移', type: 'event', rarity: 'uncommon', element: 'time', color: 'blue', faction: 'JunAiKey 萬能代理', costCpu: 0, costDataThreads: 0, keywords: [], effectId: 'EFFECT_EVENT_TIME_DRIFT', rulesText: '時間漂移：回合玩家本回合運算點上限 -1（最低 1）。', tags: ['事件', '時間', '能量'], status: 'draft', version: '2.1.0' },
   { cardId: 'EVENT-EARTH-TREMOR', chapterId: 'CH00', name: '地脈震盪', type: 'event', rarity: 'common', element: 'earth', color: 'red', faction: 'JunAiKey 萬能代理', costCpu: 0, costDataThreads: 0, keywords: [], effectId: 'EFFECT_EVENT_EARTH_TREMOR', rulesText: '地脈震盪：全場單位各受到 1 點傷害。', tags: ['事件', '地脈', '傷害'], status: 'draft', version: '2.1.0' },
-  { cardId: 'EVENT-SPIRIT-RESONANCE', chapterId: 'CH00', name: '靈感共鳴', type: 'event', rarity: 'rare', element: 'spirit', color: 'prismatic', faction: 'JunAiKey 萬能代理', costCpu: 0, costDataThreads: 0, keywords: [], effectId: 'EFFECT_EVENT_SPIRIT_RESONANCE', rulesText: '靈感共鳴：雙方主將各回復 3 點生命；回合玩家抽 1 張牌。', tags: ['事件', '靈感', '回復'], status: 'draft', version: '2.1.0' }
+  { cardId: 'EVENT-SPIRIT-RESONANCE', chapterId: 'CH00', name: '靈感共鳴', type: 'event', rarity: 'rare', element: 'spirit', color: 'prismatic', faction: 'JunAiKey 萬能代理', costCpu: 0, costDataThreads: 0, keywords: [], effectId: 'EFFECT_EVENT_SPIRIT_RESONANCE', rulesText: '靈感共鳴：雙方主將各回復 3 點生命；回合玩家抽 1 張牌。', tags: ['事件', '靈感', '回復'], status: 'draft', version: '2.1.0' },
+  { cardId: 'PROBLEM-ENTROPY-SURGE', chapterId: 'CH00', name: '診斷: 熵增失衡', type: 'problem-situation', rarity: 'uncommon', element: 'dark', color: 'black', faction: 'JunAiKey 萬能代理', costCpu: 0, costDataThreads: 0, keywords: [], effectId: 'EFFECT_PROBLEM_DIAGNOSIS_ENTROPY_SURGE', rulesText: '由「熵增浪潮」引發的系統失衡；影響效能，嚴重度 3。', tags: ['問題', '診斷', '熵增'], status: 'draft', version: '2.2.0' },
+  { cardId: 'SOLUTION-ENTROPY-SURGE', chapterId: 'CH00', name: '解決: 熵增失衡', type: 'problem-resolution', rarity: 'rare', element: 'wood', color: 'green', faction: '萬能代理', costCpu: 2, costDataThreads: 0, keywords: [], effectId: 'EFFECT_SOLUTION_REPAIR_ENTROPY_SURGE', rulesText: '以萬能符文與進化引擎修復熵增失衡；萬能代理執行，預期熵減為嚴重度 × 0.5。解題者抽 1 張牌；場上有己方 JunAiKey 卡時，可改為該卡忠誠度 +1。', tags: ['解決', '修復', '萬能符文', '進化引擎'], status: 'draft', version: '2.2.0' },
+  { cardId: 'PROBLEM-MEMORY-LEAK', chapterId: 'CH00', name: '診斷: 記憶滲漏', type: 'problem-situation', rarity: 'uncommon', element: 'dark', color: 'black', faction: 'JunAiKey 萬能代理', costCpu: 0, costDataThreads: 0, keywords: [], effectId: 'EFFECT_PROBLEM_DIAGNOSIS_MEMORY_LEAK', rulesText: '由「記憶滲漏」引發的系統失衡；影響效能，嚴重度 3。', tags: ['問題', '診斷', '記憶'], status: 'draft', version: '2.2.0' },
+  { cardId: 'SOLUTION-MEMORY-LEAK', chapterId: 'CH00', name: '解決: 記憶滲漏', type: 'problem-resolution', rarity: 'rare', element: 'wood', color: 'green', faction: '萬能代理', costCpu: 2, costDataThreads: 0, keywords: [], effectId: 'EFFECT_SOLUTION_REPAIR_MEMORY_LEAK', rulesText: '以萬能符文與進化引擎修復記憶滲漏；萬能代理執行，預期熵減為嚴重度 × 0.5。解題者抽 1 張牌；場上有己方 JunAiKey 卡時，可改為該卡忠誠度 +1。', tags: ['解決', '修復', '萬能符文', '進化引擎'], status: 'draft', version: '2.2.0' },
+  { cardId: 'PROBLEM-SIGNAL-JAM', chapterId: 'CH00', name: '診斷: 訊號干擾', type: 'problem-situation', rarity: 'uncommon', element: 'dark', color: 'black', faction: 'JunAiKey 萬能代理', costCpu: 0, costDataThreads: 0, keywords: [], effectId: 'EFFECT_PROBLEM_DIAGNOSIS_SIGNAL_JAM', rulesText: '由「訊號干擾」引發的系統失衡；影響效能，嚴重度 2。', tags: ['問題', '診斷', '干擾'], status: 'draft', version: '2.2.0' },
+  { cardId: 'SOLUTION-SIGNAL-JAM', chapterId: 'CH00', name: '解決: 訊號干擾', type: 'problem-resolution', rarity: 'rare', element: 'wood', color: 'green', faction: '萬能代理', costCpu: 2, costDataThreads: 0, keywords: [], effectId: 'EFFECT_SOLUTION_REPAIR_SIGNAL_JAM', rulesText: '以萬能符文與進化引擎修復訊號干擾；萬能代理執行，預期熵減為嚴重度 × 0.5。解題者抽 1 張牌；場上有己方 JunAiKey 卡時，可改為該卡忠誠度 +1。', tags: ['解決', '修復', '萬能符文', '進化引擎'], status: 'draft', version: '2.2.0' },
+  { cardId: 'PROBLEM-TRUST-FRACTURE', chapterId: 'CH00', name: '診斷: 信任裂縫', type: 'problem-situation', rarity: 'uncommon', element: 'dark', color: 'black', faction: 'JunAiKey 萬能代理', costCpu: 0, costDataThreads: 0, keywords: [], effectId: 'EFFECT_PROBLEM_DIAGNOSIS_TRUST_FRACTURE', rulesText: '由「信任裂縫」引發的系統失衡；影響效能，嚴重度 4。', tags: ['問題', '診斷', '信任'], status: 'draft', version: '2.2.0' },
+  { cardId: 'SOLUTION-TRUST-FRACTURE', chapterId: 'CH00', name: '解決: 信任裂縫', type: 'problem-resolution', rarity: 'rare', element: 'wood', color: 'green', faction: '萬能代理', costCpu: 2, costDataThreads: 0, keywords: [], effectId: 'EFFECT_SOLUTION_REPAIR_TRUST_FRACTURE', rulesText: '以萬能符文與進化引擎修復信任裂縫；萬能代理執行，預期熵減為嚴重度 × 0.5。解題者抽 1 張牌；場上有己方 JunAiKey 卡時，可改為該卡忠誠度 +1。', tags: ['解決', '修復', '萬能符文', '進化引擎'], status: 'draft', version: '2.2.0' },
+  { cardId: 'PROBLEM-GOLDEN-LEDGER', chapterId: 'CH00', name: '診斷: 帳本失衡', type: 'problem-situation', rarity: 'uncommon', element: 'dark', color: 'black', faction: 'JunAiKey 萬能代理', costCpu: 0, costDataThreads: 0, keywords: [], effectId: 'EFFECT_PROBLEM_DIAGNOSIS_GOLDEN_LEDGER', rulesText: '由「黃金帳本顯現」引發的系統失衡；影響效能，嚴重度 3。', tags: ['問題', '診斷', '帳本'], status: 'draft', version: '2.2.0' },
+  { cardId: 'SOLUTION-GOLDEN-LEDGER', chapterId: 'CH00', name: '解決: 帳本失衡', type: 'problem-resolution', rarity: 'rare', element: 'wood', color: 'green', faction: '萬能代理', costCpu: 2, costDataThreads: 0, keywords: [], effectId: 'EFFECT_SOLUTION_REPAIR_GOLDEN_LEDGER', rulesText: '以萬能符文與進化引擎修復帳本失衡；萬能代理執行，預期熵減為嚴重度 × 0.5。解題者抽 1 張牌；場上有己方 JunAiKey 卡時，可改為該卡忠誠度 +1。', tags: ['解決', '修復', '萬能符文', '進化引擎'], status: 'draft', version: '2.2.0' },
+  { cardId: 'PROBLEM-TIME-DRIFT', chapterId: 'CH00', name: '診斷: 時間漂移', type: 'problem-situation', rarity: 'uncommon', element: 'dark', color: 'black', faction: 'JunAiKey 萬能代理', costCpu: 0, costDataThreads: 0, keywords: [], effectId: 'EFFECT_PROBLEM_DIAGNOSIS_TIME_DRIFT', rulesText: '由「時間漂移」引發的系統失衡；影響效能，嚴重度 4。', tags: ['問題', '診斷', '時間'], status: 'draft', version: '2.2.0' },
+  { cardId: 'SOLUTION-TIME-DRIFT', chapterId: 'CH00', name: '解決: 時間漂移', type: 'problem-resolution', rarity: 'rare', element: 'wood', color: 'green', faction: '萬能代理', costCpu: 2, costDataThreads: 0, keywords: [], effectId: 'EFFECT_SOLUTION_REPAIR_TIME_DRIFT', rulesText: '以萬能符文與進化引擎修復時間漂移；萬能代理執行，預期熵減為嚴重度 × 0.5。解題者抽 1 張牌；場上有己方 JunAiKey 卡時，可改為該卡忠誠度 +1。', tags: ['解決', '修復', '萬能符文', '進化引擎'], status: 'draft', version: '2.2.0' },
+  { cardId: 'PROBLEM-EARTH-TREMOR', chapterId: 'CH00', name: '診斷: 地脈震盪', type: 'problem-situation', rarity: 'uncommon', element: 'dark', color: 'black', faction: 'JunAiKey 萬能代理', costCpu: 0, costDataThreads: 0, keywords: [], effectId: 'EFFECT_PROBLEM_DIAGNOSIS_EARTH_TREMOR', rulesText: '由「地脈震盪」引發的系統失衡；影響效能，嚴重度 3。', tags: ['問題', '診斷', '地脈'], status: 'draft', version: '2.2.0' },
+  { cardId: 'SOLUTION-EARTH-TREMOR', chapterId: 'CH00', name: '解決: 地脈震盪', type: 'problem-resolution', rarity: 'rare', element: 'wood', color: 'green', faction: '萬能代理', costCpu: 2, costDataThreads: 0, keywords: [], effectId: 'EFFECT_SOLUTION_REPAIR_EARTH_TREMOR', rulesText: '以萬能符文與進化引擎修復地脈震盪；萬能代理執行，預期熵減為嚴重度 × 0.5。解題者抽 1 張牌；場上有己方 JunAiKey 卡時，可改為該卡忠誠度 +1。', tags: ['解決', '修復', '萬能符文', '進化引擎'], status: 'draft', version: '2.2.0' },
+  { cardId: 'PROBLEM-SPIRIT-RESONANCE', chapterId: 'CH00', name: '診斷: 靈感過載', type: 'problem-situation', rarity: 'uncommon', element: 'dark', color: 'black', faction: 'JunAiKey 萬能代理', costCpu: 0, costDataThreads: 0, keywords: [], effectId: 'EFFECT_PROBLEM_DIAGNOSIS_SPIRIT_RESONANCE', rulesText: '由「靈感共鳴」引發的系統失衡；影響效能，嚴重度 2。', tags: ['問題', '診斷', '靈感'], status: 'draft', version: '2.2.0' },
+  { cardId: 'SOLUTION-SPIRIT-RESONANCE', chapterId: 'CH00', name: '解決: 靈感過載', type: 'problem-resolution', rarity: 'rare', element: 'wood', color: 'green', faction: '萬能代理', costCpu: 2, costDataThreads: 0, keywords: [], effectId: 'EFFECT_SOLUTION_REPAIR_SPIRIT_RESONANCE', rulesText: '以萬能符文與進化引擎修復靈感過載；萬能代理執行，預期熵減為嚴重度 × 0.5。解題者抽 1 張牌；場上有己方 JunAiKey 卡時，可改為該卡忠誠度 +1。', tags: ['解決', '修復', '萬能符文', '進化引擎'], status: 'draft', version: '2.2.0' }
 ];
 
 const heraldCards = [
@@ -347,9 +363,9 @@ console.log('📦 牌套卡數測試');
 console.log('───────────────────────────────────────');
 
 test('Test 1: DC01 牌套共 15 張', dc01Cards.length === 15);
-test('Test 2: JunAiKey 舊牌套共 15 張', junaikeyLegacyCards.length === 15);
+test('Test 2: JunAiKey 舊牌套共 31 張', junaikeyLegacyCards.length === 31);
 test('Test 3: 信使牌套共 5 張', heraldCards.length === 5);
-test('Test 4: 三套合計共 35 張', allCards.length === 35);
+test('Test 4: 三套合計共 51 張', allCards.length === 51);
 
 // Test 2: 每張卡驗證通過
 console.log('\n📏 每張卡驗證測試');
@@ -364,17 +380,17 @@ if (invalidCards.length > 0) {
   );
 }
 test('Test 5: DC01 15 張全部驗證通過', dc01Cards.every((c) => validateFace({ soulId: mockUUID, ...c }).valid));
-test('Test 6: 舊牌套 15 張全部驗證通過', junaikeyLegacyCards.every((c) => validateFace({ soulId: mockUUID, ...c }).valid));
+test('Test 6: 舊牌套 31 張全部驗證通過', junaikeyLegacyCards.every((c) => validateFace({ soulId: mockUUID, ...c }).valid));
 test('Test 7: 信使牌套 5 張全部驗證通過', heraldCards.every((c) => validateFace({ soulId: mockUUID, ...c }).valid));
-test('Test 8: 三套合計 35 張全部驗證通過', invalidCards.length === 0);
+test('Test 8: 三套合計 51 張全部驗證通過', invalidCards.length === 0);
 
 // Test 3: 卡號唯一、effectId 格式、planeswalker 不存在
 console.log('\n🔑 識別與對照測試');
 console.log('───────────────────────────────────────');
 
 test(
-  'Test 9: 35 張卡號全部唯一',
-  new Set(allCards.map((c) => c.cardId)).size === 35
+  'Test 9: 51 張卡號全部唯一',
+  new Set(allCards.map((c) => c.cardId)).size === 51
 );
 test(
   'Test 10: 每張卡都有 effectId 且格式為 EFFECT_ 開頭',
@@ -746,11 +762,66 @@ test(
     findCard('SOLUTION-ARTISAN-INTENT').costCpu === 2
 );
 
+
+test(
+  'Test 56: 16 張配對卡皆已定義（PROBLEM-*/SOLUTION-* 各 8 張）',
+  [
+    'ENTROPY-SURGE',
+    'MEMORY-LEAK',
+    'SIGNAL-JAM',
+    'TRUST-FRACTURE',
+    'GOLDEN-LEDGER',
+    'TIME-DRIFT',
+    'EARTH-TREMOR',
+    'SPIRIT-RESONANCE'
+  ].every(
+    (suffix) =>
+      findCard('PROBLEM-' + suffix) !== undefined &&
+      findCard('SOLUTION-' + suffix) !== undefined &&
+      legacySource.includes("cardId: 'PROBLEM-" + suffix + "'") &&
+      legacySource.includes("cardId: 'SOLUTION-" + suffix + "'")
+  )
+);
+test(
+  'Test 57: 配對問題卡嚴重度定版（信任裂縫 4、時間漂移 4、熵增失衡 3、記憶滲漏 3、帳本失衡 3、地脈震盪 3、訊號干擾 2、靈感過載 2）',
+  findCard('PROBLEM-TRUST-FRACTURE').rulesText.includes('嚴重度 4') &&
+    findCard('PROBLEM-TIME-DRIFT').rulesText.includes('嚴重度 4') &&
+    findCard('PROBLEM-ENTROPY-SURGE').rulesText.includes('嚴重度 3') &&
+    findCard('PROBLEM-MEMORY-LEAK').rulesText.includes('嚴重度 3') &&
+    findCard('PROBLEM-GOLDEN-LEDGER').rulesText.includes('嚴重度 3') &&
+    findCard('PROBLEM-EARTH-TREMOR').rulesText.includes('嚴重度 3') &&
+    findCard('PROBLEM-SIGNAL-JAM').rulesText.includes('嚴重度 2') &&
+    findCard('PROBLEM-SPIRIT-RESONANCE').rulesText.includes('嚴重度 2')
+);
+test(
+  'Test 58: 配對卡規格（問題卡 uncommon/dark/費用 0；解決卡 rare/wood/費用 2，含抽牌或忠誠度 +1）',
+  junaikeyLegacyCards
+    .filter((c) => c.cardId.startsWith('PROBLEM-') && c.version === '2.2.0')
+    .every(
+      (c) =>
+        c.type === 'problem-situation' &&
+        c.rarity === 'uncommon' &&
+        c.element === 'dark' &&
+        c.costCpu === 0
+    ) &&
+    junaikeyLegacyCards
+      .filter((c) => c.cardId.startsWith('SOLUTION-') && c.version === '2.2.0')
+      .every(
+        (c) =>
+          c.type === 'problem-resolution' &&
+          c.rarity === 'rare' &&
+          c.element === 'wood' &&
+          c.costCpu === 2 &&
+          c.rulesText.includes('抽 1 張牌') &&
+          c.rulesText.includes('忠誠度 +1')
+      )
+);
+
 console.log('\n═══════════════════════════════════');
 console.log(`結果：${passed} 通過，${failed} 失敗`);
 
 if (failed === 0) {
-  console.log('\n✅ 所有測試通過！三套牌套遷移完成，共 35 張卡。\n');
+  console.log('\n✅ 所有測試通過！三套牌套遷移完成，共 51 張卡。\n');
 }
 
 process.exit(failed > 0 ? 1 : 0);

@@ -70,7 +70,7 @@
     "lint": "biome check src/",
     "lint:fix": "biome check src/ --apply",
     "typecheck": "tsc --noEmit",
-    "test": "node tests/test-soul-entity.js && node tests/test-omni-card-face.js",
+    "test": "node tests/test-soul-entity.js && node tests/test-omni-card-face.js && node tests/test-card-sets.js",
     "prepublishOnly": "npm run build && npm run test",
     "release": "npm version patch && npm publish",
     "release:minor": "npm version minor && npm publish",
