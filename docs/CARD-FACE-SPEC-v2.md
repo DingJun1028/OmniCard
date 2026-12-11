@@ -145,13 +145,37 @@
 - 風味文字：訊息比光更快。
 - 強度值：3 + 3 + 1.0 + 0.8 = 7.8，估算費用 4，實際定價 3 費是節奏核心的刻意偏強。
 
-## 範例二：萬用元鑰核心
+## 母牌樣本：萬用元鑰核心（OMNI-CORE-01）
 
+母牌是全參數示範卡：牌面 22 個欄位、系統映射、來源資訊全部填齊，之後所有新卡以此為範本對照。
+
+### 牌面欄位（FaceCard，全部 22 個欄位）
+
+- `soulId`：`72616924-e26c-4a40-aeef-85c55f590d0e`
 - `cardId`：`OMNI-CORE-01`，`chapterId`：`CH00`
-- 類型：`junaikey`，稀有度：`legendary`，元素：`spirit` 靈，框色：`prismatic`
-- 費用：`costCpu` 4，忠誠度：3，沒有攻 / 防
+- `name`：萬用元鑰核心，`subtitle`：母牌・第一建築師之鑰
+- 類型：`junaikey`，稀有度：`legendary` 傳說，元素：`spirit` 靈，框色：`prismatic` 稜鏡
+- 陣營：`JunAiKey 萬能代理`
+- 費用：`costCpu` 4，`costDataThreads` 1，`costAlt`：棄一張手牌
+- 忠誠度：3，沒有攻 / 防（JunAiKey 卡專屬規則）
+- 關鍵字：`shroud` 帷幕
+- 觸發：`passive`，`effectId`：`EFFECT_OMNI_CORE_MASTER_KEY`
 - 規則文字：[+1] 檢索一張奧義卡；[-X] 犧牲換取神器；[-10] 萬能終結。
+- 風味文字：以神聖代碼契約鑄造永恆架構，在熵增的混沌中開闢秩序之路。
+- 標籤：核心、母牌、JunAiKey、萬能
 - 狀態：`published`，版本：`1.4.0`
+
+### 系統映射（CardDefinition，不印在牌面上）
+
+- `meceDimension`：1，`plane`：`conceptual` 概念面，`ring`：`core` 核心層
+- `core`：`cognition` 認知，`pillar`：`stable` 穩定，`secretArt`：（留空）
+- 來源：`designer` dingjun，`commit`：`feat/omni-card-face-v2`，`designerNote`：母牌樣本・全參數示範
+
+### 驗證說明
+
+- JunAiKey 卡有 `loyalty` 且無 `atk` / `hp`，符合跨欄位規則。
+- 關鍵字 1 個，未超過 3 個上限；`costCpu` 4 在 0–10 內，`costDataThreads` 1 在 0–3 內。
+- 平衡公式的強度值是給單位卡算的（攻＋防＋關鍵字權重），JunAiKey 沒有攻防，費用按忠誠度異能定價，不套用該公式。
 
 ## 資料層
 
