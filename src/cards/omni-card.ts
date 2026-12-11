@@ -24,12 +24,7 @@ export type OmniPlane = 'conceptual' | 'execution' | 'data';
 export type OmniRing = 'core' | 'inner' | 'middle' | 'outer' | 'expansion';
 
 /** AI 行為五大核心 */
-export type OmniCore =
-  | 'perception'
-  | 'cognition'
-  | 'memory'
-  | 'expression'
-  | 'nexus';
+export type OmniCore = 'perception' | 'cognition' | 'memory' | 'expression' | 'nexus';
 
 /** 四大支柱 */
 export type OmniPillar = 'simple' | 'fast' | 'stable' | 'evolving';
@@ -83,9 +78,10 @@ export type OmniCard = OmniCardDefinition;
  * 檢查系統映射是否在合法範圍內。
  * meceDimension 必須是 1-12 的整數。
  */
-export function validateOmniCardSystemMapping(
-  system: OmniCardSystemMapping
-): { valid: boolean; errors: string[] } {
+export function validateOmniCardSystemMapping(system: OmniCardSystemMapping): {
+  valid: boolean;
+  errors: string[];
+} {
   const errors: string[] = [];
   if (
     !Number.isInteger(system.meceDimension) ||

@@ -1,12 +1,11 @@
 /**
  * 🔮 JunAiKey Temporal Worker
- * 
+ *
  * 運行 Activities 的 Worker 程序
  */
 
 import { Worker } from '@temporalio/worker';
 import * as activities from './activities';
-import { soulSyncWorkflow, bulkSoulSyncWorkflow, scheduledSoulSyncWorkflow } from './soul-sync-workflow';
 
 export async function runWorker() {
   const worker = await Worker.create({
@@ -16,7 +15,7 @@ export async function runWorker() {
     maxConcurrentWorkflowTaskExecutions: 100,
     maxConcurrentActivityTaskExecutions: 100
   });
-  
+
   console.log('[Worker] 啟動 Temporal Worker...');
   await worker.run();
   console.log('[Worker] Worker 已關閉');
