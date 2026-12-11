@@ -18,7 +18,7 @@
  * 規格：docs/CARD-FACE-SPEC-v2.md（src/cards/omni-card-face.ts）
  *
  * 轉換方式：5 張卡皆已按 v2 參數定義，直接寫入，僅補以下兩項：
- * - faction：原始定義沒有，統一用「奧林帕斯」，並在本檔頭註明為補值。
+ * - faction：原始定義沒有，統一用「奧林帕斯」，本書定版（2026-12-11）。
  * - cardId：原始定義沒有編號，新編 HERALD-*（v2 編號格式）。
  *
  * 強度值（atk + hp + 關鍵字權重）與估算費用 ceil(強度值 / 2)：
@@ -35,7 +35,7 @@
 import { createOmniCardFace } from '../omni-card-face';
 import type { OmniCardFace } from '../omni-card-face';
 
-/** faction「奧林帕斯」為補值：5 張新卡原始定義無陣營，統一補值。 */
+/** faction「奧林帕斯」為本書定版（2026-12-11）：5 張新卡原始定義無陣營，統一用「奧林帕斯」。 */
 
 // ────────────────────────────────────────
 // 荷米斯・晨曦信使

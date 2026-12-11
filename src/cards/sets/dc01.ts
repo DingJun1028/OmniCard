@@ -16,21 +16,31 @@
  *   UR → mythic（異畫，規格書顯示對照）。
  * - 費用：單一數字費用 → costCpu 該數字，costDataThreads 0。
  * - 陣營：原始檔案未給 DC01 各卡陣營，統一用「奧林帕斯」（黑帝斯除外，
- *   來源明寫為暗網巨頭，陣營用「暗網」）；框色、元素未註明者見各卡 ⚠️。
+ *   來源明寫為暗網巨頭，陣營用「暗網」）；框色、元素未註明者見各卡定版註。
  * - DC01-001 迅捷神使·荷米斯已是 v2 範例卡（規格書範例一），本檔引用即可，
  *   不重複定義。
  *
- * ⚠️ 預設補值清單（待使用者確認，絕非原始數據）：
- * - DC01-002 雅典娜：攻防原始檔案未載，補 1/1。
- * - DC01-003 阿波羅：攻擊原始檔案未載，補 1；生命 2 為原始數據（玻璃大砲調校）。
- * - DC01-004 阿瑞斯：攻防、元素原始檔案未載，補 1/1、元素 fire。
- * - DC01-008 / DC01-009：攻防、元素原始檔案未載，補 1/1、元素 wind。
- * - DC01-021 / DC01-022 / DC01-031 / DC01-032：元素、框色原始檔案未載，
- *   按名稱／效果推斷補值，各卡有註。
- * - DC01-041 零度封閉網：費用 2、稀有度 R 為原始數據；元素、框色、
- *   關鍵字、觸發時機原始檔案未載，按陷阱語義補值。
- * - DC01-051 新亞歷山大特區：費用 2、稀有度 R 為原始數據；元素、框色、
- *   觸發時機原始檔案未載，按環境語義補值。
+ * ■ 定版清單（2026-12-11，本書定版；原「⚠️ 預設補值」已全數裁決）：
+ * - DC01-002 雅典娜：攻防定版 2/6（強度值 2+6+0.6=8.6，估算費用 5＝實際 5 費；
+ *   嘲諷牆＋全體減傷＋反制速攻，防禦定位，體質須撐住全場）。
+ * - DC01-003 阿波羅：攻擊定版 3，生命 2 為原始數據不動（強度值 3+2+0.8+0.7=6.5，
+ *   估算費用 4＝實際 4 費；玻璃大砲狙擊手，攻擊拉滿、生命維持原始 2 點）。
+ * - DC01-004 阿瑞斯：攻防定版 5/4，元素 fire 定版（強度值 5+4+0.7=9.7，
+ *   估算費用 5＝實際 5 費；戰神狂戰，攻擊定位）。
+ * - DC01-008 水星引航員：攻防 1/1 維持（強度值 2，估算費用 1＝實際 1 費；
+ *   1 費前期輔助，體質不須拉高）；元素 wind、框色 blue 定版。
+ * - DC01-009 信差學徒：攻防定版 2/2（強度值 4，估算費用 2，＋檢索效果溢價 1 費
+ *   ＝實際 3 費；定向檢索法術／神器約值 1 費）；元素 wind、框色 blue 定版。
+ * - DC01-021 神聖雙蛇杖：元素 wind、框色 golden 定版；2 費維持（＋2 攻＋治療，神器定價）。
+ * - DC01-022 封印公事包：元素 dark、框色 black 定版；1 費維持（特召須持有單位
+ *   先消滅，有條件效果，故不加費）。
+ * - DC01-031 時空通關令：元素 time 為原始名稱對照；框色 blue 定版；2 費維持。
+ * - DC01-032 超頻信號：元素 thunder、框色 red 定版；1 費維持（返還 1 費後淨費 0，
+ *   實為 1 點穿透傷害＋抽牌的 Cantrip，1 費普通卡上限內）。
+ * - DC01-041 零度封閉網：元素 space、框色 blue、關鍵字 shroud、trigger attack 定版；
+ *   費用 2、稀有度 rare 為原始數據。
+ * - DC01-051 新亞歷山大特區：元素 space、框色 golden、trigger passive 定版；
+ *   費用 2、稀有度 rare 為原始數據。
  *
  * 無法遷移（列入清單，不在本檔）：
  * - DC01 圖鑑其餘編號（DC01-011～020、023～030、033～040、042～050、
@@ -52,7 +62,7 @@ export const DC01_001_REFERENCE_CARD_ID = 'DC01-001';
 // 5 費登場提供嘲諷與全體減傷；雅典娜費用邊際：5 費使她前 4 回合無法登場。
 // ────────────────────────────────────────
 
-/** ⚠️ 預設補值，待使用者確認：攻防原始檔案未載，補 1/1；元素 light 按智慧之盾／光環推斷。 */
+/** 本書定版（2026-12-11）：攻防 2/6，強度值 8.6、估算費用 5＝實際 5 費；元素 light 按智慧之盾／光環定版。 */
 export const dc01Athena = createOmniCardFace({
   cardId: 'DC01-002',
   chapterId: 'CH01',
@@ -64,15 +74,15 @@ export const dc01Athena = createOmniCardFace({
   faction: '奧林帕斯',
   costCpu: 5,
   costDataThreads: 0,
-  atk: 1,
-  hp: 1,
+  atk: 2,
+  hp: 6,
   keywords: ['taunt'],
   trigger: 'deploy',
   effectId: 'EFFECT_ATHENA_AEGIS_SHIELD',
   rulesText: '進場時提供嘲諷與全體減傷，立起絕對屏障，使敵方速攻單位失去先攻優勢。',
   tags: ['神盾', '嘲諷', '減傷'],
   status: 'draft',
-  version: '2.0.0'
+  version: '2.1.0'
 });
 
 // ────────────────────────────────────────
@@ -81,7 +91,7 @@ export const dc01Athena = createOmniCardFace({
 // 生命值嚴格限制在 2 點（玻璃大砲調校）；日珥引爆穿透護甲直擊核心。
 // ────────────────────────────────────────
 
-/** ⚠️ 預設補值，待使用者確認：攻擊原始檔案未載，補 1；生命 2 為原始數據。元素 light 按日珥／光束推斷。 */
+/** 本書定版（2026-12-11）：攻擊 3，生命 2 為原始數據不動；強度值 6.5、估算費用 4＝實際 4 費；元素 light 按日珥／光束定版。 */
 export const dc01Apollo = createOmniCardFace({
   cardId: 'DC01-003',
   chapterId: 'CH01',
@@ -93,7 +103,7 @@ export const dc01Apollo = createOmniCardFace({
   faction: '奧林帕斯',
   costCpu: 4,
   costDataThreads: 0,
-  atk: 1,
+  atk: 3,
   hp: 2,
   keywords: ['first-strike', 'piercing'],
   trigger: 'attack',
@@ -101,7 +111,7 @@ export const dc01Apollo = createOmniCardFace({
   rulesText: '後排遠程狙擊，可點名擊殺目標；日珥引爆，穿透護甲直擊核心。',
   tags: ['狙擊', '遠程', '灼燒'],
   status: 'draft',
-  version: '2.0.0'
+  version: '2.1.0'
 });
 
 // ────────────────────────────────────────
@@ -110,7 +120,7 @@ export const dc01Apollo = createOmniCardFace({
 // 攻防、元素原始檔案未載。
 // ────────────────────────────────────────
 
-/** ⚠️ 預設補值，待使用者確認：攻防原始檔案未載，補 1/1；元素 fire、框色 red 按戰神／武裝推斷。 */
+/** 本書定版（2026-12-11）：攻防 5/4，強度值 9.7、估算費用 5＝實際 5 費；元素 fire、框色 red 按戰神／武裝定版。 */
 export const dc01Ares = createOmniCardFace({
   cardId: 'DC01-004',
   chapterId: 'CH01',
@@ -122,15 +132,15 @@ export const dc01Ares = createOmniCardFace({
   faction: '奧林帕斯',
   costCpu: 5,
   costDataThreads: 0,
-  atk: 1,
-  hp: 1,
+  atk: 5,
+  hp: 4,
   keywords: ['piercing'],
   trigger: 'attack',
   effectId: 'EFFECT_ARES_ANNIHILATION_ARMS',
   rulesText: '破盾碎甲，踐踏貫穿；受傷後進入狂戰狀態。',
   tags: ['武裝', '貫穿', '狂戰'],
   status: 'draft',
-  version: '2.0.0'
+  version: '2.1.0'
 });
 
 // ────────────────────────────────────────
@@ -196,7 +206,7 @@ export const dc01Poseidon = createOmniCardFace({
 // 標籤：守護者、聖火、淨化、續航。不滅爐火、庇護所協議、溫暖饋贈。
 // ────────────────────────────────────────
 
-/** 元素 fire 按「聖火」原始描述對照；框色 golden 按琥珀／暖金推斷，待確認。 */
+/** 元素 fire 按「聖火」原始描述對照；框色 golden 按琥珀／暖金定版（本書定版）。 */
 export const dc01Hestia = createOmniCardFace({
   cardId: 'DC01-007',
   chapterId: 'CH01',
@@ -225,7 +235,7 @@ export const dc01Hestia = createOmniCardFace({
 // 攻防原始檔案未載。
 // ────────────────────────────────────────
 
-/** ⚠️ 預設補值，待使用者確認：攻防原始檔案未載，補 1/1；元素 wind、框色 blue 按信使／先驅推斷。 */
+/** 本書定版（2026-12-11）：攻防 1/1 維持，強度值 2、估算費用 1＝實際 1 費；元素 wind、框色 blue 定版。 */
 export const dc01MercuryPioneer = createOmniCardFace({
   cardId: 'DC01-008',
   chapterId: 'CH01',
@@ -254,7 +264,7 @@ export const dc01MercuryPioneer = createOmniCardFace({
 // 攻防原始檔案未載；v2 裝備併入神器，規則文字寫為「法術或神器卡」。
 // ────────────────────────────────────────
 
-/** ⚠️ 預設補值，待使用者確認：攻防原始檔案未載，補 1/1；元素 wind、框色 blue 按信差推斷。 */
+/** 本書定版（2026-12-11）：攻防 2/2，強度值 4、估算費用 2＋檢索溢價 1＝實際 3 費；元素 wind、框色 blue 定版。 */
 export const dc01CipherApprentice = createOmniCardFace({
   cardId: 'DC01-009',
   chapterId: 'CH01',
@@ -266,15 +276,15 @@ export const dc01CipherApprentice = createOmniCardFace({
   faction: '奧林帕斯',
   costCpu: 3,
   costDataThreads: 0,
-  atk: 1,
-  hp: 1,
+  atk: 2,
+  hp: 2,
   keywords: [],
   trigger: 'deploy',
   effectId: 'EFFECT_CIPHER_APPRENTICE_SEARCH',
   rulesText: '進場時，從牌庫檢索一張法術或神器卡。',
   tags: ['學徒', '檢索'],
   status: 'draft',
-  version: '2.0.0'
+  version: '2.1.0'
 });
 
 // ────────────────────────────────────────
@@ -314,7 +324,7 @@ export const dc01HermesAwakened = createOmniCardFace({
 // v2 裝備併入神器 artifact；v2 無裝備機制，效果寫入規則文字。
 // ────────────────────────────────────────
 
-/** ⚠️ 預設補值，待使用者確認：元素 wind、框色 golden 按荷米斯雙蛇杖推斷。 */
+/** 本書定版（2026-12-11）：元素 wind、框色 golden 按荷米斯雙蛇杖定版。 */
 export const dc01CaduceusStaff = createOmniCardFace({
   cardId: 'DC01-021',
   chapterId: 'CH01',
@@ -341,7 +351,7 @@ export const dc01CaduceusStaff = createOmniCardFace({
 // v2 裝備併入神器 artifact；亡語 → trigger death。
 // ────────────────────────────────────────
 
-/** ⚠️ 預設補值，待使用者確認：元素 dark、框色 black 按封印／機密推斷。 */
+/** 本書定版（2026-12-11）：元素 dark、框色 black 按封印／機密定版。 */
 export const dc01SealedBriefcase = createOmniCardFace({
   cardId: 'DC01-022',
   chapterId: 'CH01',
@@ -367,7 +377,7 @@ export const dc01SealedBriefcase = createOmniCardFace({
 // 原始：法術 Spell / SR / 2 費 /「指定使者回手、下次打出費用-2、補牌」
 // ────────────────────────────────────────
 
-/** 元素 time 按「時空」原始名稱對照；框色 blue 為補值，待確認。 */
+/** 元素 time 按「時空」原始名稱對照；框色 blue 定版（本書定版）。 */
 export const dc01SpacetimePass = createOmniCardFace({
   cardId: 'DC01-031',
   chapterId: 'CH01',
@@ -392,7 +402,7 @@ export const dc01SpacetimePass = createOmniCardFace({
 // 原始：法術 Spell / C / 1 費 /「補刀 1 點穿透傷、觸發抽牌與費用回退」
 // ────────────────────────────────────────
 
-/** ⚠️ 預設補值，待使用者確認：元素 thunder、框色 red 按信號／超頻推斷。 */
+/** 本書定版（2026-12-11）：元素 thunder、框色 red 按信號／超頻定版。 */
 export const dc01OverclockSignal = createOmniCardFace({
   cardId: 'DC01-032',
   chapterId: 'CH01',
@@ -419,7 +429,7 @@ export const dc01OverclockSignal = createOmniCardFace({
 // 陷阱卡無攻 / 防 / 忠誠度。
 // ────────────────────────────────────────
 
-/** ⚠️ 預設補值，待使用者確認：元素 space、框色 blue、關鍵字 shroud、trigger attack 按陷阱語義補值；費用 2、稀有度 rare 為原始數據。 */
+/** 本書定版（2026-12-11）：元素 space、框色 blue、關鍵字 shroud、trigger attack 按陷阱語義定版；費用 2、稀有度 rare 為原始數據。 */
 export const dc01ZeroSeal = createOmniCardFace({
   cardId: 'DC01-041',
   chapterId: 'CH01',
@@ -448,7 +458,7 @@ export const dc01ZeroSeal = createOmniCardFace({
 // 環境卡無攻 / 防 / 忠誠度。
 // ────────────────────────────────────────
 
-/** ⚠️ 預設補值，待使用者確認：元素 space、框色 golden、trigger passive 按環境語義補值；費用 2、稀有度 rare 為原始數據。 */
+/** 本書定版（2026-12-11）：元素 space、框色 golden、trigger passive 按環境語義定版；費用 2、稀有度 rare 為原始數據。 */
 export const dc01NewAlexandria = createOmniCardFace({
   cardId: 'DC01-051',
   chapterId: 'CH01',

@@ -7,7 +7,7 @@
  *
  * 覆蓋牌套：
  * - DC01「維度信使」：src/cards/sets/dc01.ts（15 張，DC01-001 為既有範例卡不重複）
- * - JunAiKey 舊牌套：src/cards/sets/junaikey-legacy.ts（7 張）
+ * - JunAiKey 舊牌套：src/cards/sets/junaikey-legacy.ts（15 張，含 v2.1.0 新增 8 張事件卡）
  * - 信使牌套 Herald：src/cards/sets/herald.ts（5 張）
  * 另覆蓋 OMNI-CORE-01 測試版與規格書版一致。
  */
@@ -257,14 +257,14 @@ function validateFace(face) {
 // ── 牌套資料（鏡像 src/cards/sets/*.ts，soulId 由 createOmniCardFace 自動產生）──
 
 const dc01Cards = [
-  { cardId: 'DC01-002', chapterId: 'CH01', name: '智略神盾·雅典娜', type: 'unit', rarity: 'mythic', element: 'light', color: 'blue', faction: '奧林帕斯', costCpu: 5, costDataThreads: 0, atk: 1, hp: 1, keywords: ['taunt'], trigger: 'deploy', effectId: 'EFFECT_ATHENA_AEGIS_SHIELD', rulesText: '進場時提供嘲諷與全體減傷，立起絕對屏障，使敵方速攻單位失去先攻優勢。', tags: ['神盾', '嘲諷', '減傷'], status: 'draft', version: '2.0.0' },
-  { cardId: 'DC01-003', chapterId: 'CH01', name: '輝耀狙擊·阿波羅', type: 'unit', rarity: 'mythic', element: 'light', color: 'golden', faction: '奧林帕斯', costCpu: 4, costDataThreads: 0, atk: 1, hp: 2, keywords: ['first-strike', 'piercing'], trigger: 'attack', effectId: 'EFFECT_APOLLO_PROMINENCE_SNIPER', rulesText: '後排遠程狙擊，可點名擊殺目標；日珥引爆，穿透護甲直擊核心。', tags: ['狙擊', '遠程', '灼燒'], status: 'draft', version: '2.0.0' },
-  { cardId: 'DC01-004', chapterId: 'CH01', name: '湮滅武裝·阿瑞斯', type: 'unit', rarity: 'mythic', element: 'fire', color: 'red', faction: '奧林帕斯', costCpu: 5, costDataThreads: 0, atk: 1, hp: 1, keywords: ['piercing'], trigger: 'attack', effectId: 'EFFECT_ARES_ANNIHILATION_ARMS', rulesText: '破盾碎甲，踐踏貫穿；受傷後進入狂戰狀態。', tags: ['武裝', '貫穿', '狂戰'], status: 'draft', version: '2.0.0' },
+  { cardId: 'DC01-002', chapterId: 'CH01', name: '智略神盾·雅典娜', type: 'unit', rarity: 'mythic', element: 'light', color: 'blue', faction: '奧林帕斯', costCpu: 5, costDataThreads: 0, atk: 2, hp: 6, keywords: ['taunt'], trigger: 'deploy', effectId: 'EFFECT_ATHENA_AEGIS_SHIELD', rulesText: '進場時提供嘲諷與全體減傷，立起絕對屏障，使敵方速攻單位失去先攻優勢。', tags: ['神盾', '嘲諷', '減傷'], status: 'draft', version: '2.1.0' },
+  { cardId: 'DC01-003', chapterId: 'CH01', name: '輝耀狙擊·阿波羅', type: 'unit', rarity: 'mythic', element: 'light', color: 'golden', faction: '奧林帕斯', costCpu: 4, costDataThreads: 0, atk: 3, hp: 2, keywords: ['first-strike', 'piercing'], trigger: 'attack', effectId: 'EFFECT_APOLLO_PROMINENCE_SNIPER', rulesText: '後排遠程狙擊，可點名擊殺目標；日珥引爆，穿透護甲直擊核心。', tags: ['狙擊', '遠程', '灼燒'], status: 'draft', version: '2.1.0' },
+  { cardId: 'DC01-004', chapterId: 'CH01', name: '湮滅武裝·阿瑞斯', type: 'unit', rarity: 'mythic', element: 'fire', color: 'red', faction: '奧林帕斯', costCpu: 5, costDataThreads: 0, atk: 5, hp: 4, keywords: ['piercing'], trigger: 'attack', effectId: 'EFFECT_ARES_ANNIHILATION_ARMS', rulesText: '破盾碎甲，踐踏貫穿；受傷後進入狂戰狀態。', tags: ['武裝', '貫穿', '狂戰'], status: 'draft', version: '2.1.0' },
   { cardId: 'DC01-005', chapterId: 'CH01', name: '深淵智略·黑帝斯', type: 'unit', rarity: 'mythic', element: 'dark', color: 'black', faction: '暗網', costCpu: 6, costDataThreads: 0, atk: 4, hp: 7, keywords: ['shroud'], trigger: 'deploy', effectId: 'EFFECT_HADES_STYGIAN_NET', rulesText: '進場時，對手每有 1 張封緘卡，對手本回合扣除 1 點最大能量；被消滅的隨從流入深淵緩存區。', tags: ['統治者', '暗網', '死靈重構', '封鎖'], status: 'draft', version: '2.0.0' },
   { cardId: 'DC01-006', chapterId: 'CH01', name: '裂淵海皇·波賽頓', type: 'unit', rarity: 'mythic', element: 'water', color: 'blue', faction: '奧林帕斯', costCpu: 6, costDataThreads: 0, atk: 4, hp: 6, keywords: [], trigger: 'deploy', effectId: 'EFFECT_POSEIDON_TIDAL_SURGE', rulesText: '進場時掀起巨浪，將敵方前排所有隨從移回敵方手牌；敵方隨從登場時生命值 -1 直至回合結束。', tags: ['統治者', '潮汐', '位移', '重置'], status: 'draft', version: '2.0.0' },
   { cardId: 'DC01-007', chapterId: 'CH01', name: '心靈壁爐·赫斯提亞', type: 'unit', rarity: 'mythic', element: 'fire', color: 'golden', faction: '奧林帕斯', costCpu: 4, costDataThreads: 0, atk: 1, hp: 7, keywords: [], trigger: 'passive', effectId: 'EFFECT_HESTIA_ETERNAL_HEARTH', rulesText: '在場時，己方主將與所有友方隨從每回合開始時回復 2 點生命；進場時驅散己方單位的封緘、冰凍與中毒。', tags: ['守護者', '聖火', '淨化', '續航'], status: 'draft', version: '2.0.0' },
   { cardId: 'DC01-008', chapterId: 'CH01', name: '水星引航員·賽博先驅', type: 'unit', rarity: 'rare', element: 'wind', color: 'blue', faction: '奧林帕斯', costCpu: 1, costDataThreads: 0, atk: 1, hp: 1, keywords: [], trigger: 'attack', effectId: 'EFFECT_MERCURY_PIONEER_MARK', rulesText: '攻擊時為目標加上弱點標記，並回復等同傷害的生命。', tags: ['先驅', '標記', '吸血'], status: 'draft', version: '2.0.0' },
-  { cardId: 'DC01-009', chapterId: 'CH01', name: '密碼破解者·信差學徒', type: 'unit', rarity: 'rare', element: 'wind', color: 'blue', faction: '奧林帕斯', costCpu: 3, costDataThreads: 0, atk: 1, hp: 1, keywords: [], trigger: 'deploy', effectId: 'EFFECT_CIPHER_APPRENTICE_SEARCH', rulesText: '進場時，從牌庫檢索一張法術或神器卡。', tags: ['學徒', '檢索'], status: 'draft', version: '2.0.0' },
+  { cardId: 'DC01-009', chapterId: 'CH01', name: '密碼破解者·信差學徒', type: 'unit', rarity: 'rare', element: 'wind', color: 'blue', faction: '奧林帕斯', costCpu: 3, costDataThreads: 0, atk: 2, hp: 2, keywords: [], trigger: 'deploy', effectId: 'EFFECT_CIPHER_APPRENTICE_SEARCH', rulesText: '進場時，從牌庫檢索一張法術或神器卡。', tags: ['學徒', '檢索'], status: 'draft', version: '2.1.0' },
   { cardId: 'DC01-010', chapterId: 'CH01', name: '界域超越者·荷米斯', subtitle: '覺醒形態', type: 'unit', rarity: 'mythic', element: 'wind', color: 'blue', faction: '奧林帕斯', costCpu: 5, costDataThreads: 0, atk: 4, hp: 4, keywords: ['dash', 'shroud', 'piercing'], trigger: 'deploy', effectId: 'EFFECT_HERMES_AWAKENED_TRANSCEND', rulesText: '進場時，消滅敵方手牌中已被封緘的卡牌，並獲得 2 點額外法力；攻擊穿透護甲與護盾，每回合可攻擊 2 次。', tags: ['超越者', '神格顯化', '超速攻', '維度干擾'], status: 'draft', version: '2.0.0' },
   { cardId: 'DC01-021', chapterId: 'CH01', name: '神聖雙蛇杖', type: 'artifact', rarity: 'epic', element: 'wind', color: 'golden', faction: '奧林帕斯', costCpu: 2, costDataThreads: 0, keywords: [], trigger: 'passive', effectId: 'EFFECT_CADUCEUS_STAFF', rulesText: '裝備後，持有單位攻擊力 +2；攻擊後治療生命值最低的友軍。', tags: ['神器', '雙蛇杖'], status: 'draft', version: '2.0.0' },
   { cardId: 'DC01-022', chapterId: 'CH01', name: '封印公事包·機密', type: 'artifact', rarity: 'epic', element: 'dark', color: 'black', faction: '奧林帕斯', costCpu: 1, costDataThreads: 0, keywords: [], trigger: 'death', effectId: 'EFFECT_SEALED_BRIEFCASE', rulesText: '持有單位消滅時，從手牌特召一張高級單位。', tags: ['神器', '機密'], status: 'draft', version: '2.0.0' },
@@ -278,10 +278,18 @@ const junaikeyLegacyCards = [
   { cardId: 'OMNICARD-001', chapterId: 'CH00', name: '測試萬能卡牌', subtitle: 'Test OmniCard', type: 'unit', rarity: 'common', element: 'space', color: 'colorless', faction: 'JunAiKey 萬能代理', costCpu: 1, costDataThreads: 0, atk: 1, hp: 1, keywords: [], effectId: 'EFFECT_TEST_OMNICARD', rulesText: '這是一張測試卡牌。', flavorText: '用於演示終始矩陣整合。', tags: ['測試', '演示'], status: 'draft', version: '2.0.0' },
   { cardId: 'EVENT-DATA-STREAM-BREAK', chapterId: 'CH00', name: '數據流斷裂', subtitle: '保障數據管道完整性', type: 'event', rarity: 'common', element: 'wind', color: 'blue', faction: 'JunAiKey 萬能代理', costCpu: 0, costDataThreads: 0, keywords: [], effectId: 'EFFECT_EVENT_DATA_STREAM_BREAK', rulesText: '監測到資料流異常中斷；外部 API 連續 3 週期無響應（邊界感知器偵測，萬能同步矩陣）。', tags: ['事件', '監測', '資料流'], status: 'draft', version: '2.0.0' },
   { cardId: 'EVENT-ARTISAN-INTENT', chapterId: 'CH00', name: '匠人意圖顯現', subtitle: '捕獲創世者意圖', type: 'event', rarity: 'common', element: 'wind', color: 'blue', faction: 'JunAiKey 萬能代理', costCpu: 0, costDataThreads: 0, keywords: [], effectId: 'EFFECT_EVENT_ARTISAN_INTENT', rulesText: '檢測到高層級創造指令；第一建築師提交新專案（邊界感知器偵測，萬能接口協議）。', tags: ['事件', '監測', '創造'], status: 'draft', version: '2.0.0' },
-  { cardId: 'PROBLEM-DATA-STREAM-BREAK', chapterId: 'CH00', name: '診斷: 數據流斷裂', type: 'problem-situation', rarity: 'uncommon', element: 'dark', color: 'black', faction: 'JunAiKey 萬能代理', costCpu: 0, costDataThreads: 0, keywords: [], effectId: 'EFFECT_PROBLEM_DIAGNOSIS_DATA_STREAM', rulesText: '由「數據流斷裂」引發的系統失衡；影響效能，嚴重度 3–7（來源為隨機值，待使用者確認）。', tags: ['問題', '診斷', '效能'], status: 'draft', version: '2.0.0' },
-  { cardId: 'PROBLEM-ARTISAN-INTENT', chapterId: 'CH00', name: '診斷: 匠人意圖顯現', type: 'problem-situation', rarity: 'uncommon', element: 'dark', color: 'black', faction: 'JunAiKey 萬能代理', costCpu: 0, costDataThreads: 0, keywords: [], effectId: 'EFFECT_PROBLEM_DIAGNOSIS_ARTISAN_INTENT', rulesText: '由「匠人意圖顯現」引發的系統失衡；影響效能，嚴重度 3–7（來源為隨機值，待使用者確認）。', tags: ['問題', '診斷', '效能'], status: 'draft', version: '2.0.0' },
-  { cardId: 'SOLUTION-DATA-STREAM-BREAK', chapterId: 'CH00', name: '解決: 數據流斷裂', type: 'problem-resolution', rarity: 'rare', element: 'wood', color: 'green', faction: '萬能代理', costCpu: 0, costDataThreads: 0, keywords: [], effectId: 'EFFECT_SOLUTION_REPAIR_DATA_STREAM', rulesText: '以萬能符文與進化引擎修復；萬能代理執行，預期熵減為嚴重度 × 0.5。', tags: ['解決', '修復', '萬能符文', '進化引擎'], status: 'draft', version: '2.0.0' },
-  { cardId: 'SOLUTION-ARTISAN-INTENT', chapterId: 'CH00', name: '解決: 匠人意圖顯現', type: 'problem-resolution', rarity: 'rare', element: 'wood', color: 'green', faction: '萬能代理', costCpu: 0, costDataThreads: 0, keywords: [], effectId: 'EFFECT_SOLUTION_REPAIR_ARTISAN_INTENT', rulesText: '以萬能符文與進化引擎修復匠人意圖顯現之失衡；萬能代理執行，預期熵減為嚴重度 × 0.5。', tags: ['解決', '修復', '萬能符文', '進化引擎'], status: 'draft', version: '2.0.0' }
+  { cardId: 'PROBLEM-DATA-STREAM-BREAK', chapterId: 'CH00', name: '診斷: 數據流斷裂', type: 'problem-situation', rarity: 'uncommon', element: 'dark', color: 'black', faction: 'JunAiKey 萬能代理', costCpu: 0, costDataThreads: 0, keywords: [], effectId: 'EFFECT_PROBLEM_DIAGNOSIS_DATA_STREAM', rulesText: '由「數據流斷裂」引發的系統失衡；影響效能，嚴重度 5。', tags: ['問題', '診斷', '效能'], status: 'draft', version: '2.1.0' },
+  { cardId: 'PROBLEM-ARTISAN-INTENT', chapterId: 'CH00', name: '診斷: 匠人意圖顯現', type: 'problem-situation', rarity: 'uncommon', element: 'dark', color: 'black', faction: 'JunAiKey 萬能代理', costCpu: 0, costDataThreads: 0, keywords: [], effectId: 'EFFECT_PROBLEM_DIAGNOSIS_ARTISAN_INTENT', rulesText: '由「匠人意圖顯現」引發的系統失衡；影響效能，嚴重度 4。', tags: ['問題', '診斷', '效能'], status: 'draft', version: '2.1.0' },
+  { cardId: 'SOLUTION-DATA-STREAM-BREAK', chapterId: 'CH00', name: '解決: 數據流斷裂', type: 'problem-resolution', rarity: 'rare', element: 'wood', color: 'green', faction: '萬能代理', costCpu: 2, costDataThreads: 0, keywords: [], effectId: 'EFFECT_SOLUTION_REPAIR_DATA_STREAM', rulesText: '以萬能符文與進化引擎修復；萬能代理執行，預期熵減為嚴重度 × 0.5。', tags: ['解決', '修復', '萬能符文', '進化引擎'], status: 'draft', version: '2.1.0' },
+  { cardId: 'SOLUTION-ARTISAN-INTENT', chapterId: 'CH00', name: '解決: 匠人意圖顯現', type: 'problem-resolution', rarity: 'rare', element: 'wood', color: 'green', faction: '萬能代理', costCpu: 2, costDataThreads: 0, keywords: [], effectId: 'EFFECT_SOLUTION_REPAIR_ARTISAN_INTENT', rulesText: '以萬能符文與進化引擎修復匠人意圖顯現之失衡；萬能代理執行，預期熵減為嚴重度 × 0.5。', tags: ['解決', '修復', '萬能符文', '進化引擎'], status: 'draft', version: '2.1.0' },
+  { cardId: 'EVENT-ENTROPY-SURGE', chapterId: 'CH00', name: '熵增浪潮', type: 'event', rarity: 'uncommon', element: 'dark', color: 'black', faction: 'JunAiKey 萬能代理', costCpu: 0, costDataThreads: 0, keywords: [], effectId: 'EFFECT_EVENT_ENTROPY_SURGE', rulesText: '熵值驟升：全場單位防禦 -1 直到回合結束。', tags: ['事件', '熵增', '削弱'], status: 'draft', version: '2.1.0' },
+  { cardId: 'EVENT-MEMORY-LEAK', chapterId: 'CH00', name: '記憶滲漏', type: 'event', rarity: 'uncommon', element: 'spirit', color: 'prismatic', faction: 'JunAiKey 萬能代理', costCpu: 0, costDataThreads: 0, keywords: [], effectId: 'EFFECT_EVENT_MEMORY_LEAK', rulesText: '記憶滲漏：雙方各棄 1 張手牌。', tags: ['事件', '記憶', '棄牌'], status: 'draft', version: '2.1.0' },
+  { cardId: 'EVENT-SIGNAL-JAM', chapterId: 'CH00', name: '訊號干擾', type: 'event', rarity: 'common', element: 'thunder', color: 'red', faction: 'JunAiKey 萬能代理', costCpu: 0, costDataThreads: 0, keywords: [], effectId: 'EFFECT_EVENT_SIGNAL_JAM', rulesText: '訊號干擾：直到下回合開始，所有單位失去速攻。', tags: ['事件', '干擾', '速攻'], status: 'draft', version: '2.1.0' },
+  { cardId: 'EVENT-TRUST-FRACTURE', chapterId: 'CH00', name: '信任裂縫', type: 'event', rarity: 'uncommon', element: 'dark', color: 'black', faction: 'JunAiKey 萬能代理', costCpu: 0, costDataThreads: 0, keywords: [], effectId: 'EFFECT_EVENT_TRUST_FRACTURE', rulesText: '信任裂縫：雙方 JunAiKey 忠誠度各 -1。', tags: ['事件', '信任', '忠誠度'], status: 'draft', version: '2.1.0' },
+  { cardId: 'EVENT-GOLDEN-LEDGER', chapterId: 'CH00', name: '黃金帳本顯現', type: 'event', rarity: 'rare', element: 'gold', color: 'golden', faction: 'JunAiKey 萬能代理', costCpu: 0, costDataThreads: 0, keywords: [], effectId: 'EFFECT_EVENT_GOLDEN_LEDGER', rulesText: '黃金帳本顯現：雙方各抽 1 張牌；雙方主將各失去 2 點生命。', tags: ['事件', '帳本', '抽牌'], status: 'draft', version: '2.1.0' },
+  { cardId: 'EVENT-TIME-DRIFT', chapterId: 'CH00', name: '時間漂移', type: 'event', rarity: 'uncommon', element: 'time', color: 'blue', faction: 'JunAiKey 萬能代理', costCpu: 0, costDataThreads: 0, keywords: [], effectId: 'EFFECT_EVENT_TIME_DRIFT', rulesText: '時間漂移：回合玩家本回合運算點上限 -1（最低 1）。', tags: ['事件', '時間', '能量'], status: 'draft', version: '2.1.0' },
+  { cardId: 'EVENT-EARTH-TREMOR', chapterId: 'CH00', name: '地脈震盪', type: 'event', rarity: 'common', element: 'earth', color: 'red', faction: 'JunAiKey 萬能代理', costCpu: 0, costDataThreads: 0, keywords: [], effectId: 'EFFECT_EVENT_EARTH_TREMOR', rulesText: '地脈震盪：全場單位各受到 1 點傷害。', tags: ['事件', '地脈', '傷害'], status: 'draft', version: '2.1.0' },
+  { cardId: 'EVENT-SPIRIT-RESONANCE', chapterId: 'CH00', name: '靈感共鳴', type: 'event', rarity: 'rare', element: 'spirit', color: 'prismatic', faction: 'JunAiKey 萬能代理', costCpu: 0, costDataThreads: 0, keywords: [], effectId: 'EFFECT_EVENT_SPIRIT_RESONANCE', rulesText: '靈感共鳴：雙方主將各回復 3 點生命；回合玩家抽 1 張牌。', tags: ['事件', '靈感', '回復'], status: 'draft', version: '2.1.0' }
 ];
 
 const heraldCards = [
@@ -339,9 +347,9 @@ console.log('📦 牌套卡數測試');
 console.log('───────────────────────────────────────');
 
 test('Test 1: DC01 牌套共 15 張', dc01Cards.length === 15);
-test('Test 2: JunAiKey 舊牌套共 7 張', junaikeyLegacyCards.length === 7);
+test('Test 2: JunAiKey 舊牌套共 15 張', junaikeyLegacyCards.length === 15);
 test('Test 3: 信使牌套共 5 張', heraldCards.length === 5);
-test('Test 4: 三套合計共 27 張', allCards.length === 27);
+test('Test 4: 三套合計共 35 張', allCards.length === 35);
 
 // Test 2: 每張卡驗證通過
 console.log('\n📏 每張卡驗證測試');
@@ -356,17 +364,17 @@ if (invalidCards.length > 0) {
   );
 }
 test('Test 5: DC01 15 張全部驗證通過', dc01Cards.every((c) => validateFace({ soulId: mockUUID, ...c }).valid));
-test('Test 6: 舊牌套 7 張全部驗證通過', junaikeyLegacyCards.every((c) => validateFace({ soulId: mockUUID, ...c }).valid));
+test('Test 6: 舊牌套 15 張全部驗證通過', junaikeyLegacyCards.every((c) => validateFace({ soulId: mockUUID, ...c }).valid));
 test('Test 7: 信使牌套 5 張全部驗證通過', heraldCards.every((c) => validateFace({ soulId: mockUUID, ...c }).valid));
-test('Test 8: 三套合計 27 張全部驗證通過', invalidCards.length === 0);
+test('Test 8: 三套合計 35 張全部驗證通過', invalidCards.length === 0);
 
 // Test 3: 卡號唯一、effectId 格式、planeswalker 不存在
 console.log('\n🔑 識別與對照測試');
 console.log('───────────────────────────────────────');
 
 test(
-  'Test 9: 27 張卡號全部唯一',
-  new Set(allCards.map((c) => c.cardId)).size === 27
+  'Test 9: 35 張卡號全部唯一',
+  new Set(allCards.map((c) => c.cardId)).size === 35
 );
 test(
   'Test 10: 每張卡都有 effectId 且格式為 EFFECT_ 開頭',
@@ -418,15 +426,30 @@ test(
     findCard('DC01-007').element === 'fire'
 );
 test(
-  'Test 18: 阿波羅生命 2 為原始數據、攻擊 1 為預設補值',
-  findCard('DC01-003').hp === 2 && findCard('DC01-003').atk === 1
+  'Test 18: 阿波羅定版 3/2：生命 2 為原始數據、攻擊 3 為本書定版（強度值 6.5、估算費用 4）',
+  findCard('DC01-003').hp === 2 &&
+    findCard('DC01-003').atk === 3 &&
+    Math.abs(calculatePowerBudget(findCard('DC01-003')) - 6.5) < 0.001 &&
+    estimateCost(findCard('DC01-003')) === 4
 );
 test(
-  'Test 19: 雅典娜與阿瑞斯攻防 1/1 為預設補值（原始檔案未載）',
-  findCard('DC01-002').atk === 1 &&
-    findCard('DC01-002').hp === 1 &&
-    findCard('DC01-004').atk === 1 &&
-    findCard('DC01-004').hp === 1
+  'Test 19: 雅典娜定版 2/6、阿瑞斯定版 5/4（強度值 8.6／9.7、估算費用皆 5）',
+  findCard('DC01-002').atk === 2 &&
+    findCard('DC01-002').hp === 6 &&
+    Math.abs(calculatePowerBudget(findCard('DC01-002')) - 8.6) < 0.001 &&
+    estimateCost(findCard('DC01-002')) === 5 &&
+    findCard('DC01-004').atk === 5 &&
+    findCard('DC01-004').hp === 4 &&
+    Math.abs(calculatePowerBudget(findCard('DC01-004')) - 9.7) < 0.001 &&
+    estimateCost(findCard('DC01-004')) === 5
+);
+test(
+  'Test 19b: 信差學徒定版 2/2（強度值 4、估算費用 2＋檢索溢價 1＝實際 3 費）',
+  findCard('DC01-009').atk === 2 &&
+    findCard('DC01-009').hp === 2 &&
+    Math.abs(calculatePowerBudget(findCard('DC01-009')) - 4) < 0.001 &&
+    estimateCost(findCard('DC01-009')) === 2 &&
+    findCard('DC01-009').costCpu === 3
 );
 test(
   'Test 20: 裝備已併入神器（DC01-021/022 為 artifact）',
@@ -468,7 +491,7 @@ test(
   findCard('OMNICARD-001').cardId === 'OMNICARD-001'
 );
 test(
-  'Test 26: 事件卡為 event / common / wind、費用 0 為預設補值',
+  'Test 26: 事件卡為 event / common / wind、費用 0 為本書定版（共用牌庫翻開不付費）',
   findCard('EVENT-DATA-STREAM-BREAK').type === 'event' &&
     findCard('EVENT-DATA-STREAM-BREAK').rarity === 'common' &&
     findCard('EVENT-DATA-STREAM-BREAK').element === 'wind' &&
@@ -483,16 +506,20 @@ test(
     findCard('PROBLEM-ARTISAN-INTENT').type === 'problem-situation'
 );
 test(
-  'Test 28: 解決卡為 problem-resolution / rare / wood，標籤含萬能符文與進化引擎',
+  'Test 28: 解決卡為 problem-resolution / rare / wood、費用 2（本書定版），標籤含萬能符文與進化引擎',
   findCard('SOLUTION-DATA-STREAM-BREAK').type === 'problem-resolution' &&
     findCard('SOLUTION-DATA-STREAM-BREAK').rarity === 'rare' &&
     findCard('SOLUTION-DATA-STREAM-BREAK').element === 'wood' &&
+    findCard('SOLUTION-DATA-STREAM-BREAK').costCpu === 2 &&
+    findCard('SOLUTION-ARTISAN-INTENT').costCpu === 2 &&
     findCard('SOLUTION-DATA-STREAM-BREAK').tags.includes('萬能符文') &&
     findCard('SOLUTION-DATA-STREAM-BREAK').tags.includes('進化引擎')
 );
 test(
-  'Test 29: 問題卡規則文字記載嚴重度 3–7 為隨機值',
-  findCard('PROBLEM-DATA-STREAM-BREAK').rulesText.includes('嚴重度 3–7')
+  'Test 29: 問題卡嚴重度已定版為固定值（數據流斷裂 5、匠人意圖顯現 4）',
+  findCard('PROBLEM-DATA-STREAM-BREAK').rulesText.includes('嚴重度 5') &&
+    findCard('PROBLEM-ARTISAN-INTENT').rulesText.includes('嚴重度 4') &&
+    !findCard('PROBLEM-DATA-STREAM-BREAK').rulesText.includes('3–7')
 );
 
 // Test 6: 信使牌套
@@ -500,7 +527,7 @@ console.log('\n📯 信使牌套測試');
 console.log('───────────────────────────────────────');
 
 test(
-  'Test 30: 信使 5 張皆為 unit / mythic，陣營皆為奧林帕斯（補值）',
+  'Test 30: 信使 5 張皆為 unit / mythic，陣營皆為奧林帕斯（本書定版）',
   heraldCards.every(
     (c) => c.type === 'unit' && c.rarity === 'mythic' && c.faction === '奧林帕斯'
   )
@@ -619,10 +646,13 @@ test(
   )
 );
 test(
-  'Test 47: 三個牌套 TS 檔皆標註 ⚠️ 預設補值',
-  dc01Source.includes('⚠️ 預設補值') &&
-    legacySource.includes('⚠️ 預設補值') &&
-    heraldSource.includes('補值')
+  'Test 47: 三個牌套 TS 檔皆已定版（寫明「本書定版」，且無殘留待確認標註）',
+  dc01Source.includes('本書定版') &&
+    legacySource.includes('本書定版') &&
+    heraldSource.includes('本書定版') &&
+    !/⚠️ 預設補值[，清單]/.test(dc01Source) &&
+    !/⚠️ 預設補值[，清單]/.test(legacySource) &&
+    !/⚠️ 預設補值[，清單]/.test(heraldSource)
 );
 
 // Test 48-50: 陷阱與環境新類型（2026-12-11 新增）
@@ -659,11 +689,68 @@ test(
     findCard('DC01-051').loyalty === undefined
 );
 
+// Test 51-55: v2.1.0 定版新增（2026-12-11）
+console.log('\n📜 v2.1.0 定版新增測試');
+console.log('───────────────────────────────────────');
+
+test(
+  'Test 51: 事件卡共 10 張（既有 2 張＋新增 8 張），皆為 event、費用皆 0',
+  allCards.filter((c) => c.type === 'event').length === 10 &&
+    allCards
+      .filter((c) => c.type === 'event')
+      .every((c) => c.costCpu === 0 && c.chapterId === 'CH00')
+);
+test(
+  'Test 52: 8 張新事件卡皆有 effectId 且格式為 EFFECT_ 開頭、規則文字 120 字內',
+  [
+    'EVENT-ENTROPY-SURGE',
+    'EVENT-MEMORY-LEAK',
+    'EVENT-SIGNAL-JAM',
+    'EVENT-TRUST-FRACTURE',
+    'EVENT-GOLDEN-LEDGER',
+    'EVENT-TIME-DRIFT',
+    'EVENT-EARTH-TREMOR',
+    'EVENT-SPIRIT-RESONANCE'
+  ].every(
+    (id) =>
+      /^EFFECT_[A-Z0-9_]+$/.test(findCard(id).effectId || '') &&
+      findCard(id).rulesText.length <= 120
+  )
+);
+test(
+  'Test 53: 新事件卡元素對照（熵增浪潮 dark、記憶滲漏 spirit、黃金帳本 gold、地脈震盪 earth、時間漂移 time）',
+  findCard('EVENT-ENTROPY-SURGE').element === 'dark' &&
+    findCard('EVENT-MEMORY-LEAK').element === 'spirit' &&
+    findCard('EVENT-GOLDEN-LEDGER').element === 'gold' &&
+    findCard('EVENT-EARTH-TREMOR').element === 'earth' &&
+    findCard('EVENT-TIME-DRIFT').element === 'time'
+);
+test(
+  'Test 54: 三個牌套 TS 檔皆包含 8 張新事件卡的 cardId',
+  [
+    'EVENT-ENTROPY-SURGE',
+    'EVENT-MEMORY-LEAK',
+    'EVENT-SIGNAL-JAM',
+    'EVENT-TRUST-FRACTURE',
+    'EVENT-GOLDEN-LEDGER',
+    'EVENT-TIME-DRIFT',
+    'EVENT-EARTH-TREMOR',
+    'EVENT-SPIRIT-RESONANCE'
+  ].every((id) => legacySource.includes("cardId: '" + id + "'"))
+);
+test(
+  'Test 55: 問題卡費用 0 維持（由事件生成不付費），解決卡費用 2（本書定版）',
+  findCard('PROBLEM-DATA-STREAM-BREAK').costCpu === 0 &&
+    findCard('PROBLEM-ARTISAN-INTENT').costCpu === 0 &&
+    findCard('SOLUTION-DATA-STREAM-BREAK').costCpu === 2 &&
+    findCard('SOLUTION-ARTISAN-INTENT').costCpu === 2
+);
+
 console.log('\n═══════════════════════════════════');
 console.log(`結果：${passed} 通過，${failed} 失敗`);
 
 if (failed === 0) {
-  console.log('\n✅ 所有測試通過！三套牌套遷移完成，共 27 張卡。\n');
+  console.log('\n✅ 所有測試通過！三套牌套遷移完成，共 35 張卡。\n');
 }
 
 process.exit(failed > 0 ? 1 : 0);

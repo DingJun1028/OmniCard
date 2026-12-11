@@ -20,8 +20,8 @@
  *   ElementColor 🌪 → wind。triggerCondition、detectedBy、relatedModule
  *   寫入 rulesText（v2 無對應欄位）；purpose 寫入 subtitle。
  * - 問題卡：C 系 PROBLEM → problem-situation；UNCOMMON → uncommon；
- *   ⚫ → dark。severity 為運行時隨機 3–7，v2 無 severity 欄位，
- *   數值區間寫入 rulesText；impact PERFORMANCE 寫入 tags。
+ *   ⚫ → dark。severity 原為運行時隨機 3–7，v2 無 severity 欄位；本書定版改為固定值
+ *   寫入 rulesText（數據流斷裂 5、匠人意圖顯現 4）；impact PERFORMANCE 寫入 tags。
  * - 解決卡：C 系 SOLUTION → problem-resolution；RARE → rare；
  *   🟢 → wood。requiredResources 寫入 tags；executingAgents ['萬能代理']
  *   寫入 faction；entropyReduction = severity × 0.5 寫入 rulesText。
@@ -29,15 +29,25 @@
  * - AITableIntegration.test.tsx 的 mock 是上述事件／問題／解決卡的固定值版本，
  *   不單獨遷移。
  *
- * ⚠️ 預設補值清單（待使用者確認，絕非原始數據）：
- * - 測試卡：單位卡必填攻防，原始檔案未載，補 1/1；faction 原始檔案未載，
- *   補「JunAiKey 萬能代理」。
- * - 全部事件／問題／解決卡：原始檔案無費用，costCpu 補 0；框色原始檔案
- *   僅有元素 emoji，無框色，事件補 blue、問題補 black、解決補 green；
- *   faction 原始檔案未載，事件／問題補「JunAiKey 萬能代理」，
- *   解決卡用 executingAgents 來源值「萬能代理」。
+ * ■ 定版清單（2026-12-11，本書定版；原「⚠️ 預設補值」已全數裁決）：
+ * - 測試卡：攻防 1/1 維持（強度值 2，估算費用 1＝實際 1 費；測試卡不須拉高體質）；
+ *   faction「JunAiKey 萬能代理」定版。
+ * - 事件卡：費用 0 維持——事件卡由共用事件牌庫翻開結算，不經手牌支付費用，
+ *   0 費為機制正確值，非欠費；框色事件 blue、問題 black、解決 green 定版；
+ *   faction 事件／問題「JunAiKey 萬能代理」定版，解決卡用 executingAgents
+ *   來源值「萬能代理」。
+ * - 問題卡：費用 0 維持——問題卡由事件生成置場，不經手牌支付費用；
+ *   嚴重度改為固定值，不再隨機：數據流斷裂 5、匠人意圖顯現 4
+ *   （原運行時隨機 3–7，取其中位數附近按事件衝擊定版）。
+ * - 解決卡：費用 0 → 2（本書定版）。解決卡須從手牌打出，且萬能對局中解問題
+ *   另獎勵抽 1 張牌；0 費免費解題＋抽牌過強，2 費為合理定價。
  * - 測試卡 genesisCost：建立時為 1，demo 流程隨後將其改為 2；
  *   本檔取建立時的 1 為費用。
+ * - 新增事件卡（2026-12-11，本書定版）：共用事件牌庫補齊 10 張所需之 8 張
+ *   新事件卡（EVENT-ENTROPY-SURGE、EVENT-MEMORY-LEAK、EVENT-SIGNAL-JAM、
+ *   EVENT-TRUST-FRACTURE、EVENT-GOLDEN-LEDGER、EVENT-TIME-DRIFT、
+ *   EVENT-EARTH-TREMOR、EVENT-SPIRIT-RESONANCE），皆為事件機制 0 費；
+ *   其配對問題卡／解決卡待設計（見 docs/GAME-MODES.md 第三節）。
  *
  * 無法遷移（列入清單，不在本檔）：
  * - A 系 src/tcg/types/card.ts 的 CardType：Domain、Genesis、vanguard
@@ -64,7 +74,7 @@ import type { OmniCardFace } from '../omni-card-face';
 // flavorText「用於演示終始矩陣整合。」；keywords ['Test', 'Demo']
 // ────────────────────────────────────────
 
-/** ⚠️ 預設補值，待使用者確認：攻防原始檔案未載，補 1/1；faction 原始檔案未載，補「JunAiKey 萬能代理」。 */
+/** 本書定版（2026-12-11）：攻防 1/1 維持，強度值 2、估算費用 1＝實際 1 費；faction「JunAiKey 萬能代理」定版。 */
 export const legacyTestOmniCard = createOmniCardFace({
   cardId: 'OMNICARD-001',
   chapterId: 'CH00',
@@ -95,7 +105,7 @@ export const legacyTestOmniCard = createOmniCardFace({
 // relatedModule 萬能同步矩陣；purpose「保障數據管道完整性」
 // ────────────────────────────────────────
 
-/** ⚠️ 預設補值，待使用者確認：原始檔案無費用，costCpu 補 0；框色 blue、faction「JunAiKey 萬能代理」為補值。 */
+/** 本書定版（2026-12-11）：費用 0 維持——事件卡由共用事件牌庫翻開結算，不經手牌支付費用；框色 blue、faction「JunAiKey 萬能代理」定版。 */
 export const legacyEventDataStreamBreak = createOmniCardFace({
   cardId: 'EVENT-DATA-STREAM-BREAK',
   chapterId: 'CH00',
@@ -123,7 +133,7 @@ export const legacyEventDataStreamBreak = createOmniCardFace({
 // relatedModule 萬能接口協議；purpose「捕獲創世者意圖」
 // ────────────────────────────────────────
 
-/** ⚠️ 預設補值，待使用者確認：原始檔案無費用，costCpu 補 0；框色 blue、faction「JunAiKey 萬能代理」為補值。 */
+/** 本書定版（2026-12-11）：費用 0 維持——事件卡由共用事件牌庫翻開結算，不經手牌支付費用；框色 blue、faction「JunAiKey 萬能代理」定版。 */
 export const legacyEventArtisanIntent = createOmniCardFace({
   cardId: 'EVENT-ARTISAN-INTENT',
   chapterId: 'CH00',
@@ -151,7 +161,7 @@ export const legacyEventArtisanIntent = createOmniCardFace({
 // impact PERFORMANCE；causeAnalysis「監控系統檢測到...」
 // ────────────────────────────────────────
 
-/** ⚠️ 預設補值，待使用者確認：原始檔案無費用，costCpu 補 0；框色 black、faction「JunAiKey 萬能代理」為補值。severity 為運行時隨機值，v2 無此欄位，區間寫入規則文字。 */
+/** 本書定版（2026-12-11）：費用 0 維持——問題卡由事件生成置場，不經手牌支付費用；框色 black、faction「JunAiKey 萬能代理」定版。severity 改為固定值寫入規則文字（數據流斷裂 5、匠人意圖顯現 4），不再隨機。 */
 export const legacyProblemDataStreamBreak = createOmniCardFace({
   cardId: 'PROBLEM-DATA-STREAM-BREAK',
   chapterId: 'CH00',
@@ -165,10 +175,10 @@ export const legacyProblemDataStreamBreak = createOmniCardFace({
   costDataThreads: 0,
   keywords: [],
   effectId: 'EFFECT_PROBLEM_DIAGNOSIS_DATA_STREAM',
-  rulesText: '由「數據流斷裂」引發的系統失衡；影響效能，嚴重度 3–7（來源為隨機值，待使用者確認）。',
+  rulesText: '由「數據流斷裂」引發的系統失衡；影響效能，嚴重度 5。',
   tags: ['問題', '診斷', '效能'],
   status: 'draft',
-  version: '2.0.0'
+  version: '2.1.0'
 });
 
 // ────────────────────────────────────────
@@ -177,7 +187,7 @@ export const legacyProblemDataStreamBreak = createOmniCardFace({
 // severity 隨機 3–7；impact PERFORMANCE
 // ────────────────────────────────────────
 
-/** ⚠️ 預設補值，待使用者確認：原始檔案無費用，costCpu 補 0；框色 black、faction「JunAiKey 萬能代理」為補值。severity 為運行時隨機值，v2 無此欄位，區間寫入規則文字。 */
+/** 本書定版（2026-12-11）：費用 0 維持——問題卡由事件生成置場，不經手牌支付費用；框色 black、faction「JunAiKey 萬能代理」定版。severity 改為固定值寫入規則文字（數據流斷裂 5、匠人意圖顯現 4），不再隨機。 */
 export const legacyProblemArtisanIntent = createOmniCardFace({
   cardId: 'PROBLEM-ARTISAN-INTENT',
   chapterId: 'CH00',
@@ -191,10 +201,10 @@ export const legacyProblemArtisanIntent = createOmniCardFace({
   costDataThreads: 0,
   keywords: [],
   effectId: 'EFFECT_PROBLEM_DIAGNOSIS_ARTISAN_INTENT',
-  rulesText: '由「匠人意圖顯現」引發的系統失衡；影響效能，嚴重度 3–7（來源為隨機值，待使用者確認）。',
+  rulesText: '由「匠人意圖顯現」引發的系統失衡；影響效能，嚴重度 4。',
   tags: ['問題', '診斷', '效能'],
   status: 'draft',
-  version: '2.0.0'
+  version: '2.1.0'
 });
 
 // ────────────────────────────────────────
@@ -204,7 +214,7 @@ export const legacyProblemArtisanIntent = createOmniCardFace({
 // entropyReduction = severity × 0.5
 // ────────────────────────────────────────
 
-/** ⚠️ 預設補值，待使用者確認：原始檔案無費用，costCpu 補 0；框色 green 為補值。faction「萬能代理」取自 executingAgents。 */
+/** 本書定版（2026-12-11）：費用 0 → 2——解決卡須從手牌打出，且解問題另獎勵抽 1 張牌，0 費過強；框色 green 定版。faction「萬能代理」取自 executingAgents。 */
 export const legacySolutionDataStreamBreak = createOmniCardFace({
   cardId: 'SOLUTION-DATA-STREAM-BREAK',
   chapterId: 'CH00',
@@ -214,14 +224,14 @@ export const legacySolutionDataStreamBreak = createOmniCardFace({
   element: 'wood',
   color: 'green',
   faction: '萬能代理',
-  costCpu: 0,
+  costCpu: 2,
   costDataThreads: 0,
   keywords: [],
   effectId: 'EFFECT_SOLUTION_REPAIR_DATA_STREAM',
   rulesText: '以萬能符文與進化引擎修復；萬能代理執行，預期熵減為嚴重度 × 0.5。',
   tags: ['解決', '修復', '萬能符文', '進化引擎'],
   status: 'draft',
-  version: '2.0.0'
+  version: '2.1.0'
 });
 
 // ────────────────────────────────────────
@@ -231,7 +241,7 @@ export const legacySolutionDataStreamBreak = createOmniCardFace({
 // entropyReduction = severity × 0.5
 // ────────────────────────────────────────
 
-/** ⚠️ 預設補值，待使用者確認：原始檔案無費用，costCpu 補 0；框色 green 為補值。faction「萬能代理」取自 executingAgents。 */
+/** 本書定版（2026-12-11）：費用 0 → 2——解決卡須從手牌打出，且解問題另獎勵抽 1 張牌，0 費過強；框色 green 定版。faction「萬能代理」取自 executingAgents。 */
 export const legacySolutionArtisanIntent = createOmniCardFace({
   cardId: 'SOLUTION-ARTISAN-INTENT',
   chapterId: 'CH00',
@@ -241,14 +251,181 @@ export const legacySolutionArtisanIntent = createOmniCardFace({
   element: 'wood',
   color: 'green',
   faction: '萬能代理',
-  costCpu: 0,
+  costCpu: 2,
   costDataThreads: 0,
   keywords: [],
   effectId: 'EFFECT_SOLUTION_REPAIR_ARTISAN_INTENT',
   rulesText: '以萬能符文與進化引擎修復匠人意圖顯現之失衡；萬能代理執行，預期熵減為嚴重度 × 0.5。',
   tags: ['解決', '修復', '萬能符文', '進化引擎'],
   status: 'draft',
-  version: '2.0.0'
+  version: '2.1.0'
+});
+
+
+// ────────────────────────────────────────
+// 新增事件卡（2026-12-11，本書定版）：共用事件牌庫補齊 10 張
+// 皆為 event / CH00 / JunAiKey 萬能代理 / 費用 0（共用牌庫翻開結算，不支付費用）。
+// 配對問題卡／解決卡待設計（見 docs/GAME-MODES.md 第三節事件牌庫名單）。
+// ────────────────────────────────────────
+
+/** 本書定版：熵增浪潮，dark／black；全場削弱事件。 */
+export const legacyEventEntropySurge = createOmniCardFace({
+  cardId: 'EVENT-ENTROPY-SURGE',
+  chapterId: 'CH00',
+  name: '熵增浪潮',
+  type: 'event',
+  rarity: 'uncommon',
+  element: 'dark',
+  color: 'black',
+  faction: 'JunAiKey 萬能代理',
+  costCpu: 0,
+  costDataThreads: 0,
+  keywords: [],
+  effectId: 'EFFECT_EVENT_ENTROPY_SURGE',
+  rulesText: '熵值驟升：全場單位防禦 -1 直到回合結束。',
+  tags: ['事件', '熵增', '削弱'],
+  status: 'draft',
+  version: '2.1.0'
+});
+
+/** 本書定版：記憶滲漏，spirit／prismatic；雙方棄牌事件。 */
+export const legacyEventMemoryLeak = createOmniCardFace({
+  cardId: 'EVENT-MEMORY-LEAK',
+  chapterId: 'CH00',
+  name: '記憶滲漏',
+  type: 'event',
+  rarity: 'uncommon',
+  element: 'spirit',
+  color: 'prismatic',
+  faction: 'JunAiKey 萬能代理',
+  costCpu: 0,
+  costDataThreads: 0,
+  keywords: [],
+  effectId: 'EFFECT_EVENT_MEMORY_LEAK',
+  rulesText: '記憶滲漏：雙方各棄 1 張手牌。',
+  tags: ['事件', '記憶', '棄牌'],
+  status: 'draft',
+  version: '2.1.0'
+});
+
+/** 本書定版：訊號干擾，thunder／red；速攻封鎖事件。 */
+export const legacyEventSignalJam = createOmniCardFace({
+  cardId: 'EVENT-SIGNAL-JAM',
+  chapterId: 'CH00',
+  name: '訊號干擾',
+  type: 'event',
+  rarity: 'common',
+  element: 'thunder',
+  color: 'red',
+  faction: 'JunAiKey 萬能代理',
+  costCpu: 0,
+  costDataThreads: 0,
+  keywords: [],
+  effectId: 'EFFECT_EVENT_SIGNAL_JAM',
+  rulesText: '訊號干擾：直到下回合開始，所有單位失去速攻。',
+  tags: ['事件', '干擾', '速攻'],
+  status: 'draft',
+  version: '2.1.0'
+});
+
+/** 本書定版：信任裂縫，dark／black；忠誠度削弱事件。 */
+export const legacyEventTrustFracture = createOmniCardFace({
+  cardId: 'EVENT-TRUST-FRACTURE',
+  chapterId: 'CH00',
+  name: '信任裂縫',
+  type: 'event',
+  rarity: 'uncommon',
+  element: 'dark',
+  color: 'black',
+  faction: 'JunAiKey 萬能代理',
+  costCpu: 0,
+  costDataThreads: 0,
+  keywords: [],
+  effectId: 'EFFECT_EVENT_TRUST_FRACTURE',
+  rulesText: '信任裂縫：雙方 JunAiKey 忠誠度各 -1。',
+  tags: ['事件', '信任', '忠誠度'],
+  status: 'draft',
+  version: '2.1.0'
+});
+
+/** 本書定版：黃金帳本顯現，gold／golden；抽牌兼失衡事件。 */
+export const legacyEventGoldenLedger = createOmniCardFace({
+  cardId: 'EVENT-GOLDEN-LEDGER',
+  chapterId: 'CH00',
+  name: '黃金帳本顯現',
+  type: 'event',
+  rarity: 'rare',
+  element: 'gold',
+  color: 'golden',
+  faction: 'JunAiKey 萬能代理',
+  costCpu: 0,
+  costDataThreads: 0,
+  keywords: [],
+  effectId: 'EFFECT_EVENT_GOLDEN_LEDGER',
+  rulesText: '黃金帳本顯現：雙方各抽 1 張牌；雙方主將各失去 2 點生命。',
+  tags: ['事件', '帳本', '抽牌'],
+  status: 'draft',
+  version: '2.1.0'
+});
+
+/** 本書定版：時間漂移，time／blue；能量壓縮事件。 */
+export const legacyEventTimeDrift = createOmniCardFace({
+  cardId: 'EVENT-TIME-DRIFT',
+  chapterId: 'CH00',
+  name: '時間漂移',
+  type: 'event',
+  rarity: 'uncommon',
+  element: 'time',
+  color: 'blue',
+  faction: 'JunAiKey 萬能代理',
+  costCpu: 0,
+  costDataThreads: 0,
+  keywords: [],
+  effectId: 'EFFECT_EVENT_TIME_DRIFT',
+  rulesText: '時間漂移：回合玩家本回合運算點上限 -1（最低 1）。',
+  tags: ['事件', '時間', '能量'],
+  status: 'draft',
+  version: '2.1.0'
+});
+
+/** 本書定版：地脈震盪，earth／red；全場傷害事件。 */
+export const legacyEventEarthTremor = createOmniCardFace({
+  cardId: 'EVENT-EARTH-TREMOR',
+  chapterId: 'CH00',
+  name: '地脈震盪',
+  type: 'event',
+  rarity: 'common',
+  element: 'earth',
+  color: 'red',
+  faction: 'JunAiKey 萬能代理',
+  costCpu: 0,
+  costDataThreads: 0,
+  keywords: [],
+  effectId: 'EFFECT_EVENT_EARTH_TREMOR',
+  rulesText: '地脈震盪：全場單位各受到 1 點傷害。',
+  tags: ['事件', '地脈', '傷害'],
+  status: 'draft',
+  version: '2.1.0'
+});
+
+/** 本書定版：靈感共鳴，spirit／prismatic；回復兼補牌事件。 */
+export const legacyEventSpiritResonance = createOmniCardFace({
+  cardId: 'EVENT-SPIRIT-RESONANCE',
+  chapterId: 'CH00',
+  name: '靈感共鳴',
+  type: 'event',
+  rarity: 'rare',
+  element: 'spirit',
+  color: 'prismatic',
+  faction: 'JunAiKey 萬能代理',
+  costCpu: 0,
+  costDataThreads: 0,
+  keywords: [],
+  effectId: 'EFFECT_EVENT_SPIRIT_RESONANCE',
+  rulesText: '靈感共鳴：雙方主將各回復 3 點生命；回合玩家抽 1 張牌。',
+  tags: ['事件', '靈感', '回復'],
+  status: 'draft',
+  version: '2.1.0'
 });
 
 // ────────────────────────────────────────
@@ -262,7 +439,15 @@ export const junaikeyLegacyCards: OmniCardFace[] = [
   legacyProblemDataStreamBreak,
   legacyProblemArtisanIntent,
   legacySolutionDataStreamBreak,
-  legacySolutionArtisanIntent
+  legacySolutionArtisanIntent,
+  legacyEventEntropySurge,
+  legacyEventMemoryLeak,
+  legacyEventSignalJam,
+  legacyEventTrustFracture,
+  legacyEventGoldenLedger,
+  legacyEventTimeDrift,
+  legacyEventEarthTremor,
+  legacyEventSpiritResonance
 ];
 
 console.log(`✅ JunAiKey 舊牌套已載入：${junaikeyLegacyCards.length} 張`);
