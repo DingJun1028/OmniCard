@@ -10,7 +10,8 @@
  *
  * 轉換方式：
  * - 類型：單位 Unit → unit；裝備 Equip → artifact（v2 裝備併入神器）；
- *   法術 Spell → spell；陷阱 Trap、環境 Field 尚無 v2 對照決議，不遷移（見下方）。
+ *   法術 Spell → spell；陷阱 Trap → trap；環境 Field → environment
+ *   （2026-12-11 新增類型，見規格書「類型 type，13 種」）。
  * - 稀有度：SSR → mythic（規格書顯示對照）；R → rare；SR → epic；
  *   UR → mythic（異畫，規格書顯示對照）。
  * - 費用：單一數字費用 → costCpu 該數字，costDataThreads 0。
@@ -26,12 +27,12 @@
  * - DC01-008 / DC01-009：攻防、元素原始檔案未載，補 1/1、元素 wind。
  * - DC01-021 / DC01-022 / DC01-031 / DC01-032：元素、框色原始檔案未載，
  *   按名稱／效果推斷補值，各卡有註。
+ * - DC01-041 零度封閉網：費用 2、稀有度 R 為原始數據；元素、框色、
+ *   關鍵字、觸發時機原始檔案未載，按陷阱語義補值。
+ * - DC01-051 新亞歷山大特區：費用 2、稀有度 R 為原始數據；元素、框色、
+ *   觸發時機原始檔案未載，按環境語義補值。
  *
  * 無法遷移（列入清單，不在本檔）：
- * - DC01-041 零度封閉網：代碼阻斷（陷阱 Trap，2 費，R）：v2 無陷阱類型，
- *   未決議對照，暫不遷移。
- * - DC01-051 新亞歷山大特區·雨夜石階（環境 Field，2 費，R）：v2 無環境類型，
- *   未決議對照（enchantment 或 land 皆未定），暫不遷移。
  * - DC01 圖鑑其餘編號（DC01-011～020、023～030、033～040、042～050、
  *   052～060）：上傳檔案僅列編號區間，無卡名、類型、費用等欄位，無法遷移。
  *
@@ -412,6 +413,64 @@ export const dc01OverclockSignal = createOmniCardFace({
 });
 
 // ────────────────────────────────────────
+// DC01-041 零度封閉網
+// 原始：陷阱 Trap / R / 2 費 /「代碼阻斷」
+// 陷阱語義：蓋放的隱藏卡，由對手行動觸發；觸發後揭示並結算效果。
+// 陷阱卡無攻 / 防 / 忠誠度。
+// ────────────────────────────────────────
+
+/** ⚠️ 預設補值，待使用者確認：元素 space、框色 blue、關鍵字 shroud、trigger attack 按陷阱語義補值；費用 2、稀有度 rare 為原始數據。 */
+export const dc01ZeroSeal = createOmniCardFace({
+  cardId: 'DC01-041',
+  chapterId: 'CH01',
+  name: '零度封閉網',
+  type: 'trap',
+  rarity: 'rare',
+  element: 'space',
+  color: 'blue',
+  faction: '奧林帕斯',
+  costCpu: 2,
+  costDataThreads: 0,
+  keywords: ['shroud'],
+  trigger: 'attack',
+  effectId: 'EFFECT_DC01_041_ZERO_SEAL',
+  rulesText: '對手攻擊時觸發：凍結攻擊單位 1 回合。',
+  tags: ['陷阱', '凍結'],
+  status: 'draft',
+  version: '2.0.0'
+});
+
+// ────────────────────────────────────────
+// DC01-051 新亞歷山大特區
+// 原始：環境 Field / R / 2 費 /「雨夜石階」
+// 環境語義：持續影響全場的地形／場域卡；進場後常駐生效，
+// 以 trigger passive 表示，不隨回合重置。
+// 環境卡無攻 / 防 / 忠誠度。
+// ────────────────────────────────────────
+
+/** ⚠️ 預設補值，待使用者確認：元素 space、框色 golden、trigger passive 按環境語義補值；費用 2、稀有度 rare 為原始數據。 */
+export const dc01NewAlexandria = createOmniCardFace({
+  cardId: 'DC01-051',
+  chapterId: 'CH01',
+  name: '新亞歷山大特區',
+  subtitle: '雨夜石階',
+  type: 'environment',
+  rarity: 'rare',
+  element: 'space',
+  color: 'golden',
+  faction: '奧林帕斯',
+  costCpu: 2,
+  costDataThreads: 0,
+  keywords: [],
+  trigger: 'passive',
+  effectId: 'EFFECT_DC01_051_NEW_ALEXANDRIA',
+  rulesText: '場上所有單位獲得 +1 防禦。',
+  tags: ['環境', '場域'],
+  status: 'draft',
+  version: '2.0.0'
+});
+
+// ────────────────────────────────────────
 // 牌套匯總（不含已為 v2 範例卡的 DC01-001）
 // ────────────────────────────────────────
 
@@ -428,7 +487,9 @@ export const dc01Cards: OmniCardFace[] = [
   dc01CaduceusStaff,
   dc01SealedBriefcase,
   dc01SpacetimePass,
-  dc01OverclockSignal
+  dc01OverclockSignal,
+  dc01ZeroSeal,
+  dc01NewAlexandria
 ];
 
 console.log(`✅ DC01「維度信使」牌套已載入：${dc01Cards.length} 張（另有 DC01-001 為既有 v2 範例卡）`);

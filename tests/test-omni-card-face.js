@@ -33,7 +33,9 @@ const VALID_TYPES = [
   'token',
   'event',
   'problem-situation',
-  'problem-resolution'
+  'problem-resolution',
+  'trap',
+  'environment'
 ];
 
 const ELEMENTS_12 = [
@@ -110,13 +112,17 @@ function validateFace(face) {
       errors.push('atk/hp: 單位卡必須有 atk 與 hp');
     }
   }
-  if (face.type === 'spell') {
+  if (
+    face.type === 'spell' ||
+    face.type === 'trap' ||
+    face.type === 'environment'
+  ) {
     if (
       face.atk !== undefined ||
       face.hp !== undefined ||
       face.loyalty !== undefined
     ) {
-      errors.push('atk/hp/loyalty: 法術卡不能有 atk/hp/loyalty');
+      errors.push('atk/hp/loyalty: 法術／陷阱／環境卡不能有 atk/hp/loyalty');
     }
   }
   return { valid: errors.length === 0, errors };
@@ -264,6 +270,70 @@ test('Test 21: SSR 對照為 mythic', RARITY_DISPLAY_MAP.SSR === 'mythic');
 test('Test 22: SEC 對照為 cosmic', RARITY_DISPLAY_MAP.SEC === 'cosmic');
 test('Test 23: 元素總數是 12', ELEMENTS_12.length === 12);
 test('Test 24: 元素包含 spirit 靈', ELEMENTS_12.includes('spirit'));
+
+// Test 25-29: 陷阱與環境類型（2026-12-11 新增）
+console.log('\n🪤 陷阱與環境類型測試');
+console.log('───────────────────────────────────────');
+
+test('Test 25: 類型總數是 13', VALID_TYPES.length === 13);
+test(
+  'Test 26: trap 與 environment 是有效類型',
+  VALID_TYPES.includes('trap') && VALID_TYPES.includes('environment')
+);
+
+const trapCard = {
+  soulId: mockUUID,
+  cardId: 'DC01-041',
+  chapterId: 'CH01',
+  name: '零度封閉網',
+  type: 'trap',
+  rarity: 'rare',
+  element: 'space',
+  color: 'blue',
+  faction: '奧林帕斯',
+  costCpu: 2,
+  costDataThreads: 0,
+  keywords: ['shroud'],
+  trigger: 'attack',
+  effectId: 'EFFECT_DC01_041_ZERO_SEAL',
+  rulesText: '對手攻擊時觸發：凍結攻擊單位 1 回合。',
+  tags: ['陷阱', '凍結'],
+  status: 'draft',
+  version: '2.0.0'
+};
+
+const environmentCard = {
+  soulId: mockUUID,
+  cardId: 'DC01-051',
+  chapterId: 'CH01',
+  name: '新亞歷山大特區',
+  subtitle: '雨夜石階',
+  type: 'environment',
+  rarity: 'rare',
+  element: 'space',
+  color: 'golden',
+  faction: '奧林帕斯',
+  costCpu: 2,
+  costDataThreads: 0,
+  keywords: [],
+  trigger: 'passive',
+  effectId: 'EFFECT_DC01_051_NEW_ALEXANDRIA',
+  rulesText: '場上所有單位獲得 +1 防禦。',
+  tags: ['環境', '場域'],
+  status: 'draft',
+  version: '2.0.0'
+};
+
+test('Test 27: 陷阱卡無攻防忠誠度驗證通過', validateFace(trapCard).valid);
+test('Test 28: 環境卡無攻防忠誠度驗證通過', validateFace(environmentCard).valid);
+test(
+  'Test 29: 陷阱卡有 atk 驗證不通過',
+  !validateFace({ ...trapCard, atk: 1 }).valid
+);
+test(
+  'Test 30: 環境卡有 loyalty 驗證不通過',
+  !validateFace({ ...environmentCard, loyalty: 1 }).valid
+);
 
 console.log('\n═══════════════════════════════════');
 console.log(`結果：${passed} 通過，${failed} 失敗`);

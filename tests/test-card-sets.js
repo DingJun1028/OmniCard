@@ -6,7 +6,7 @@
  * 原始檔做交叉檢查（卡號、effectId、planeswalker 不存在、DC01-001 未重複定義）。
  *
  * 覆蓋牌套：
- * - DC01「維度信使」：src/cards/sets/dc01.ts（13 張，DC01-001 為既有範例卡不重複）
+ * - DC01「維度信使」：src/cards/sets/dc01.ts（15 張，DC01-001 為既有範例卡不重複）
  * - JunAiKey 舊牌套：src/cards/sets/junaikey-legacy.ts（7 張）
  * - 信使牌套 Herald：src/cards/sets/herald.ts（5 張）
  * 另覆蓋 OMNI-CORE-01 測試版與規格書版一致。
@@ -43,7 +43,9 @@ const VALID_TYPES = [
   'token',
   'event',
   'problem-situation',
-  'problem-resolution'
+  'problem-resolution',
+  'trap',
+  'environment'
 ];
 
 const VALID_RARITIES = [
@@ -236,13 +238,17 @@ function validateFace(face) {
       errors.push('atk/hp: 單位卡必須有 atk 與 hp');
     }
   }
-  if (face.type === 'spell') {
+  if (
+    face.type === 'spell' ||
+    face.type === 'trap' ||
+    face.type === 'environment'
+  ) {
     if (
       face.atk !== undefined ||
       face.hp !== undefined ||
       face.loyalty !== undefined
     ) {
-      errors.push('atk/hp/loyalty: 法術卡不能有 atk/hp/loyalty');
+      errors.push('atk/hp/loyalty: 法術／陷阱／環境卡不能有 atk/hp/loyalty');
     }
   }
   return { valid: errors.length === 0, errors };
@@ -263,7 +269,9 @@ const dc01Cards = [
   { cardId: 'DC01-021', chapterId: 'CH01', name: '神聖雙蛇杖', type: 'artifact', rarity: 'epic', element: 'wind', color: 'golden', faction: '奧林帕斯', costCpu: 2, costDataThreads: 0, keywords: [], trigger: 'passive', effectId: 'EFFECT_CADUCEUS_STAFF', rulesText: '裝備後，持有單位攻擊力 +2；攻擊後治療生命值最低的友軍。', tags: ['神器', '雙蛇杖'], status: 'draft', version: '2.0.0' },
   { cardId: 'DC01-022', chapterId: 'CH01', name: '封印公事包·機密', type: 'artifact', rarity: 'epic', element: 'dark', color: 'black', faction: '奧林帕斯', costCpu: 1, costDataThreads: 0, keywords: [], trigger: 'death', effectId: 'EFFECT_SEALED_BRIEFCASE', rulesText: '持有單位消滅時，從手牌特召一張高級單位。', tags: ['神器', '機密'], status: 'draft', version: '2.0.0' },
   { cardId: 'DC01-031', chapterId: 'CH01', name: '時空通關令·特急件', type: 'spell', rarity: 'epic', element: 'time', color: 'blue', faction: '奧林帕斯', costCpu: 2, costDataThreads: 0, keywords: [], effectId: 'EFFECT_SPACETIME_PASS', rulesText: '指定一名使者回手；其下次打出費用 -2，並抽一張牌。', tags: ['法術', '回手', '補牌'], status: 'draft', version: '2.0.0' },
-  { cardId: 'DC01-032', chapterId: 'CH01', name: '超頻信號', type: 'spell', rarity: 'common', element: 'thunder', color: 'red', faction: '奧林帕斯', costCpu: 1, costDataThreads: 0, keywords: ['piercing'], effectId: 'EFFECT_OVERCLOCK_SIGNAL', rulesText: '對目標造成 1 點穿透傷害；觸發時抽一張牌並返還 1 點費用。', tags: ['法術', '穿透'], status: 'draft', version: '2.0.0' }
+  { cardId: 'DC01-032', chapterId: 'CH01', name: '超頻信號', type: 'spell', rarity: 'common', element: 'thunder', color: 'red', faction: '奧林帕斯', costCpu: 1, costDataThreads: 0, keywords: ['piercing'], effectId: 'EFFECT_OVERCLOCK_SIGNAL', rulesText: '對目標造成 1 點穿透傷害；觸發時抽一張牌並返還 1 點費用。', tags: ['法術', '穿透'], status: 'draft', version: '2.0.0' },
+  { cardId: 'DC01-041', chapterId: 'CH01', name: '零度封閉網', type: 'trap', rarity: 'rare', element: 'space', color: 'blue', faction: '奧林帕斯', costCpu: 2, costDataThreads: 0, keywords: ['shroud'], trigger: 'attack', effectId: 'EFFECT_DC01_041_ZERO_SEAL', rulesText: '對手攻擊時觸發：凍結攻擊單位 1 回合。', tags: ['陷阱', '凍結'], status: 'draft', version: '2.0.0' },
+  { cardId: 'DC01-051', chapterId: 'CH01', name: '新亞歷山大特區', subtitle: '雨夜石階', type: 'environment', rarity: 'rare', element: 'space', color: 'golden', faction: '奧林帕斯', costCpu: 2, costDataThreads: 0, keywords: [], trigger: 'passive', effectId: 'EFFECT_DC01_051_NEW_ALEXANDRIA', rulesText: '場上所有單位獲得 +1 防禦。', tags: ['環境', '場域'], status: 'draft', version: '2.0.0' }
 ];
 
 const junaikeyLegacyCards = [
@@ -330,10 +338,10 @@ console.log('══════════════════════�
 console.log('📦 牌套卡數測試');
 console.log('───────────────────────────────────────');
 
-test('Test 1: DC01 牌套共 13 張', dc01Cards.length === 13);
+test('Test 1: DC01 牌套共 15 張', dc01Cards.length === 15);
 test('Test 2: JunAiKey 舊牌套共 7 張', junaikeyLegacyCards.length === 7);
 test('Test 3: 信使牌套共 5 張', heraldCards.length === 5);
-test('Test 4: 三套合計共 25 張', allCards.length === 25);
+test('Test 4: 三套合計共 27 張', allCards.length === 27);
 
 // Test 2: 每張卡驗證通過
 console.log('\n📏 每張卡驗證測試');
@@ -347,18 +355,18 @@ if (invalidCards.length > 0) {
     )
   );
 }
-test('Test 5: DC01 13 張全部驗證通過', dc01Cards.every((c) => validateFace({ soulId: mockUUID, ...c }).valid));
+test('Test 5: DC01 15 張全部驗證通過', dc01Cards.every((c) => validateFace({ soulId: mockUUID, ...c }).valid));
 test('Test 6: 舊牌套 7 張全部驗證通過', junaikeyLegacyCards.every((c) => validateFace({ soulId: mockUUID, ...c }).valid));
 test('Test 7: 信使牌套 5 張全部驗證通過', heraldCards.every((c) => validateFace({ soulId: mockUUID, ...c }).valid));
-test('Test 8: 三套合計 25 張全部驗證通過', invalidCards.length === 0);
+test('Test 8: 三套合計 27 張全部驗證通過', invalidCards.length === 0);
 
 // Test 3: 卡號唯一、effectId 格式、planeswalker 不存在
 console.log('\n🔑 識別與對照測試');
 console.log('───────────────────────────────────────');
 
 test(
-  'Test 9: 25 張卡號全部唯一',
-  new Set(allCards.map((c) => c.cardId)).size === 25
+  'Test 9: 27 張卡號全部唯一',
+  new Set(allCards.map((c) => c.cardId)).size === 27
 );
 test(
   'Test 10: 每張卡都有 effectId 且格式為 EFFECT_ 開頭',
@@ -617,11 +625,45 @@ test(
     heraldSource.includes('補值')
 );
 
+// Test 48-50: 陷阱與環境新類型（2026-12-11 新增）
+console.log('\n🪤 陷阱與環境新類型測試');
+console.log('───────────────────────────────────────');
+
+test(
+  'Test 48: DC01-041 零度封閉網為 trap、2 費、rare、space、trigger attack',
+  findCard('DC01-041').type === 'trap' &&
+    findCard('DC01-041').costCpu === 2 &&
+    findCard('DC01-041').rarity === 'rare' &&
+    findCard('DC01-041').element === 'space' &&
+    findCard('DC01-041').trigger === 'attack' &&
+    findCard('DC01-041').keywords.join(',') === 'shroud' &&
+    findCard('DC01-041').effectId === 'EFFECT_DC01_041_ZERO_SEAL'
+);
+test(
+  'Test 49: DC01-051 新亞歷山大特區為 environment、2 費、rare、space、trigger passive',
+  findCard('DC01-051').type === 'environment' &&
+    findCard('DC01-051').costCpu === 2 &&
+    findCard('DC01-051').rarity === 'rare' &&
+    findCard('DC01-051').element === 'space' &&
+    findCard('DC01-051').trigger === 'passive' &&
+    findCard('DC01-051').subtitle === '雨夜石階' &&
+    findCard('DC01-051').effectId === 'EFFECT_DC01_051_NEW_ALEXANDRIA'
+);
+test(
+  'Test 50: 陷阱與環境卡無攻防忠誠度（DC01-041/051）',
+  findCard('DC01-041').atk === undefined &&
+    findCard('DC01-041').hp === undefined &&
+    findCard('DC01-041').loyalty === undefined &&
+    findCard('DC01-051').atk === undefined &&
+    findCard('DC01-051').hp === undefined &&
+    findCard('DC01-051').loyalty === undefined
+);
+
 console.log('\n═══════════════════════════════════');
 console.log(`結果：${passed} 通過，${failed} 失敗`);
 
 if (failed === 0) {
-  console.log('\n✅ 所有測試通過！三套牌套遷移完成，共 25 張卡。\n');
+  console.log('\n✅ 所有測試通過！三套牌套遷移完成，共 27 張卡。\n');
 }
 
 process.exit(failed > 0 ? 1 : 0);

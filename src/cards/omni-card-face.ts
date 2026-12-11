@@ -50,8 +50,10 @@ const CardIdSchema = Type.String({
 // ────────────────────────────────────────
 
 /**
- * 牌面類型。瞬間 / 巫術合併進法術（用 timing 區分），
+ * 牌面類型，13 種。瞬間 / 巫術合併進法術（用 timing 區分），
  * 裝備合併進神器（用 subtype 區分）。
+ * trap 陷阱：蓋放的隱藏卡，由對手行動觸發；environment 環境：
+ * 持續影響全場的地形／場域卡。兩者皆無攻 / 防 / 忠誠度。
  */
 export const CardTypeSchema = Type.Union([
   Type.Literal('resource'),
@@ -64,7 +66,9 @@ export const CardTypeSchema = Type.Union([
   Type.Literal('token'),
   Type.Literal('event'),
   Type.Literal('problem-situation'),
-  Type.Literal('problem-resolution')
+  Type.Literal('problem-resolution'),
+  Type.Literal('trap'),
+  Type.Literal('environment')
 ]);
 export type CardType = Static<typeof CardTypeSchema>;
 
@@ -266,14 +270,20 @@ export function validateOmniCardFace(entity: unknown): {
     }
   }
 
-  // 法術卡：不能有攻 / 防 / 忠誠度
-  if (face.type === 'spell') {
+  // 法術卡、陷阱卡、環境卡：不能有攻 / 防 / 忠誠度
+  if (
+    face.type === 'spell' ||
+    face.type === 'trap' ||
+    face.type === 'environment'
+  ) {
     if (
       face.atk !== undefined ||
       face.hp !== undefined ||
       face.loyalty !== undefined
     ) {
-      errors.push('atk/hp/loyalty: 法術卡不能有 atk/hp/loyalty');
+      errors.push(
+        'atk/hp/loyalty: 法術／陷阱／環境卡不能有 atk/hp/loyalty'
+      );
     }
   }
 

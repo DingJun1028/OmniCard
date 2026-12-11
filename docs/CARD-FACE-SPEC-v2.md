@@ -27,11 +27,18 @@
 
 ## 統一枚舉
 
-### 類型 `type`，11 種
+### 類型 `type`，13 種
 
-`resource` 資源、`unit` 單位、`spell` 法術、`artifact` 神器、`enchantment` 結界、`junaikey`、`land` 地牌、`token` 代幣、`event` 事件卡、`problem-situation` 問題狀況卡、`problem-resolution` 問題解決卡。
+`resource` 資源、`unit` 單位、`spell` 法術、`artifact` 神器、`enchantment` 結界、`junaikey`、`land` 地牌、`token` 代幣、`event` 事件卡、`problem-situation` 問題狀況卡、`problem-resolution` 問題解決卡、`trap` 陷阱、`environment` 環境。
 
 合併規則：瞬間、巫術合併進法術，用 timing 區分；裝備合併進神器，用 subtype 區分。
+
+新增類型（2026-12-11，解決 DC01-041、DC01-051 遷移）：
+
+- `trap` 陷阱：蓋放的隱藏卡，對手看不到內容；由對手行動觸發，觸發後揭示並結算效果。觸發時機用 `trigger` 表示，預設 `attack`（被攻擊時觸發）或 `deploy`（對手打出特定卡時觸發）；陷阱卡無攻 / 防 / 忠誠度。
+- `environment` 環境：持續影響全場的地形／場域卡，進場後常駐生效，不隨回合重置；同一時間場上只能存在一張環境卡，新環境進場時取代舊環境。觸發時機固定為 `passive`；環境卡無攻 / 防 / 忠誠度。
+
+陷阱與環境的分野：陷阱是一次性、隱藏、反應式的；環境是持續性、公開、常駐式的。兩者皆不進戰鬥（不攻擊、不被指定為攻擊目標），效果一律寫進 `rulesText`，並以 `effectId` 對應程式。
 
 ### 稀有度 `rarity`，7 級
 
@@ -55,7 +62,7 @@
 
 | 參數 | 上傳檔案 | junaikey `src/tcg/types/card.ts` | v2 定版 |
 | --- | --- | --- | --- |
-| 類型 | 9 種 | 11 種 | 11 種，牌面顯示 9 種核心加地牌、代幣 |
+| 類型 | 9 種 | 11 種 | 13 種，牌面顯示 9 種核心加地牌、代幣、陷阱、環境 |
 | 稀有度 | 5 級 | 7 級 | 7 級 |
 | 元素 / 顏色 | 10 色 | 8 色框色 | 元素 12 種，框色 8 色分開 |
 | 費用 | CPU 加 Data Threads | `cost` 加 `manaCost` | `costCpu` 0-10，`costDataThreads` 0-3，預設 0 |
@@ -75,7 +82,7 @@
 | `chapterId` | `CH01`-`CH99` | 是 | 系列章節，對應 `SoulEntity.chapterId` |
 | `name` | 1-20 字 | 是 | 牌面限 20 字，`SoulEntity.title` 上限 500 字要截斷 |
 | `subtitle` | 最多 30 字 | 否 | 副標 |
-| `type` | 11 種枚舉 | 是 | 見上 |
+| `type` | 13 種枚舉 | 是 | 見上 |
 | `rarity` | 7 級枚舉 | 是 | 見上 |
 | `element` | 12 種枚舉 | 是 | 見上 |
 | `color` | 8 色枚舉 | 是 | 僅 UI |
@@ -100,6 +107,8 @@
 - JunAiKey 卡必須有 `loyalty`，且不能有 `atk` / `hp`。
 - 單位卡必須有 `atk` 與 `hp`。
 - 法術卡不能有 `atk` / `hp` / `loyalty`。
+- 陷阱卡、環境卡不能有 `atk` / `hp` / `loyalty`，與法術卡相同。
+- 陷阱卡的 `trigger` 須為 `attack` 或 `deploy`（被攻擊時或對手出牌時觸發）；環境卡的 `trigger` 須為 `passive`（常駐生效）。
 - 關鍵字不可重複，最多 3 個。
 - `costCpu` 0-10，`costDataThreads` 0-3，`rulesText` 最多 120 字。
 
@@ -192,4 +201,4 @@
 node tests/test-omni-card-face.js
 ```
 
-共 24 個測試，涵蓋類型、荷米斯範例、JunAiKey 核心、跨欄位規則、範圍與長度、稀有度與元素對照。
+共 30 個測試，涵蓋類型、荷米斯範例、JunAiKey 核心、跨欄位規則、範圍與長度、稀有度與元素對照，以及新增的陷阱與環境類型（枚舉、無攻防忠誠度驗證）。
