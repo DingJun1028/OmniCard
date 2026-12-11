@@ -41,7 +41,6 @@
         "noEmptyTypeParameters": "error",
         "noThisInStatic": "error",
         "useOptionalChain": "warn",
-        "useRegexLib": "warn",
         "noBannedTypes": "error",
         "noUselessEmptyExport": "error"
       },
@@ -67,10 +66,8 @@
         "noUnusedVariables": "error",
         "useArrayLiterals": "error",
         "useIsNan": "error",
-        "noUselessRename": "error",
         "noInvalidUseBeforeDeclaration": "error",
-        "noConstAssign": "error",
-        "requireYield": "error"
+        "noConstAssign": "error"
       },
       "security": {
         "noGlobalEval": "error"
@@ -134,7 +131,6 @@
         "noUnsafeNegation": "error",
         "useGetterReturn": "error",
         "useValidTypeof": "error",
-        "noImportantInStyles": "error",
         "noDuplicateJsxProps": "error",
         "noCommentText": "error"
       }
@@ -142,23 +138,14 @@
   },
   "javascript": {
     "formatter": {
+      "quoteStyle": "single",
       "jsxQuoteStyle": "double",
       "quoteProperties": "asNeeded",
-      "trailingCommas": "es5",
+      "trailingCommas": "none",
       "semicolons": "always",
-      "arrowParentheses": "always"
+      "arrowParentheses": "asNeeded"
     },
     "globals": ["crypto", "Date", "console", "process"]
-  },
-  "typescript": {
-    "formatter": {
-      "jsxQuoteStyle": "double",
-      "quoteProperties": "asNeeded",
-      "trailingCommas": "es5",
-      "semicolons": "always",
-      "arrowParentheses": "always"
-    },
-    "globals": []
   },
   "json": {
     "parser": {

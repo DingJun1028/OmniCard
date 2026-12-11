@@ -70,7 +70,7 @@
     "lint": "biome check src/",
     "lint:fix": "biome check src/ --apply",
     "typecheck": "tsc --noEmit",
-    "test": "node tests/test-soul-entity.js",
+    "test": "node tests/test-soul-entity.js && node tests/test-omni-card-face.js",
     "prepublishOnly": "npm run build && npm run test",
     "release": "npm version patch && npm publish",
     "release:minor": "npm version minor && npm publish",
@@ -110,6 +110,9 @@
   "devDependencies": {
     "@biomejs/biome": "^1.9.0",
     "@sinclair/typebox": "^0.34.0",
+    "@temporalio/activity": "^1.28.0",
+    "@temporalio/worker": "^1.28.0",
+    "@temporalio/workflow": "^1.28.0",
     "@types/node": "^22.0.0",
     "esbuild": "^0.28.2",
     "sql.js": "^1.10.0",
