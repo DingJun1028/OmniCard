@@ -11,7 +11,7 @@
  * @author DingJun Hong (JunAiKey / 第一建築師)
  */
 
-import { Type, Static } from '@sinclair/typebox';
+import { type Static, Type } from '@sinclair/typebox';
 import { TypeCompiler } from '@sinclair/typebox/compiler';
 
 // ────────────────────────────────────────
@@ -209,9 +209,7 @@ export const OmniCardFaceSchema = Type.Object(
     loyalty: Type.Optional(Type.Integer({ minimum: 0, maximum: 10 })),
     keywords: Type.Array(KeywordSchema, { maxItems: 3 }),
     trigger: Type.Optional(TriggerSchema),
-    effectId: Type.Optional(
-      Type.String({ pattern: '^EFFECT_[A-Z0-9_]+$' })
-    ),
+    effectId: Type.Optional(Type.String({ pattern: '^EFFECT_[A-Z0-9_]+$' })),
     rulesText: Type.String({ maxLength: 120 }),
     flavorText: Type.Optional(Type.String({ maxLength: 200 })),
     tags: Type.Array(Type.String({ minLength: 1, maxLength: 50 }), {
@@ -271,19 +269,9 @@ export function validateOmniCardFace(entity: unknown): {
   }
 
   // 法術卡、陷阱卡、環境卡：不能有攻 / 防 / 忠誠度
-  if (
-    face.type === 'spell' ||
-    face.type === 'trap' ||
-    face.type === 'environment'
-  ) {
-    if (
-      face.atk !== undefined ||
-      face.hp !== undefined ||
-      face.loyalty !== undefined
-    ) {
-      errors.push(
-        'atk/hp/loyalty: 法術／陷阱／環境卡不能有 atk/hp/loyalty'
-      );
+  if (face.type === 'spell' || face.type === 'trap' || face.type === 'environment') {
+    if (face.atk !== undefined || face.hp !== undefined || face.loyalty !== undefined) {
+      errors.push('atk/hp/loyalty: 法術／陷阱／環境卡不能有 atk/hp/loyalty');
     }
   }
 

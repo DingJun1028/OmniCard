@@ -90,26 +90,26 @@
 ## 🔗 快速連結
 
 ### 核心文件
-- [README](minis://shared/junaikey-soul-archive/README.md)
-- [整合指南](minis://shared/junaikey-soul-archive/docs/INTEGRATION.md)
-- [Dashboard 整合](minis://shared/junaikey-soul-archive/docs/DASHBOARD-INTEGRATION.md)
-- [CHANGELOG](minis://shared/junaikey-soul-archive/CHANGELOG.md)
+- [README](README.md)
+- [整合指南](docs/INTEGRATION.md)
+- [Dashboard 整合](docs/DASHBOARD-INTEGRATION.md)
+- [CHANGELOG](CHANGELOG.md)
 
 ### 設定檔
-- [BiomeJS](minis://shared/junaikey-soul-archive/biome.json)
-- [package.json](minis://shared/junaikey-soul-archive/package.json)
-- [tsconfig.json](minis://shared/junaikey-soul-archive/tsconfig.json)
-- [CI/CD](minis://shared/junaikey-soul-archive/.github/workflows/ci.yml)
+- [BiomeJS](biome.json)
+- [package.json](package.json)
+- [tsconfig.json](tsconfig.json)
+- [CI/CD](.github/workflows/ci.yml)
 
 ### 原始碼
-- [Soul Entity](minis://shared/junaikey-soul-archive/src/soul-entity.ts)
-- [CRDT Engine](minis://shared/junaikey-soul-archive/src/crdt-engine.ts)
-- [SQLite Storage](minis://shared/junaikey-soul-archive/src/sqlite-storage.ts)
-- [Temporal Workflow](minis://shared/junaikey-soul-archive/src/temporal/soul-sync-workflow.ts)
+- [Soul Entity](src/soul-entity.ts)
+- [CRDT Engine](src/crdt-engine.ts)
+- [SQLite Storage](src/sqlite-storage.ts)
+- [Temporal Workflow](src/temporal/soul-sync-workflow.ts)
 
 ### 範例
-- [Next.js 範例](minis://shared/junaikey-soul-archive/examples/nextjs-integration/README.md)
-- [Temporal 範例](minis://shared/junaikey-soul-archive/examples/temporal-workflows/README.md)
+- [Next.js 範例](examples/nextjs-integration/README.md)
+- [Temporal 範例](examples/temporal-workflows/README.md)
 
 ---
 

@@ -166,7 +166,8 @@ export const dc01Hades = createOmniCardFace({
   keywords: ['shroud'],
   trigger: 'deploy',
   effectId: 'EFFECT_HADES_STYGIAN_NET',
-  rulesText: '進場時，對手每有 1 張封緘卡，對手本回合扣除 1 點最大能量；被消滅的隨從流入深淵緩存區。',
+  rulesText:
+    '進場時，對手每有 1 張封緘卡，對手本回合扣除 1 點最大能量；被消滅的隨從流入深淵緩存區。',
   tags: ['統治者', '暗網', '死靈重構', '封鎖'],
   status: 'draft',
   version: '2.0.0'
@@ -194,7 +195,8 @@ export const dc01Poseidon = createOmniCardFace({
   keywords: [],
   trigger: 'deploy',
   effectId: 'EFFECT_POSEIDON_TIDAL_SURGE',
-  rulesText: '進場時掀起巨浪，將敵方前排所有隨從移回敵方手牌；敵方隨從登場時生命值 -1 直至回合結束。',
+  rulesText:
+    '進場時掀起巨浪，將敵方前排所有隨從移回敵方手牌；敵方隨從登場時生命值 -1 直至回合結束。',
   tags: ['統治者', '潮汐', '位移', '重置'],
   status: 'draft',
   version: '2.0.0'
@@ -223,7 +225,8 @@ export const dc01Hestia = createOmniCardFace({
   keywords: [],
   trigger: 'passive',
   effectId: 'EFFECT_HESTIA_ETERNAL_HEARTH',
-  rulesText: '在場時，己方主將與所有友方隨從每回合開始時回復 2 點生命；進場時驅散己方單位的封緘、冰凍與中毒。',
+  rulesText:
+    '在場時，己方主將與所有友方隨從每回合開始時回復 2 點生命；進場時驅散己方單位的封緘、冰凍與中毒。',
   tags: ['守護者', '聖火', '淨化', '續航'],
   status: 'draft',
   version: '2.0.0'
@@ -312,7 +315,8 @@ export const dc01HermesAwakened = createOmniCardFace({
   keywords: ['dash', 'shroud', 'piercing'],
   trigger: 'deploy',
   effectId: 'EFFECT_HERMES_AWAKENED_TRANSCEND',
-  rulesText: '進場時，消滅敵方手牌中已被封緘的卡牌，並獲得 2 點額外法力；攻擊穿透護甲與護盾，每回合可攻擊 2 次。',
+  rulesText:
+    '進場時，消滅敵方手牌中已被封緘的卡牌，並獲得 2 點額外法力；攻擊穿透護甲與護盾，每回合可攻擊 2 次。',
   tags: ['超越者', '神格顯化', '超速攻', '維度干擾'],
   status: 'draft',
   version: '2.0.0'
@@ -502,4 +506,6 @@ export const dc01Cards: OmniCardFace[] = [
   dc01NewAlexandria
 ];
 
-console.log(`✅ DC01「維度信使」牌套已載入：${dc01Cards.length} 張（另有 DC01-001 為既有 v2 範例卡）`);
+console.log(
+  `✅ DC01「維度信使」牌套已載入：${dc01Cards.length} 張（另有 DC01-001 為既有 v2 範例卡）`
+);

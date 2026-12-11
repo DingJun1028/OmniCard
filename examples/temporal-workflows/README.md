@@ -84,7 +84,7 @@ console.log('同步結果:', result);
 
 - [Temporal.io Documentation](https://docs.temporal.io/)
 - [JunAiKey Soul Archive](../../README.md)
-- [Evidence Vault API](../../docs/EVIDENCE-VAULT.md)
+- Evidence Vault API
 
 ---
 

@@ -261,7 +261,6 @@ export const legacySolutionArtisanIntent = createOmniCardFace({
   version: '2.1.0'
 });
 
-
 // ────────────────────────────────────────
 // 新增事件卡（2026-12-11，本書定版）：共用事件牌庫補齊 10 張
 // 皆為 event / CH00 / JunAiKey 萬能代理 / 費用 0（共用牌庫翻開結算，不支付費用）。
@@ -428,7 +427,6 @@ export const legacyEventSpiritResonance = createOmniCardFace({
   version: '2.1.0'
 });
 
-
 // ────────────────────────────────────────
 // 配對問題卡／解決卡（2026-12-11 核准）：8 張新事件各配一對
 // 問題卡：problem-situation / uncommon / dark / black / 費用 0，嚴重度固定值寫入規則文字。
@@ -470,7 +468,8 @@ export const legacySolutionEntropySurge = createOmniCardFace({
   costDataThreads: 0,
   keywords: [],
   effectId: 'EFFECT_SOLUTION_REPAIR_ENTROPY_SURGE',
-  rulesText: '以萬能符文與進化引擎修復熵增失衡；萬能代理執行，預期熵減為嚴重度 × 0.5。解題者抽 1 張牌；場上有己方 JunAiKey 卡時，可改為該卡忠誠度 +1。',
+  rulesText:
+    '以萬能符文與進化引擎修復熵增失衡；萬能代理執行，預期熵減為嚴重度 × 0.5。解題者抽 1 張牌；場上有己方 JunAiKey 卡時，可改為該卡忠誠度 +1。',
   tags: ['解決', '修復', '萬能符文', '進化引擎'],
   status: 'draft',
   version: '2.2.0'
@@ -510,7 +509,8 @@ export const legacySolutionMemoryLeak = createOmniCardFace({
   costDataThreads: 0,
   keywords: [],
   effectId: 'EFFECT_SOLUTION_REPAIR_MEMORY_LEAK',
-  rulesText: '以萬能符文與進化引擎修復記憶滲漏；萬能代理執行，預期熵減為嚴重度 × 0.5。解題者抽 1 張牌；場上有己方 JunAiKey 卡時，可改為該卡忠誠度 +1。',
+  rulesText:
+    '以萬能符文與進化引擎修復記憶滲漏；萬能代理執行，預期熵減為嚴重度 × 0.5。解題者抽 1 張牌；場上有己方 JunAiKey 卡時，可改為該卡忠誠度 +1。',
   tags: ['解決', '修復', '萬能符文', '進化引擎'],
   status: 'draft',
   version: '2.2.0'
@@ -550,7 +550,8 @@ export const legacySolutionSignalJam = createOmniCardFace({
   costDataThreads: 0,
   keywords: [],
   effectId: 'EFFECT_SOLUTION_REPAIR_SIGNAL_JAM',
-  rulesText: '以萬能符文與進化引擎修復訊號干擾；萬能代理執行，預期熵減為嚴重度 × 0.5。解題者抽 1 張牌；場上有己方 JunAiKey 卡時，可改為該卡忠誠度 +1。',
+  rulesText:
+    '以萬能符文與進化引擎修復訊號干擾；萬能代理執行，預期熵減為嚴重度 × 0.5。解題者抽 1 張牌；場上有己方 JunAiKey 卡時，可改為該卡忠誠度 +1。',
   tags: ['解決', '修復', '萬能符文', '進化引擎'],
   status: 'draft',
   version: '2.2.0'
@@ -590,7 +591,8 @@ export const legacySolutionTrustFracture = createOmniCardFace({
   costDataThreads: 0,
   keywords: [],
   effectId: 'EFFECT_SOLUTION_REPAIR_TRUST_FRACTURE',
-  rulesText: '以萬能符文與進化引擎修復信任裂縫；萬能代理執行，預期熵減為嚴重度 × 0.5。解題者抽 1 張牌；場上有己方 JunAiKey 卡時，可改為該卡忠誠度 +1。',
+  rulesText:
+    '以萬能符文與進化引擎修復信任裂縫；萬能代理執行，預期熵減為嚴重度 × 0.5。解題者抽 1 張牌；場上有己方 JunAiKey 卡時，可改為該卡忠誠度 +1。',
   tags: ['解決', '修復', '萬能符文', '進化引擎'],
   status: 'draft',
   version: '2.2.0'
@@ -630,7 +632,8 @@ export const legacySolutionGoldenLedger = createOmniCardFace({
   costDataThreads: 0,
   keywords: [],
   effectId: 'EFFECT_SOLUTION_REPAIR_GOLDEN_LEDGER',
-  rulesText: '以萬能符文與進化引擎修復帳本失衡；萬能代理執行，預期熵減為嚴重度 × 0.5。解題者抽 1 張牌；場上有己方 JunAiKey 卡時，可改為該卡忠誠度 +1。',
+  rulesText:
+    '以萬能符文與進化引擎修復帳本失衡；萬能代理執行，預期熵減為嚴重度 × 0.5。解題者抽 1 張牌；場上有己方 JunAiKey 卡時，可改為該卡忠誠度 +1。',
   tags: ['解決', '修復', '萬能符文', '進化引擎'],
   status: 'draft',
   version: '2.2.0'
@@ -670,7 +673,8 @@ export const legacySolutionTimeDrift = createOmniCardFace({
   costDataThreads: 0,
   keywords: [],
   effectId: 'EFFECT_SOLUTION_REPAIR_TIME_DRIFT',
-  rulesText: '以萬能符文與進化引擎修復時間漂移；萬能代理執行，預期熵減為嚴重度 × 0.5。解題者抽 1 張牌；場上有己方 JunAiKey 卡時，可改為該卡忠誠度 +1。',
+  rulesText:
+    '以萬能符文與進化引擎修復時間漂移；萬能代理執行，預期熵減為嚴重度 × 0.5。解題者抽 1 張牌；場上有己方 JunAiKey 卡時，可改為該卡忠誠度 +1。',
   tags: ['解決', '修復', '萬能符文', '進化引擎'],
   status: 'draft',
   version: '2.2.0'
@@ -710,7 +714,8 @@ export const legacySolutionEarthTremor = createOmniCardFace({
   costDataThreads: 0,
   keywords: [],
   effectId: 'EFFECT_SOLUTION_REPAIR_EARTH_TREMOR',
-  rulesText: '以萬能符文與進化引擎修復地脈震盪；萬能代理執行，預期熵減為嚴重度 × 0.5。解題者抽 1 張牌；場上有己方 JunAiKey 卡時，可改為該卡忠誠度 +1。',
+  rulesText:
+    '以萬能符文與進化引擎修復地脈震盪；萬能代理執行，預期熵減為嚴重度 × 0.5。解題者抽 1 張牌；場上有己方 JunAiKey 卡時，可改為該卡忠誠度 +1。',
   tags: ['解決', '修復', '萬能符文', '進化引擎'],
   status: 'draft',
   version: '2.2.0'
@@ -750,7 +755,8 @@ export const legacySolutionSpiritResonance = createOmniCardFace({
   costDataThreads: 0,
   keywords: [],
   effectId: 'EFFECT_SOLUTION_REPAIR_SPIRIT_RESONANCE',
-  rulesText: '以萬能符文與進化引擎修復靈感過載；萬能代理執行，預期熵減為嚴重度 × 0.5。解題者抽 1 張牌；場上有己方 JunAiKey 卡時，可改為該卡忠誠度 +1。',
+  rulesText:
+    '以萬能符文與進化引擎修復靈感過載；萬能代理執行，預期熵減為嚴重度 × 0.5。解題者抽 1 張牌；場上有己方 JunAiKey 卡時，可改為該卡忠誠度 +1。',
   tags: ['解決', '修復', '萬能符文', '進化引擎'],
   status: 'draft',
   version: '2.2.0'

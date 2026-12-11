@@ -38,8 +38,7 @@ pnpm install
 
 ```bash
 pnpm test
-# 牌套測試目前需另外執行（見下方「開發與測試」）
-node tests/test-card-sets.js
+# 含三套測試：soul-entity、omni-card-face、card-sets
 ```
 
 ### 編譯 TypeScript
@@ -108,16 +107,16 @@ pnpm typecheck  # TypeScript 型別檢查
 
 ## 📇 牌套一覽
 
-卡冊共 **37 條**：牌套檔案內定義 35 張，另加 2 張參照卡（DC01-001 迅捷神使·荷米斯為規格書範例一，OMNI-CORE-01 萬用元鑰核心為母牌樣本）。
+卡冊共 **53 條**：牌套檔案內定義 51 張，另加 2 張參照卡（DC01-001 迅捷神使·荷米斯為規格書範例一，OMNI-CORE-01 萬用元鑰核心為母牌樣本）。
 
 | 牌套 | 張數 | 檔案 | 說明 |
 |------|------|------|------|
 | DC01「維度信使」 | 16（含 DC01-001 參照） | `src/cards/sets/dc01.ts` | 奧林帕斯眾神與信使：雅典娜、阿波羅、阿瑞斯、黑帝斯、波賽頓、赫斯提亞、覺醒荷米斯等，另含陷阱 DC01-041 零度封閉網與環境 DC01-051 新亞歷山大特區 |
-| JunAiKey 舊牌套 | 15 | `src/cards/sets/junaikey-legacy.ts` | 測試卡 OMNICARD-001、10 張共用事件卡（含 8 張 v2.1.0 新增）、2 張問題狀況卡、2 張問題解決卡 |
+| JunAiKey 舊牌套 | 31 | `src/cards/sets/junaikey-legacy.ts` | 測試卡 OMNICARD-001、10 張共用事件卡（含 8 張 v2.1.0 新增）、10 張問題狀況卡、10 張問題解決卡（含 2026-12-11 核准補齊的 8 對配對卡） |
 | Herald 信使牌套 | 5 | `src/cards/sets/herald.ts` | 晨曦信使、緋紅之劍、晨光神射、智慧之盾、雙面信使 |
 | 母牌 | 1（參照） | 規格書範例二 | 萬用元鑰核心 OMNI-CORE-01：JunAiKey、傳說、靈元素、費用 4、忠誠度 3，效果「[+1] 檢索一張奧義卡；[-X] 奉獻換取神器；[-10] 萬能終結。」 |
 
-按類型統計（37 條）：單位 16、事件卡 10、神器 2、法術 2、問題狀況卡 2、問題解決卡 2、陷阱 1、環境 1、JunAiKey 1；資源／附魔／地／衍生物目前 0 張。按稀有度：神話 13、稀有 8、普通 6、非普通 6、史詩 3、傳說 1、宇宙 0。
+按類型統計（53 條）：單位 16、事件卡 10、神器 2、法術 2、問題狀況卡 10、問題解決卡 10、陷阱 1、環境 1、JunAiKey 1；資源／附魔／地／衍生物目前 0 張。按稀有度：神話 13、稀有 16、普通 6、非普通 14、史詩 3、傳說 1、宇宙 0。
 
 ---
 
@@ -184,7 +183,7 @@ pnpm typecheck  # TypeScript 型別檢查
 |------|------|
 | [docs/CARD-FACE-SPEC-v2.md](docs/CARD-FACE-SPEC-v2.md) | 牌面參數規格書 v2：22 欄位、列舉對照表、SoulEntity 對映、版面配置、母牌樣本 |
 | [docs/CARD-AUTHORING-RULES.md](docs/CARD-AUTHORING-RULES.md) | 萬能卡牌編寫規則：誰能寫卡、欄位上限、命名、效果寫法、平衡公式、審核流程、常見錯誤 |
-| [docs/CARD-CODEX.md](docs/CARD-CODEX.md) | 萬能卡牌冊：37 條完整目錄與統計、定版變更紀錄 |
+| [docs/CARD-CODEX.md](docs/CARD-CODEX.md) | 萬能卡牌冊：53 條完整目錄與統計、定版變更紀錄 |
 | [docs/GAME-RULES.md](docs/GAME-RULES.md) | 萬能卡牌遊戲規則：回合流程、運算點與數據線、戰鬥、關鍵字、封緘、陷阱、環境、忠誠度異能、勝負判定 |
 | [docs/GAME-MODES.md](docs/GAME-MODES.md) | 遊戲模式：TCG 標準模式、萬能對局模式、六式奧義、共用事件牌庫、協作對手牌表 |
 | [docs/ASSETS.md](docs/ASSETS.md) | 資產索引：卡圖、風格原稿、規則全書 Word 檔的收錄狀態 |
@@ -223,23 +222,22 @@ Next.js 整合參見 [`examples/nextjs-integration/`](examples/nextjs-integratio
 |--------|------|------|
 | `tests/test-soul-entity.js` | 16 | Soul Entity 基礎、狀態轉換、向量時鐘、5T 協議、OmniTag |
 | `tests/test-omni-card-face.js` | 30 | 牌面 schema、跨欄位驗證、13 種類型、陷阱／環境規則、平衡公式 |
-| `tests/test-card-sets.js` | 56 | 三個牌套共 35 張定義卡逐張驗證、平衡公式驗算、參照卡一致性 |
-| **合計** | **102** | 全部通過（本地驗證，2026-12-11） |
+| `tests/test-card-sets.js` | 59 | 三個牌套共 51 張定義卡逐張驗證、平衡公式驗算、參照卡一致性 |
+| **合計** | **105** | 全部通過（本地驗證，2026-12-11） |
 
-本地驗證方式：`pnpm lint`（Biome，0 錯誤）、`pnpm run typecheck`（`tsc --noEmit` 通過）、`pnpm run test`、`node tests/test-card-sets.js`、`pnpm run build`（tsup DTS 成功）。
+本地驗證方式：`pnpm lint`（Biome，0 錯誤）、`pnpm run typecheck`（`tsc --noEmit` 通過）、`pnpm test`（含牌套測試）、`pnpm run build`（tsup DTS 成功）。
 
 ---
 
 ## ⚠️ 已知事項
 
-- **CI 尚未變綠**：`.github/workflows/ci.yml` 仍是舊版——四個 job 都是先跑 `actions/setup-node@v4`（`cache: 'pnpm'`）才跑 `pnpm/action-setup@v2`，setup-node 在 pnpm 還沒安裝時就去找 pnpm 而報錯；Lint job 還呼叫不存在的 `pnpm run check` 與 `pnpm run ci`；Typecheck job 跑的是 `pnpm run build` 而非 typecheck。修正版已備妥（本地 `workspace/omni-card-face-v2/ci-fixed.yml`），但 GitHub App 安裝缺少 Workflows 寫入權限，API 寫入回 403，需由使用者在 GitHub 網頁編輯器貼上修正版，或在 App 安裝設定開通 Workflows 讀寫權限後重推。
+- **CI**：`ci.yml` 已於 2026-12-11 經網頁編輯器修正 pnpm 安裝順序（commit `b5c4e12`），TypeScript 與 Test 通過；Lint 因牌套檔案格式與 import 排序失敗，已於後續修復 commit 修正，待 CI 重跑確認全綠。
 - **PR #25 未合併**：`feat(cards): add OmniCard Face v2 with JunAiKey type`，分支 `feat/omni-card-face-v2` 對 `main`，待 CI 變綠後再決定合併。
-- **`pnpm test` 未涵蓋牌套測試**：`package.json` 的 `test` 腳本只跑 `test-soul-entity.js` 與 `test-omni-card-face.js`，`tests/test-card-sets.js`（56 個測試）需另外執行，待補進腳本。
 - **CRDT 數值合併待修**：`src/crdt-engine.ts` 數值欄位以最大值合併，卡牌費用／攻防／忠誠度應改以 `updatedAt` 做 LWW。
 - **`omni_cards` 資料表待建**：`src/sqlite-storage.ts` 尚未建立卡牌資料表。
-- **8 張新事件的配對問題／解決卡待設計**：v2.1.0 新增的 8 張事件卡，其配對問題卡／解決卡尚待設計，對局中暫以通用問題卡「診斷：〈事件名〉」（嚴重度 3）代替。
+- **8 張新事件的配對問題／解決卡**：已於 2026-12-11 核准補齊 16 張，卡冊擴至 53 條。
 - **收藏獎勵待確認**：收藏進度獎勵卡框與解鎖門檻尚未定版。
-- **二進位資產待補**：卡圖（`assets/cards/` 7 張）、風格原稿（`assets/source-art/` 8 張）、規則全書與「繼續」融合版 Word 檔，因連接器只接受 UTF-8 文字、無法推送二進位，尚未入庫（見 `docs/ASSETS.md`），需以 GitHub 網頁上傳或本地 `git clone` 後 push。
+- **二進位資產**：卡圖 7 張、風格原稿 8 張、規則全書與「繼續」融合版 Word 檔已於 2026-12-11 經 GitHub 網頁上傳入庫（見 `docs/ASSETS.md`）。
 - **DC01 圖鑑其餘編號**：011–020、023–030、033–040、042–050、052–060 等區間目前只有編號、無卡牌欄位，無法遷移；12 位陣營英雄（Prisma、Crysta、Pyra 等）亦無卡牌欄位，是否轉為 JunAiKey 卡待決定；DC01-041／051 已於 v2.1.0 遷移為陷阱／環境。
 
 ---
@@ -257,7 +255,7 @@ pnpm lint:fix   # 檢查並自動修復
 
 ### GitHub Actions（`.github/workflows/ci.yml`）
 
-4 個 CI 工作：Lint（BiomeJS）、Type Check（TypeScript）、Test（測試套件）、Build & Publish（編譯並發佈到 npm，僅 main 推送時執行）。目前因上述 pnpm 順序問題失敗，待修正版寫入後恢復。
+4 個 CI 工作：Lint（BiomeJS）、Type Check（TypeScript）、Test（測試套件）、Build & Publish（編譯並發佈到 npm，僅 main 推送時執行）。pnpm 安裝順序已於 2026-12-11 修正。
 
 ---
 
