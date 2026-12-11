@@ -6,7 +6,7 @@
 [![npm version](https://img.shields.io/badge/version-3.0.3-blue)]()
 
 **Soul Archive 版本**：v3.0.3（`@junaikey/soul-archive`）
-**萬能卡牌規則版本**：v2.1.0（2026-12-11 定版）
+**萬能卡牌規則版本**：v2.2.0（2026-12-11 定版，競技場 v1.2 對齊版）
 **最後更新**：2026-12-11
 **建築師**：[DingJun Hong](mailto:dingjun1028@gmail.com)
 **授權**：MIT License
@@ -20,7 +20,7 @@
 | 主線 | 內容 | 狀態 |
 |------|------|------|
 | **JunAiKey Soul Archive** | JunAiKey AI 作業系統的核心知識庫模組：離線優先架構、CRDT 衝突解決、SQLite WASM 儲存、5T 協議合規驗證 | v3.0.3，已發佈至 npm（`@junaikey/soul-archive`） |
-| **萬能卡牌 OmniCard** | 萬能卡牌 TCG 的牌面參數標準（Face v2）、牌套定義、遊戲規則與遊戲模式 | 規則 v2.1.0，在 `feat/omni-card-face-v2` 分支開發中，PR #25 未合併 |
+| **萬能卡牌 OmniCard** | 萬能卡牌 TCG 的牌面參數標準（Face v2）、牌套定義、遊戲規則與遊戲模式 | 規則 v2.2.0，在 `feat/omni-card-face-v2` 分支開發中，PR #25 未合併 |
 
 兩者的關係：Soul Archive 是底層的知識與證據架構（實體、向量時鐘、證據庫、5T 驗證）；萬能卡牌是長在它上面的應用——卡牌以 `SoulEntity` 對映（`id`→`soulId`、`title`→卡名、`content`→效果文字、`status`→審核狀態），卡牌資料同樣走 5T 可溯源、不可篡改的設計。卡牌本身不依賴 Soul Archive 執行，`src/cards/` 可獨立使用。
 
@@ -58,7 +58,7 @@ pnpm typecheck  # TypeScript 型別檢查
 
 ---
 
-## 🃏 萬能卡牌總覽（Face v2，規則 v2.1.0）
+## 🃏 萬能卡牌總覽（Face v2，規則 v2.2.0）
 
 ### 牌面 22 參數
 
@@ -188,7 +188,9 @@ pnpm typecheck  # TypeScript 型別檢查
 | [docs/GAME-RULES.md](docs/GAME-RULES.md) | 萬能卡牌遊戲規則：回合流程、運算點與數據線、戰鬥、關鍵字、封緘、陷阱、環境、忠誠度異能、勝負判定 |
 | [docs/GAME-MODES.md](docs/GAME-MODES.md) | 遊戲模式：TCG 標準模式、萬能對局模式、六式奧義、共用事件牌庫、協作對手牌表 |
 | [docs/ASSETS.md](docs/ASSETS.md) | 資產索引：卡圖、風格原稿、規則全書 Word 檔的收錄狀態 |
-| `docs/omnicard-rulebook.docx`（待補） | 萬能卡牌規則全書：四份規則文件合併版 v2.1.0，二進位檔待以網頁上傳或本地 git push 補入 |
+| `docs/omnicard-rulebook.docx`（待補） | 萬能卡牌規則全書：四份規則文件合併版 v2.2.0，二進位檔待以網頁上傳或本地 git push 補入 |
+| [arena/omnicard-arena-v1.2.html](arena/omnicard-arena-v1.2.html) | 萬能卡牌競技場 v1.2（單檔試玩）：規則 v2.2.0 對齊版 — 主堡 30、起手 5 張、抽空即敗、JunAiKey 不可被攻擊、六式奧義獨立牌庫、陷阱／環境進場；DC01-011～020 為試玩限定 |
+| [docs/ANNOUNCEMENT-2026-12-11.md](docs/ANNOUNCEMENT-2026-12-11.md) | 代理公告（2026-12-11）：7 項對齊裁決摘要、競技場 v1.2 與規則全書 v2.2.0 的位置、尚未處理事項 |
 | `docs/archive/ji-xu-rong-he-guan-tong-ban.docx`（待補） | 「繼續」融合貫通版：48 份 2025-08「繼續」文件的融合版，23 章、附索引與來源對照 |
 
 ### Soul Archive
@@ -321,5 +323,5 @@ MIT License - 詳見 [LICENSE](LICENSE) 檔案
 
 ---
 
-**JunAiKey Soul Archive v3.0.3 × 萬能卡牌 OmniCard Face v2（規則 v2.1.0）**
+**JunAiKey Soul Archive v3.0.3 × 萬能卡牌 OmniCard Face v2（規則 v2.2.0）**
 *CRDT-powered offline-first architecture with 5T protocol compliance*
