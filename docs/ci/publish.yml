@@ -1,0 +1,68 @@
+name: 📦 Publish to npm (manual)
+
+# 手動發佈：main push 不再自動 publish，避免 NPM_TOKEN/scope 未就緒時 CI 常紅、
+# 也避免版本號一改就意外發佈。發佈前請先 bump package.json version 並合併進 main，
+# 再到 Actions 手動執行本 workflow（可先勾 dry_run 驗證打包內容）。
+#
+# 認證二擇一（優先序）：
+# 1. npm Trusted Publishing (OIDC)：在 npmjs.com 的 @junaikey/soul-archive
+#    Settings → Trusted Publisher 綁定 GitHub repo DingJun1028/OmniCard 與
+#    workflow 檔名 publish.yml，即可免 token 發佈（需 npm CLI >= 11.5.1）。
+# 2. NPM_TOKEN secret：npm granular access token，權限限 @junaikey scope
+#    Read and write，存入 repo Settings → Secrets → Actions。
+# 兩者皆未設定時 publish 步會失敗並提示，不影響一般 CI。
+
+on:
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "只驗證打包（npm publish --dry-run），不真正發佈"
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+  id-token: write # npm Trusted Publishing (OIDC) + provenance
+
+jobs:
+  publish:
+    name: 📦 Publish @junaikey/soul-archive
+    runs-on: ubuntu-latest
+    if: github.ref == 'refs/heads/main'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v2
+        with:
+          version: 8
+          run_install: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'pnpm'
+          registry-url: 'https://registry.npmjs.org'
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm run build
+      - run: pnpm run test
+      - name: Check version not already published
+        run: |
+          CURRENT_VERSION=$(node -p "require('./package.json').version")
+          PUBLISHED_VERSION=$(npm show @junaikey/soul-archive version 2>/dev/null || echo "0.0.0")
+          echo "package.json=$CURRENT_VERSION npm=$PUBLISHED_VERSION"
+          if [ "$CURRENT_VERSION" = "$PUBLISHED_VERSION" ]; then
+            echo "::error::版本 $CURRENT_VERSION 已發佈，請先 bump package.json version 再發佈。"
+            exit 1
+          fi
+      - name: Publish to npm
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+          DRY_RUN: ${{ inputs.dry_run }}
+        run: |
+          npm install -g 'npm@^11.5.1'
+          if [ "$DRY_RUN" = "true" ]; then
+            npm publish --access public --dry-run
+          elif [ -n "$NODE_AUTH_TOKEN" ]; then
+            npm publish --access public
+          else
+            # 無 token：走 Trusted Publishing (OIDC)，需先在 npmjs.com 綁定本 repo/workflow
+            npm publish --access public --provenance
+          fi
