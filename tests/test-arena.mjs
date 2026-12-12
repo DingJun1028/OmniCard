@@ -49,7 +49,7 @@ function loadArena(seed) {
 
 console.log('[1] 載入與卡池盤點');
 const ctx = loadArena(20261212);
-assert(ctx.CARDS.length === 63, `卡池 63 張（實際 ${ctx.CARDS.length}）= codex 53 + 試玩限定 10`);
+assert(ctx.CARDS.length === 68, `卡池 68 張（實際 ${ctx.CARDS.length}）= codex 53 + 試玩限定 15`);
 const legacy = ctx.CARDS.filter((c) => c.legacy);
 assert(legacy.length === 31, `legacy 入池 31 張（實際 ${legacy.length}）`);
 const byType = {};
@@ -57,7 +57,7 @@ legacy.forEach((c) => { byType[c.type] = (byType[c.type] || 0) + 1; });
 assert(byType['單位'] === 1 && byType['事件'] === 10 && byType['問題狀況'] === 10 && byType['問題解決'] === 10,
   `legacy 組成 單位1/事件10/問題10/解決10（實際 ${JSON.stringify(byType)}）`);
 assert(ctx.byId('OMNI-CORE-01').rules.includes('奉獻換取神器'), '母牌 OMNI-CORE-01 用字「奉獻換取神器」未改');
-assert(ctx.buildDeck().length === 30 && ctx.buildDeck().includes('OMNICARD-001'), '主牌庫 30 張且含 legacy 測試卡 OMNICARD-001');
+assert(ctx.buildDeck().length === 30 && ctx.buildDeck().includes('OMNICARD-001') && ['DC01-061','DC01-062','DC01-063','DC01-064','DC01-065'].every((id)=>ctx.buildDeck().includes(id)), '主牌庫 30 張且含新卡 DC01-061～065');
 assert(ctx.EVENT_IDS.length === 10, '共用事件牌庫 10 張事件卡');
 assert(ctx.G.me.hp === 30 && ctx.G.me.hand.length === 5, '規則 v2.2.0：主堡 30、起手 5');
 
@@ -207,6 +207,58 @@ console.log('[6] PR #26 審查回歸（CodeRabbit/Codex）');
   const backupKeys = [...store.keys()].filter((k) => k.startsWith('omnicard-save-v1.corrupt-'));
   assert(backupKeys.length >= 1 && store.get(backupKeys[0]) === '{broken json', '損壞存檔原字串已備份');
   assert(c3.document.getElementById('saveStats').textContent.includes('損壞存檔'), '損壞存檔在介面提示');
+}
+
+
+console.log('[7] M2 驗收：收藏冊／進度條／獎勵框／掉落');
+{
+  store.clear();
+  const c = loadArena(2026);
+  assert(c.CODEX_CARDS.length === 53 && c.TRIAL_CARDS.length === 15, '收藏分母 codex 53、試玩限定 15');
+  assert(c.document.getElementById('panel-collection'), '收藏冊頁面存在');
+  assert(c.document.getElementById('collFill'), '進度條存在');
+  assert(c.document.querySelectorAll('#rewardGrid .reward-box').length === 18, '獎勵框 18 個');
+  assert(c.document.querySelectorAll('#collGrid > div').length === 53, '收藏冊列出 53 張');
+  // 見過不計擁有；試玩限定不進分母/掉落
+  const seen0 = c.collSeenCount();
+  c.collMarkSeen('DC01-001'); c.collMarkSeen('DC01-061');
+  assert(c.collSeenCount() >= seen0 && c.collOwnedCount() === 0 && !c.CODEX_CARDS.some((x)=>x.cardId==='DC01-061'), '見過不計入擁有、試玩限定不計分母');
+  assert(c.collGrant('DC01-061', 'drop') === false, '試玩限定不可取得擁有（不進掉落池）');
+  // 邊界 9/10
+  const codex = c.CODEX_CARDS.map((x) => x.cardId);
+  codex.slice(0, 9).forEach((id) => c.collGrant(id, 'drop'));
+  assert(c.collOwnedCount() === 9 && !c.rewardUnlocked('frame-dawn'), '9 張未解鎖一階');
+  c.collGrant(codex[9], 'drop');
+  assert(c.collOwnedCount() === 10 && c.rewardUnlocked('frame-dawn') && c.rewardUnlocked('title-apprentice'), '10 張解鎖一階獎勵');
+  // 重複取得只加 copies
+  const sc0 = c.collScore(); c.collGrant(codex[0], 'drop');
+  assert(c.collOwnedCount() === 10 && c.collScore() === sc0 && c.COLL.owned[codex[0]].copies === 2, '重複取得只加 copies、分數不變');
+  // 跨階補發 + 奧義自選
+  codex.slice(10, 25).forEach((id) => c.collGrant(id, 'drop'));
+  assert(c.collOwnedCount() === 25 && c.rewardUnlocked('secret-art-select'), '25 張解鎖奧義自選');
+  c.COLL.secretArtChoice = 'ART-5'; c.persistColl(); c.newGame();
+  assert(c.G.me.secret.id === 'ART-5', '奧義自選指定式別進獨立奧義牌庫');
+  // 掉落候選：勝 3 選 1、敗保底 1，皆為 codex 未擁有
+  const win3 = c.pickDrop(true), lose1 = c.pickDrop(false);
+  assert(win3.length === 3 && lose1.length === 1 && win3.every((id) => !c.COLL.owned[id] && !c.TRIAL_CARDS.includes(id)), '掉落候選正確（勝3/敗1、codex 未擁有）');
+  // 滿冊與滿分
+  codex.slice(25).forEach((id) => c.collGrant(id, 'drop'));
+  const baseScore = c.CODEX_CARDS.reduce((s2, x) => s2 + c.RAR_SCORE[x.rarity], 0);
+  assert(c.collOwnedCount() === 53 && c.rewardUnlocked('badge-complete') && c.COLL.completedAt, '53 張滿冊獎勵與日期戳');
+  assert(baseScore === 261, `codex 加權滿分 261（實際 ${baseScore}）`);
+  assert(c.pickDrop(true).length === 1, '滿冊掉落保底不為空（重複卡）');
+  // 匯入聯集不倒退
+  const before = c.collOwnedCount();
+  assert(c.collImportData({ owned: {}, seen: {}, bonusScore: 0, unlockedRewards: [] }) && c.collOwnedCount() === before, '匯入聯集合併不倒退');
+  // 持久化
+  assert(store.has('omnicard.collection.v1'), '收藏鍵 omnicard.collection.v1 已寫入');
+  const c2 = loadArena(7);
+  assert(c2.collOwnedCount() === 53, '重開後收藏保留');
+  // 新卡效果：靈光奉獻
+  const c3 = loadArena(8); c3.newGame();
+  const jk = c3.fieldUnit(c3.byId('OMNI-CORE-01'), 'me'); c3.G.me.field.push(jk);
+  const loy = jk.curHp; c3.G.me.hand = ['DC01-065']; c3.G.me.cpu = 9;
+  assert(c3.playCard('me', 0) && jk.curHp === loy + 2, 'DC01-065 靈光奉獻：JunAiKey 忠誠 +2');
 }
 
 console.log(failures ? `\n${failures} 項失敗` : '\n全部測試通過');
