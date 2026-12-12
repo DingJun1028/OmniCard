@@ -1,29 +1,18 @@
-# CI 修復提案（需網頁貼上）
+# GitHub Actions 狀態
 
-GitHub App 無 workflows 權限（寫入 `.github/workflows/` 回 403），
-故本目錄放提案檔，請 DingJun 在 GitHub 網頁把內容貼到對應路徑：
+目前啟用的 workflow 位於 `.github/workflows/`：
 
-- `docs/ci/ci.yml` → `.github/workflows/ci.yml`
-  變更：Build job 移除自動 Publish to npm（main push 不再因 NPM_TOKEN/scope 未就緒常紅），
-  lint/typecheck/test/build 照常。
-- `docs/ci/publish.yml` → `.github/workflows/publish.yml`
-  變更：改手動觸發（workflow_dispatch，含 dry_run）、pnpm + frozen-lockfile、
-  版本已發佈先擋下、認證 OIDC Trusted Publishing 或 NPM_TOKEN 二擇一。
+- `ci.yml`：push、pull request 和手動執行時跑 lint、typecheck、test、build，不會發佈 npm。
+- `publish.yml`：僅能在 `main` 手動執行；預設 `dry_run`，驗證打包但不會真的發佈。正式發佈前須先更新 `package.json` 版本。
 
-## 待 DingJun（金鑰/授權，無法在 repo 內修）
-1. npm Trusted Publishing：在 npmjs.com 的 @junaikey/soul-archive Settings →
-   Trusted Publisher 綁定 DingJun1028/OmniCard + publish.yml；或建立限 @junaikey scope
-   Read and write 的 granular token 存入 repo Secrets `NPM_TOKEN`。
-2. SonarCloud：專案未綁定（404），需在 SonarCloud 建專案綁 repo，或移除 GitHub App；
-   非 Actions 內可修。
-3. 貼上上述兩個 workflow 檔（或給 GitHub App workflows 權限後由 Muse 推）。
+正式發佈需擇一設定認證：
 
-## 根因盤點（2026-12-12，main 550b5da）
-- Build & Publish 失敗：ci.yml 在 main push 自動 `pnpm publish`，NPM_TOKEN/scope 未就緒。
-- publish.yml 舊版用 `npm ci`，但 package-lock.json 與 package.json 不同步
-  （缺 @temporalio/activity、@temporalio/worker、@temporalio/workflow），npm ci 會失敗；
-  本 PR 移除過期 package-lock.json，統一 pnpm-lock.yaml（與 CI 一致）。
-- package.json scripts lint/typecheck/test/build 皆存在，無呼叫不存在 script。
-- 測試/src 無 Windows 專用路徑；repo 無 Continue agent 引用。
-- PR #29 Lint 失敗：新增 src/cards/sets/dc21.ts–dc25.ts，lint 為 `biome check src/`；
-  需在該分支跑 `pnpm lint:fix` 後回讀 diff 再推（不在本 PR 範圍，避免與 #29 衝突）。
+1. 在 npm 的 `@junaikey/soul-archive` 設定 **Trusted Publisher**，綁定 GitHub repository `DingJun1028/OmniCard` 和 workflow `publish.yml`。Workflow 使用 npm 11.5.1 及 OIDC provenance。
+2. 或建立限 `@junaikey` scope 的 granular access token，授予 Read and write，並存入 repository Actions secret `NPM_TOKEN`。
+
+沒有設定認證時，一般 CI 不受影響；手動正式發佈會因 npm 認證缺失而失敗。`docs/ci/ci.yml` 和 `docs/ci/publish.yml` 是 workflow 變更的參考副本，不是 GitHub Actions 的執行入口。
+
+## 其他待處理項目
+
+- SonarCloud 專案尚未綁定（404）；需在 SonarCloud 建立並綁定專案，或移除其 GitHub App。
+- PR #29 的 lint 問題屬於該分支新增的卡牌檔案，應在 PR 分支修正。
