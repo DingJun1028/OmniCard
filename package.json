@@ -96,11 +96,10 @@
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "https://github.com/dingjun1028/JunAiKey-Dashboard.git",
-    "directory": "packages/soul-archive"
+    "url": "git+https://github.com/DingJun1028/OmniCard.git"
   },
   "bugs": {
-    "url": "https://github.com/dingjun1028/JunAiKey-Dashboard/issues"
+    "url": "https://github.com/DingJun1028/OmniCard/issues"
   },
   "homepage": "https://dingjun1028.github.io/JunAiKey-Dashboard/docs/SOUL-ARCHIVE-GUIDE.html",
   "peerDependencies": {
