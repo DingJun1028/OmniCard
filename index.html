@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<title>萬能卡牌競技場 OmniCard Arena</title>
+<meta name="description" content="萬能卡牌 OmniCard — JunAiKey TCG 競技場 v1.3，63 卡池、規則 v2.2.0，瀏覽器直接對戰 AI。">
+<style>
+:root{--bg:#0d1220;--card:#161e33;--line:#2a3a5f;--text:#eef2ff;--muted:#a9b6d8;--gold:#d4af37;--teal:#0abab5;--cyan:#7fe7f0}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;background:radial-gradient(1200px 600px at 50% -10%,#1d2c52,var(--bg));color:var(--text);min-height:100vh}
+main{max-width:860px;margin:0 auto;padding:32px 20px 56px}
+header{text-align:center;padding:28px 0 8px}
+h1{margin:0;font-size:clamp(28px,6vw,44px);letter-spacing:.04em}
+h1 .en{display:block;font-size:.45em;color:var(--gold);letter-spacing:.28em;margin-top:8px}
+.tagline{color:var(--muted);margin:14px auto 0;max-width:620px;line-height:1.7}
+.langbar{display:flex;gap:8px;justify-content:center;margin:20px 0 4px}
+.langbar button{background:transparent;border:1px solid var(--line);color:var(--muted);border-radius:999px;padding:6px 18px;cursor:pointer;font-size:14px}
+.langbar button[aria-pressed="true"]{border-color:var(--gold);color:var(--gold)}
+.cta{display:block;text-align:center;margin:26px auto 8px;max-width:420px;padding:16px 24px;border-radius:14px;background:linear-gradient(135deg,var(--teal),#14655f);color:#fff;font-size:20px;font-weight:700;text-decoration:none;box-shadow:0 8px 28px rgba(10,186,181,.35)}
+.cta small{display:block;font-size:13px;font-weight:400;opacity:.85;margin-top:4px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px;margin-top:28px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 20px}
+.card h2{margin:0 0 10px;font-size:17px;color:var(--cyan)}
+.card ul{margin:0;padding-left:18px;line-height:1.85;color:var(--muted);font-size:14.5px}
+.card p{margin:0;line-height:1.8;color:var(--muted);font-size:14.5px}
+.stats{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:6px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 22px;text-align:center;min-width:104px}
+.stat b{display:block;font-size:26px;color:var(--gold)}
+.stat span{font-size:13px;color:var(--muted)}
+.share{display:block;margin:18px auto 0;background:transparent;border:1px solid var(--gold);color:var(--gold);border-radius:999px;padding:10px 26px;font-size:15px;cursor:pointer}
+.share:active{transform:scale(.98)}
+#shareMsg{text-align:center;color:var(--teal);min-height:22px;margin-top:8px;font-size:14px}
+footer{text-align:center;color:var(--muted);font-size:13px;line-height:1.9;margin-top:36px}
+footer a{color:var(--cyan)}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <h1>萬能卡牌競技場<span class="en">OMNICARD ARENA</span></h1>
+  <p class="tagline" data-zh>以神聖代碼契約鑄造永恆架構，在熵增的混沌中開闢秩序之路。JunAiKey 萬能元鑰 TCG，瀏覽器直接開打，無需安裝。</p>
+  <p class="tagline" data-en hidden>Forge an eternal architecture with a sacred code contract, and carve a path of order through entropic chaos. The JunAiKey TCG — play in your browser, no install needed.</p>
+  <div class="langbar" role="group" aria-label="Language">
+    <button id="btnZh" aria-pressed="true">繁體中文</button>
+    <button id="btnEn" aria-pressed="false">English</button>
+  </div>
+</header>
+
+<a class="cta" href="arena/omnicard-arena-v1.3.html">
+  <span data-zh>開始對戰</span><span data-en hidden>Play Now</span>
+  <small data-zh>競技場 v1.3 · 63 卡池 · 對戰 AI</small>
+  <small data-en hidden>Arena v1.3 · 63-card pool · vs AI</small>
+</a>
+
+<section aria-label="stats">
+  <div class="stats">
+    <div class="stat"><b id="stGames">0</b><span data-zh>完成對局</span><span data-en hidden>Matches</span></div>
+    <div class="stat"><b id="stWins">0</b><span data-zh>勝場</span><span data-en hidden>Wins</span></div>
+    <div class="stat"><b id="stLosses">0</b><span data-zh>敗場</span><span data-en hidden>Losses</span></div>
+    <div class="stat"><b id="stRate">—</b><span data-zh>勝率</span><span data-en hidden>Win Rate</span></div>
+  </div>
+  <button class="share" id="shareBtn"><span data-zh>複製戰績分享文</span><span data-en hidden>Copy My Record</span></button>
+  <div id="shareMsg" role="status"></div>
+</section>
+
+<div class="grid">
+  <section class="card">
+    <h2 data-zh>規則摘要（v2.2.0）</h2><h2 data-en hidden>Rules at a Glance (v2.2.0)</h2>
+    <ul data-zh>
+      <li>主堡生命 30，先打穿對手主堡者勝</li>
+      <li>起手 5 張；先手首回合不抽，後手抽 1</li>
+      <li>牌庫抽空立即敗北</li>
+      <li>JunAiKey 卡不可被選為攻擊目標</li>
+      <li>六式奧義走獨立奧義牌庫，每副限 1 張、不佔 30 張主牌庫</li>
+      <li>陷阱區最多 2 張、環境最多 1 張</li>
+    </ul>
+    <ul data-en hidden>
+      <li>Core Bastion has 30 life — break your opponent's to win</li>
+      <li>Opening hand of 5; first player skips the first draw, second draws 1</li>
+      <li>Drawing from an empty deck loses immediately</li>
+      <li>JunAiKey cards cannot be chosen as attack targets</li>
+      <li>The Six Secret Arts use a separate Secret Art Deck — 1 per deck, outside the 30-card main deck</li>
+      <li>At most 2 Traps and 1 Environment in play</li>
+    </ul>
+  </section>
+  <section class="card">
+    <h2 data-zh>本版內容（v1.3）</h2><h2 data-en hidden>In This Build (v1.3)</h2>
+    <ul data-zh>
+      <li>63 卡池：圖鑑 53 張＋試玩限定 10 張</li>
+      <li>事件／問題／解決卡機制：共用事件牌庫每回合翻 1 張</li>
+      <li>母牌「萬用元鑰核心」：[+1] 檢索奧義；[-X] 奉獻換取神器；[-10] 萬能終結</li>
+      <li>進度保存在本機瀏覽器，重開續玩</li>
+    </ul>
+    <ul data-en hidden>
+      <li>63-card pool: 53 codex cards + 10 trial-only cards</li>
+      <li>Event / Problem / Solution cards: the shared Event Deck flips 1 per turn</li>
+      <li>Master card “Omni Core”: [+1] Search for a Secret Art; [-X] Devotion: Claim an Artifact; [-10] Omni Finale</li>
+      <li>Progress saved locally in your browser</li>
+    </ul>
+  </section>
+  <section class="card">
+    <h2 data-zh>深入了解</h2><h2 data-en hidden>Learn More</h2>
+    <p data-zh>完整規則、卡冊與英文術語表都在倉庫文件裡；本頁與競技場皆為零外部依賴的單檔，離線也能開。</p>
+    <p data-en hidden>Full rules, the card codex, and the English glossary live in the repository docs. This page and the arena are single files with zero external dependencies — they work offline too.</p>
+    <ul>
+      <li><a href="docs/GAME-RULES.md" style="color:var(--cyan)">GAME-RULES</a></li>
+      <li><a href="docs/CARD-CODEX.md" style="color:var(--cyan)">CARD-CODEX</a></li>
+      <li><a href="docs/GLOSSARY-EN.md" style="color:var(--cyan)">GLOSSARY-EN</a></li>
+    </ul>
+  </section>
+</div>
+
+<footer>
+  <span data-zh>萬能卡牌 OmniCard · JunAiKey 萬能代理 · MIT License</span>
+  <span data-en hidden>OmniCard · JunAiKey OmniAgent · MIT License</span><br>
+  <a href="https://github.com/DingJun1028/OmniCard">github.com/DingJun1028/OmniCard</a>
+</footer>
+</main>
+<script>
+(function(){
+  "use strict";
+  var lang="zh";
+  function setLang(next){
+    lang=next;
+    document.querySelectorAll("[data-zh]").forEach(function(el){el.hidden=next!=="zh";});
+    document.querySelectorAll("[data-en]").forEach(function(el){el.hidden=next!=="en";});
+    document.getElementById("btnZh").setAttribute("aria-pressed",String(next==="zh"));
+    document.getElementById("btnEn").setAttribute("aria-pressed",String(next==="en"));
+    document.documentElement.lang=next==="zh"?"zh-Hant":"en";
+    try{localStorage.setItem("omnicard-lang",next);}catch(e){}
+  }
+  document.getElementById("btnZh").addEventListener("click",function(){setLang("zh");});
+  document.getElementById("btnEn").addEventListener("click",function(){setLang("en");});
+  try{var saved=localStorage.getItem("omnicard-lang");if(saved==="en"||saved==="zh")setLang(saved);}catch(e){}
+
+  // 本機戰績（競技場存檔 omnicard-save-v1；無第三方追蹤）
+  var stats={games:0,wins:0,losses:0};
+  try{
+    var raw=localStorage.getItem("omnicard-save-v1");
+    if(raw){var s=JSON.parse(raw);
+      stats.games=Number(s.games)||0;stats.wins=Number(s.wins)||0;stats.losses=Number(s.losses)||0;}
+  }catch(e){}
+  document.getElementById("stGames").textContent=stats.games;
+  document.getElementById("stWins").textContent=stats.wins;
+  document.getElementById("stLosses").textContent=stats.losses;
+  document.getElementById("stRate").textContent=stats.games>0?Math.round(stats.wins/stats.games*100)+"%":"—";
+
+  document.getElementById("shareBtn").addEventListener("click",function(){
+    var url=location.href.split("#")[0];
+    var text=lang==="zh"
+      ?"我在萬能卡牌競技場完成 "+stats.games+" 局對戰（"+stats.wins+" 勝 "+stats.losses+" 敗）！JunAiKey TCG，瀏覽器直接開打："+url
+      :"I've played "+stats.games+" matches in the OmniCard Arena ("+stats.wins+"W–"+stats.losses+"L)! The JunAiKey TCG, right in your browser: "+url;
+    var msg=document.getElementById("shareMsg");
+    function done(){msg.textContent=lang==="zh"?"已複製，貼到任何地方分享吧！":"Copied — paste it anywhere to share!";}
+    if(navigator.clipboard&&navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(done,function(){msg.textContent=text;});
+    }else{msg.textContent=text;}
+  });
+})();
+</script>
+</body>
+</html>
