@@ -17,7 +17,6 @@
 import { createOmniCardFace } from '../omni-card-face';
 import type { OmniCardFace } from '../omni-card-face';
 
-
 // ────────────────────────────────────────
 // 焰牙餘燼（DC22-001）
 // 舊格式：單位 / 普通 / 1 費 / 框色 綠；effect DSL：ember:2 / damage:2
@@ -193,7 +192,7 @@ export const dc22Card007 = createOmniCardFace({
   costDataThreads: 0,
   keywords: [],
   effectId: 'EFFECT_DC22_007',
-  rulesText: '選擇一：爐夜低鳴：燒 +3、失衡 +0.2；選擇二：寂靜禱告：解決 0.2 失衡。',
+  rulesText: '選擇一：爐夜低鳴：熵 +3、失衡 +0.2；選擇二：寂靜禱告：解決 0.2 失衡。',
   tags: ['trial', 'vibe-legacy', 'DC22'],
   status: 'draft',
   version: '2.0.0'
@@ -243,7 +242,8 @@ export const dc22Card009 = createOmniCardFace({
   costDataThreads: 0,
   keywords: [],
   effectId: 'EFFECT_DC22_009',
-  rulesText: '選擇一：立下焰誓：累積 6 層餘燼；選擇二：焰誓爆裂：消耗全部餘燼每層 2 傷害，並造成 3 傷害。',
+  rulesText:
+    '選擇一：立下焰誓：累積 6 層餘燼；選擇二：焰誓爆裂：消耗全部餘燼每層 2 傷害，並造成 3 傷害。',
   tags: ['trial', 'vibe-legacy', 'DC22'],
   status: 'draft',
   version: '2.0.0'
@@ -265,6 +265,4 @@ export const dc22Cards: OmniCardFace[] = [
   dc22Card009
 ];
 
-console.log(
-  `✅ DC22「焰心熔爐」trial 牌套已載入：${dc22Cards.length} 張（vibe 移植，未轉正）`
-);
+console.log(`✅ DC22「焰心熔爐」trial 牌套已載入：${dc22Cards.length} 張（vibe 移植，未轉正）`);

@@ -17,7 +17,6 @@
 import { createOmniCardFace } from '../omni-card-face';
 import type { OmniCardFace } from '../omni-card-face';
 
-
 // ────────────────────────────────────────
 // 鋼刃凝錠（DC23-001）
 // 舊格式：單位 / 普通 / 1 費 / 框色 綠；effect DSL：ingot:2 / damage:2
@@ -193,7 +192,7 @@ export const dc23Card007 = createOmniCardFace({
   costDataThreads: 0,
   keywords: [],
   effectId: 'EFFECT_DC23_007',
-  rulesText: '選擇一：夜鳴低垂：燒 +3、失衡 +0.2；選擇二：寂靜禱告：解決 0.2 失衡。',
+  rulesText: '選擇一：夜鳴低垂：熵 +3、失衡 +0.2；選擇二：寂靜禱告：解決 0.2 失衡。',
   tags: ['trial', 'vibe-legacy', 'DC23'],
   status: 'draft',
   version: '2.0.0'
@@ -243,7 +242,8 @@ export const dc23Card009 = createOmniCardFace({
   costDataThreads: 0,
   keywords: [],
   effectId: 'EFFECT_DC23_009',
-  rulesText: '選擇一：立下鋼誓：累積 6 層鋼錠；選擇二：鋼誓鍛爆：消耗全部鋼錠每層 2 傷害，並造成 3 傷害。',
+  rulesText:
+    '選擇一：立下鋼誓：累積 6 層鋼錠；選擇二：鋼誓鍛爆：消耗全部鋼錠每層 2 傷害，並造成 3 傷害。',
   tags: ['trial', 'vibe-legacy', 'DC23'],
   status: 'draft',
   version: '2.0.0'
@@ -265,6 +265,4 @@ export const dc23Cards: OmniCardFace[] = [
   dc23Card009
 ];
 
-console.log(
-  `✅ DC23「鋼心鍛廳」trial 牌套已載入：${dc23Cards.length} 張（vibe 移植，未轉正）`
-);
+console.log(`✅ DC23「鋼心鍛廳」trial 牌套已載入：${dc23Cards.length} 張（vibe 移植，未轉正）`);

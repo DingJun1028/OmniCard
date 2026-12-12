@@ -17,7 +17,6 @@
 import { createOmniCardFace } from '../omni-card-face';
 import type { OmniCardFace } from '../omni-card-face';
 
-
 // ────────────────────────────────────────
 // 晶刃凝華（DC24-001）
 // 舊格式：單位 / 普通 / 1 費 / 框色 綠；effect DSL：crystal:2 / damage:2
@@ -193,7 +192,7 @@ export const dc24Card007 = createOmniCardFace({
   costDataThreads: 0,
   keywords: [],
   effectId: 'EFFECT_DC24_007',
-  rulesText: '選擇一：夜鈴低鳴：燒 +3、失衡 +0.2；選擇二：寂靜禱告：解決 0.2 失衡。',
+  rulesText: '選擇一：夜鈴低鳴：熵 +3、失衡 +0.2；選擇二：寂靜禱告：解決 0.2 失衡。',
   tags: ['trial', 'vibe-legacy', 'DC24'],
   status: 'draft',
   version: '2.0.0'
@@ -243,7 +242,8 @@ export const dc24Card009 = createOmniCardFace({
   costDataThreads: 0,
   keywords: [],
   effectId: 'EFFECT_DC24_009',
-  rulesText: '選擇一：立下晶誓：累積 6 層晶體；選擇二：晶誓折爆：消耗全部晶體每層 2 傷害，並造成 3 傷害。',
+  rulesText:
+    '選擇一：立下晶誓：累積 6 層晶體；選擇二：晶誓折爆：消耗全部晶體每層 2 傷害，並造成 3 傷害。',
   tags: ['trial', 'vibe-legacy', 'DC24'],
   status: 'draft',
   version: '2.0.0'
@@ -265,6 +265,4 @@ export const dc24Cards: OmniCardFace[] = [
   dc24Card009
 ];
 
-console.log(
-  `✅ DC24「晶冠穹殿」trial 牌套已載入：${dc24Cards.length} 張（vibe 移植，未轉正）`
-);
+console.log(`✅ DC24「晶冠穹殿」trial 牌套已載入：${dc24Cards.length} 張（vibe 移植，未轉正）`);
