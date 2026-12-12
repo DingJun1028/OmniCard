@@ -4,7 +4,7 @@
 **日期**：2026-12-12
 **適用範圍**：萬能卡牌 TCG 的英文牌面、介面、規則書與對外文件
 **依據**：卡冊 53 條、13 類型、7 稀有度、12 元素、8 關鍵字、六式奧義、規則 v2.2.0、母牌 `OMNI-CORE-01`
-**狀態標示**：＝已有程式枚舉或既有裁決依據；＝本表新擬英文，待鼎竣確認後升為定版。
+**狀態標示**：✅＝已有程式枚舉或既有裁決依據；🆕＝本表新擬英文，待鼎竣確認後升為定版。
 
 > 總原則：**JunAiKey 不譯**。專有名詞首次出現時中英並列，之後可用英文；程式枚舉值（code）永遠不改，顯示文字（display）才用本表的英文。
 
@@ -16,8 +16,8 @@
 | --- | --- | --- | --- |
 | 資源 | Resource | `resource` | 產生運算點或數據線 |
 | 單位 | Unit | `unit` | 必有攻擊力與生命 |
-| 法術 | Spell | `spell` | 瞬間／巫術合併於此，以 timing 區分 |
-| 神器 | Artifact | `artifact` | 裝備合併於此，以 subtype 區分 |
+| 法術 | Spell | `spell` | 瞬間／巫術合併於此；現行 schema 無 timing 欄位，以 `trigger` 與 `rulesText` 表達施放時機 |
+| 神器 | Artifact | `artifact` | 裝備合併於此；現行 schema 無 subtype 欄位，以 `rulesText` 表達裝備屬性 |
 | 結界 | Enchantment | `enchantment` | |
 | JunAiKey | JunAiKey | `junaikey` | **不譯**；顯示固定 `JunAiKey` 大小寫，枚舉全小寫 |
 | 地牌 | Land | `land` | |
@@ -68,14 +68,14 @@
 | 中文 | 英文顯示 | 程式枚舉 `rarity` | 顯示代號 | 收藏加權分 |
 | --- | --- | --- | --- | ---: |
 | 普通 | Common | `common` | C | 1 |
-| 非普通 | Uncommon | `uncommon` | —（待裁決） | 2 |
+| 非普通 | Uncommon | `uncommon` | U（競技場現行顯示，暫定） | 2 |
 | 稀有 | Rare | `rare` | R | 3 |
 | 史詩 | Epic | `epic` | SR | 5 |
-| 傳說 | Legendary | `legendary` | —（待裁決） | 8 |
+| 傳說 | Legendary | `legendary` | L（競技場現行顯示，暫定） | 8 |
 | 神話 | Mythic | `mythic` | SSR；異畫版 UR | 12 |
 | 宇宙 | Cosmic | `cosmic` | SEC | 20 |
 
-- 顯示代號沿用既有對照（C／R／SR／SSR／UR／SEC）；`uncommon` 與 `legendary` 目前無顯示代號，**不得自行發明**（如 UC／L），待鼎竣裁決後補入本表。
+- 顯示代號沿用既有對照（C／R／SR／SSR／UR／SEC）；競技場現行已顯示 `uncommon`=U、`legendary`=L，屬**暫定顯示**，待鼎竣裁決是否定版或改碼；裁決前不得再另發明其他代號（如 UC），英文牌面沿用 U／L 並註明暫定。
 - UR 是 `mythic` 的異畫顯示，不是第八級稀有度；英文寫作 "Mythic (Alternate Art)"，不得寫成獨立稀有度名稱。
 - 收藏加權分供收藏規格對照（見 `COLLECTION-REWARDS.md`），英文介面稱 Collection Points。
 
@@ -96,67 +96,67 @@
 
 ## 六、核心術語（50 條）
 
-者為已有裁決或程式依據；者待鼎竣確認。
+✅ 者為已有裁決或程式依據；🆕 者待鼎竣確認（核心術語表每列備註欄首字即狀態標記）。
 
 | # | 中文 | 英文 | 狀態／備註 |
 | ---: | --- | --- | --- |
-| 1 | 萬能卡牌 | OmniCard | 品牌名，不拆譯、不加空格 |
-| 2 | JunAiKey | JunAiKey | 不譯；大小寫固定 |
-| 3 | 萬用元鑰核心 | Omni Master Key Core | 母牌名，編號 `OMNI-CORE-01` 不譯 |
-| 4 | 母牌 | Master Card | 全參數示範卡的專稱 |
-| 5 | 奉獻 | Devotion（名詞）／Devote（動詞） | 鼎竣裁決用字；**禁用 Sacrifice** |
-| 6 | 奉獻換取神器 | Devotion: Claim an Artifact | 母牌 [-X] 異能的英文寫法 |
-| 7 | 忠誠度 | Loyalty | JunAiKey 卡專屬 |
-| 8 | 忠誠度異能 | Loyalty Ability | 如 [+1]、[-X]、[-10] 異能 |
-| 9 | 運算點 | Compute Points (CPU) | 主費用，欄位 `costCpu`；**禁用 Mana** |
-| 10 | 數據線 | Data Threads | 第二資源，欄位 `costDataThreads`；恆用複數形 |
-| 11 | 奧義 | Secret Art | |
-| 12 | 六式奧義 | Six Secret Arts | |
-| 13 | 獨立奧義牌庫 | Secret Art Deck | 每副限 1 張，不佔主牌庫 |
-| 14 | 主牌庫 | Main Deck | 30 張 |
-| 15 | 主堡 | Core Bastion | 競技場用語；生命 30 的攻擊目標 |
-| 16 | 主將 | Commander | 規則書用語；與「主堡」指同一對象，待統一（見使用規則） |
-| 17 | 卡冊 | Card Codex | 53 條收藏清單 |
-| 18 | 牌面 | Card Face | 22 參數的顯示層 |
-| 19 | 規則文字 | Rules Text | 欄位 `rulesText` |
-| 20 | 風味文字 | Flavor Text | 欄位 `flavorText` |
-| 21 | 替代費用 | Alternative Cost | 欄位 `costAlt` |
-| 22 | 觸發時機 | Trigger Timing | 欄位 `trigger` |
-| 23 | 陣營 | Faction | 欄位 `faction` |
-| 24 | 進場 | Enters Play（觸發值 `deploy`） | |
-| 25 | 封緘 | Seal | 程式內部代號 `embargo` 不對外顯示 |
-| 26 | 檢索 | Search | 從牌庫找卡，如「檢索一張奧義卡」= Search for a Secret Art card |
-| 27 | 抽牌 | Draw | |
-| 28 | 棄牌 | Discard | |
-| 29 | 棄牌區 | Discard Pile | |
-| 30 | 移出對局 | Remove from the Match | 奧義打出後結算並移出；不用 Exile |
-| 31 | 消滅 | Destroy | |
-| 32 | 回復 | Restore | 生命回復用 Restore，不用 Heal |
-| 33 | 陷阱區 | Trap Zone | 最多 2 張 |
-| 34 | 環境區 | Environment Zone | 最多 1 張 |
-| 35 | 起手手牌 | Starting Hand | 起手 5 張 |
-| 36 | 構築 | Deckbuilding | |
-| 37 | 同名卡 | Same-Name Card | 構築限制用語 |
-| 38 | 異圖 | Alternate Art | 不另計收藏張數 |
-| 39 | 卡框 | Card Frame | 收藏獎勵外觀 |
-| 40 | 稱號 | Title | 收藏獎勵 |
-| 41 | 收藏進度 | Collection Progress | |
-| 42 | 已擁有 | Owned | 收藏狀態 |
-| 43 | 已見過 | Seen | 收藏狀態；未見為 Unseen |
-| 44 | 試玩限定 | Trial-Limited | 未入卡冊的競技場卡 |
-| 45 | 攻擊力 | Attack (ATK) | 欄位 `atk`，0–7 |
-| 46 | 防禦／生命 | Health (HP) | 欄位 `hp`，0–7；英文統一用 Health |
-| 47 | 費用 | Cost | |
-| 48 | 結算 | Resolve | 效果結算 |
-| 49 | 回合 | Turn | |
-| 50 | 階段 | Phase | |
+| 1 | 萬能卡牌 | OmniCard | ✅ 品牌名，不拆譯、不加空格 |
+| 2 | JunAiKey | JunAiKey | ✅ 不譯；大小寫固定 |
+| 3 | 萬用元鑰核心 | Omni Master Key Core | 🆕 母牌名，編號 `OMNI-CORE-01` 不譯 |
+| 4 | 母牌 | Master Card | 🆕 全參數示範卡的專稱 |
+| 5 | 奉獻 | Devotion（名詞）／Devote（動詞） | ✅ 鼎竣裁決用字；**禁用 Sacrifice** |
+| 6 | 奉獻換取神器 | Devotion: Claim an Artifact | 🆕 母牌 [-X] 異能的英文寫法 |
+| 7 | 忠誠度 | Loyalty | 🆕 JunAiKey 卡專屬 |
+| 8 | 忠誠度異能 | Loyalty Ability | 🆕 如 [+1]、[-X]、[-10] 異能 |
+| 9 | 運算點 | Compute Points (CPU) | ✅ 主費用，欄位 `costCpu`；**禁用 Mana** |
+| 10 | 數據線 | Data Threads | 🆕 第二資源，欄位 `costDataThreads`；恆用複數形 |
+| 11 | 奧義 | Secret Art | 🆕 |
+| 12 | 六式奧義 | Six Secret Arts | 🆕 |
+| 13 | 獨立奧義牌庫 | Secret Art Deck | 🆕 每副限 1 張，不佔主牌庫 |
+| 14 | 主牌庫 | Main Deck | 🆕 30 張 |
+| 15 | 主堡 | Core Bastion | 🆕 競技場用語；生命 30 的攻擊目標 |
+| 16 | 主將 | Commander | 🆕 規則書用語；與「主堡」指同一對象，待統一（見使用規則） |
+| 17 | 卡冊 | Card Codex | ✅ 53 條收藏清單 |
+| 18 | 牌面 | Card Face | 🆕 22 參數的顯示層 |
+| 19 | 規則文字 | Rules Text | ✅ 欄位 `rulesText` |
+| 20 | 風味文字 | Flavor Text | ✅ 欄位 `flavorText` |
+| 21 | 替代費用 | Alternative Cost | ✅ 欄位 `costAlt` |
+| 22 | 觸發時機 | Trigger Timing | ✅ 欄位 `trigger` |
+| 23 | 陣營 | Faction | ✅ 欄位 `faction` |
+| 24 | 進場 | Enters Play（觸發值 `deploy`） | 🆕 |
+| 25 | 封緘 | Seal（🆕 建議） | 🆕 既有規則／撰卡文件已用 Embargo 顯示；程式代號亦為 `embargo`。Seal 為本表新擬，定版前須與既有 Embargo 二選一並全域同步，不得宣稱 embargo 僅內部使用 |
+| 26 | 檢索 | Search | 🆕 從牌庫找卡，如「檢索一張奧義卡」= Search for a Secret Art card |
+| 27 | 抽牌 | Draw | 🆕 |
+| 28 | 棄牌 | Discard | 🆕 |
+| 29 | 棄牌區 | Discard Pile | 🆕 |
+| 30 | 移出對局 | Remove from the Match | 🆕 奧義打出後結算並移出；不用 Exile |
+| 31 | 消滅 | Destroy | 🆕 |
+| 32 | 回復 | Restore | 🆕 生命回復用 Restore，不用 Heal |
+| 33 | 陷阱區 | Trap Zone | 🆕 最多 2 張 |
+| 34 | 環境區 | Environment Zone | 🆕 最多 1 張 |
+| 35 | 起手手牌 | Starting Hand | 🆕 起手 5 張 |
+| 36 | 構築 | Deckbuilding | 🆕 |
+| 37 | 同名卡 | Same-Name Card | 🆕 構築限制用語 |
+| 38 | 異圖 | Alternate Art | 🆕 不另計收藏張數 |
+| 39 | 卡框 | Card Frame | 🆕 收藏獎勵外觀 |
+| 40 | 稱號 | Title | 🆕 收藏獎勵 |
+| 41 | 收藏進度 | Collection Progress | 🆕 |
+| 42 | 已擁有 | Owned | ✅ 收藏狀態 |
+| 43 | 已見過 | Seen | ✅ 收藏狀態；未見為 Unseen |
+| 44 | 試玩限定 | Trial-Limited | 🆕 未入卡冊的競技場卡 |
+| 45 | 攻擊力 | Attack (ATK) | ✅ 欄位 `atk`，0–7 |
+| 46 | 防禦／生命 | Health (HP) | ✅ 欄位 `hp`，0–7；英文統一用 Health |
+| 47 | 費用 | Cost | 🆕 |
+| 48 | 結算 | Resolve | 🆕 效果結算 |
+| 49 | 回合 | Turn | 🆕 |
+| 50 | 階段 | Phase | 🆕 |
 
 母牌規則文字英文範例（v1 建議寫法）：
 
 > [+1] Search for a Secret Art card. [-X] Devotion: Claim an Artifact. [-10] Omni Finale.
 > （中文定版：「[+1] 檢索一張奧義卡；[-X] 奉獻換取神器；[-10] 萬能終結。」）
 
-其中「萬能終結」英譯 Omni Finale 為，待鼎竣確認。
+其中「萬能終結」英譯 Omni Finale 為 🆕，待鼎竣確認。
 
 ---
 
@@ -175,7 +175,7 @@
 - 移出對局 ≠ Exile（一律 Remove from the Match）。
 7. **主堡／主將待統一**：競技場介面用「主堡」、規則書用「主將」，英文暫對應 Core Bastion／Commander；中文正典統一後，英文只保留一個。
 8. **數字與單位**：費用寫 "4 Compute Points"、數據線寫 "1 Data Thread"（單數時去掉 s，僅限自然語言句子；術語本身恆為 Data Threads）；忠誠度寫 "Loyalty 3"；攻防寫 "3/3" 並在首次出現註明 ATK/HP。
-9. **新術語流程**：新卡／新機制出現本表沒有的術語時，先在本表登記中文、枚舉值與建議英文並標，經鼎竣確認後改；不得在單張卡的英文文字裡臨時自創譯法。
+9. **新術語流程**：新卡／新機制出現本表沒有的術語時，先在本表登記中文、枚舉值與建議英文並標 🆕，經鼎竣確認後改為 ✅；不得在單張卡的英文文字裡臨時自創譯法。
 10. **版本維護**：本表修訂須升版本號並在文末記錄變更；已定版譯名原則上不改，確需改名時全域同步牌面、介面、規則書與程式顯示層（枚舉值不動）。
 
 ## 八、條目統計與待裁決
