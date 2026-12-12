@@ -4,13 +4,10 @@ name: 📦 Publish to npm (manual)
 # 也避免版本號一改就意外發佈。發佈前請先 bump package.json version 並合併進 main，
 # 再到 Actions 手動執行本 workflow（可先勾 dry_run 驗證打包內容）。
 #
-# 認證二擇一（優先序）：
-# 1. npm Trusted Publishing (OIDC)：在 npmjs.com 的 @junaikey/soul-archive
-#    Settings → Trusted Publisher 綁定 GitHub repo DingJun1028/OmniCard 與
-#    workflow 檔名 publish.yml，即可免 token 發佈（需 npm CLI >= 11.5.1）。
-# 2. NPM_TOKEN secret：npm granular access token，權限限 @junaikey scope
-#    Read and write，存入 repo Settings → Secrets → Actions。
-# 兩者皆未設定時 publish 步會失敗並提示，不影響一般 CI。
+# 認證使用 npm Trusted Publishing (OIDC)：在 npmjs.com 的
+# @junaikey/soul-archive Settings → Trusted Publisher 綁定 GitHub repo
+# DingJun1028/OmniCard 與 workflow 檔名 publish.yml（需 npm CLI >= 11.5.1）。
+# 尚未完成綁定時，正式發佈會因 npm 認證缺失而失敗，不影響一般 CI。
 
 on:
   workflow_dispatch:
@@ -54,15 +51,11 @@ jobs:
           fi
       - name: Publish to npm
         env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
           DRY_RUN: ${{ inputs.dry_run }}
         run: |
-          npm install -g 'npm@^11.5.1'
+          npm install -g npm@11.5.1
           if [ "$DRY_RUN" = "true" ]; then
             npm publish --access public --dry-run
-          elif [ -n "$NODE_AUTH_TOKEN" ]; then
-            npm publish --access public
           else
-            # 無 token：走 Trusted Publishing (OIDC)，需先在 npmjs.com 綁定本 repo/workflow
             npm publish --access public --provenance
           fi

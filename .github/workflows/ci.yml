@@ -57,10 +57,9 @@ jobs:
       - run: pnpm run test
 
   build:
-    name: 📦 Build & Publish
+    name: 📦 Build
     runs-on: ubuntu-latest
     needs: [lint, typecheck, test]
-    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
     steps:
       - uses: actions/checkout@v4
         with:
@@ -76,15 +75,3 @@ jobs:
           registry-url: 'https://registry.npmjs.org'
       - run: pnpm install --frozen-lockfile
       - run: pnpm run build
-      - name: Publish to npm
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
-        run: |
-          CURRENT_VERSION=$(node -p "require('./package.json').version")
-          PUBLISHED_VERSION=$(npm show @junaikey/soul-archive version 2>/dev/null || echo "0.0.0")
-          if [ "$CURRENT_VERSION" != "$PUBLISHED_VERSION" ]; then
-            echo "📦 發佈新版本：$CURRENT_VERSION"
-            pnpm publish --access public
-          else
-            echo "⚠️  版本未變更，跳過發佈 ($CURRENT_VERSION)"
-          fi
