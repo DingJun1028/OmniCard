@@ -1,13 +1,13 @@
 /**
  * 🔮 JunAiKey CRDT Engine - 整合版
- * 
+ *
  * 向量時鐘 + 場值級合併 + Soul Entity 專用 CRDT
- * 
+ *
  * @version 3.0.0
  * @author DingJun Hong
  */
 
-import { SoulEntity, OmniTag } from './soul-entity';
+import type { OmniTag, SoulEntity } from './soul-entity';
 
 // ────────────────────────────────────────
 // 一、向量時鐘核心
@@ -19,23 +19,36 @@ export type VectorClock = Record<string, number>;
  * 比較兩個向量時鐘
  * @returns 'before' | 'after' | 'concurrent' | 'equal'
  */
-export function compareVectorClocks(v1: VectorClock, v2: VectorClock): 'before' | 'after' | 'concurrent' | 'equal' {
+export function compareVectorClocks(
+  v1: VectorClock,
+  v2: VectorClock
+): 'before' | 'after' | 'concurrent' | 'equal' {
   const allNodes = new Set([...Object.keys(v1), ...Object.keys(v2)]);
-  
+
   let v1Greater = false;
   let v2Greater = false;
-  
+
   for (const nodeId of allNodes) {
     const c1 = v1[nodeId] || 0;
     const c2 = v2[nodeId] || 0;
-    
-    if (c1 > c2) v1Greater = true;
-    if (c2 > c1) v2Greater = true;
+
+    if (c1 > c2) {
+      v1Greater = true;
+    }
+    if (c2 > c1) {
+      v2Greater = true;
+    }
   }
-  
-  if (!v1Greater && !v2Greater) return 'equal';
-  if (v1Greater && !v2Greater) return 'after';
-  if (!v1Greater && v2Greater) return 'before';
+
+  if (!v1Greater && !v2Greater) {
+    return 'equal';
+  }
+  if (v1Greater && !v2Greater) {
+    return 'after';
+  }
+  if (!v1Greater && v2Greater) {
+    return 'before';
+  }
   return 'concurrent';
 }
 
@@ -44,11 +57,11 @@ export function compareVectorClocks(v1: VectorClock, v2: VectorClock): 'before' 
  */
 export function mergeVectorClocks(v1: VectorClock, v2: VectorClock): VectorClock {
   const result: VectorClock = { ...v1 };
-  
+
   for (const [nodeId, counter] of Object.entries(v2)) {
     result[nodeId] = Math.max(result[nodeId] || 0, counter);
   }
-  
+
   return result;
 }
 
@@ -82,7 +95,7 @@ export interface Conflict {
 
 /**
  * 合併兩個 Soul Entity
- * 
+ *
  * 策略:
  * 1. 如果有因果關係 → 採用較新的 (causal)
  * 2. 如果並行寫入 → 場值級合併 (field-level)
@@ -91,7 +104,7 @@ export interface Conflict {
 export function mergeSoulEntities(entity1: SoulEntity, entity2: SoulEntity): MergeResult {
   const comparison = compareVectorClocks(entity1.vectorClock, entity2.vectorClock);
   const conflicts: Conflict[] = [];
-  
+
   // 情況 1: 有因果關係 → 直接採用較新的
   if (comparison === 'before') {
     return { merged: { ...entity2 }, conflicts: [], strategy: 'causal' };
@@ -102,10 +115,10 @@ export function mergeSoulEntities(entity1: SoulEntity, entity2: SoulEntity): Mer
   if (comparison === 'equal') {
     return { merged: { ...entity1 }, conflicts: [], strategy: 'causal' };
   }
-  
+
   // 情況 2: 並行寫入 → 場值級合併
-  console.log(`[CRDT] 偵測到並行寫入，執行場值級合併`);
-  
+  console.log('[CRDT] 偵測到並行寫入，執行場值級合併');
+
   const merged: SoulEntity = {
     ...entity1,
     vectorClock: mergeVectorClocks(entity1.vectorClock, entity2.vectorClock),
@@ -115,14 +128,21 @@ export function mergeSoulEntities(entity1: SoulEntity, entity2: SoulEntity): Mer
       lastModifiedBy: entity2.metadata.lastModifiedBy
     }
   };
-  
+
   // 逐欄位比較合併
-  const fieldsToMerge: (keyof SoulEntity)[] = ['chapterId', 'title', 'subtitle', 'content', 'summary', 'status'];
-  
+  const fieldsToMerge: (keyof SoulEntity)[] = [
+    'chapterId',
+    'title',
+    'subtitle',
+    'content',
+    'summary',
+    'status'
+  ];
+
   for (const field of fieldsToMerge) {
     const val1 = entity1[field];
     const val2 = entity2[field];
-    
+
     if (val1 !== val2) {
       // 記錄衝突
       const conflict: Conflict = {
@@ -132,11 +152,11 @@ export function mergeSoulEntities(entity1: SoulEntity, entity2: SoulEntity): Mer
         resolution: 'auto',
         resolvedValue: undefined as any
       };
-      
+
       // 合併策略
       if (typeof val1 === 'object' || typeof val2 === 'object') {
         // 物件欄位 → 深度合併
-        conflict.resolvedValue = { ...val1 as any, ...val2 as any };
+        conflict.resolvedValue = { ...(val1 as any), ...(val2 as any) };
       } else if (typeof val1 === 'number' && typeof val2 === 'number') {
         // 數字 → 取較大者
         conflict.resolvedValue = Math.max(val1 as number, val2 as number);
@@ -148,10 +168,10 @@ export function mergeSoulEntities(entity1: SoulEntity, entity2: SoulEntity): Mer
           conflict.resolvedValue = val1;
         }
       }
-      
+
       (merged as any)[field] = conflict.resolvedValue;
       conflicts.push(conflict);
-      
+
       // 記錄變更歷史
       if (!merged.fieldHistory) {
         merged.fieldHistory = {};
@@ -166,21 +186,21 @@ export function mergeSoulEntities(entity1: SoulEntity, entity2: SoulEntity): Mer
       merged.fieldHistory[field] = history;
     }
   }
-  
+
   // 合併 tags (OR-Set 策略)
   const allTags = new Map<string, OmniTag>();
-  entity1.metadata.tags.forEach(tag => {
+  for (const tag of entity1.metadata.tags) {
     const key = `${tag.domain}:${tag.category}`;
     allTags.set(key, tag);
-  });
-  entity2.metadata.tags.forEach(tag => {
+  }
+  for (const tag of entity2.metadata.tags) {
     const key = `${tag.domain}:${tag.category}`;
     if (!allTags.has(key)) {
       allTags.set(key, tag);
     }
-  });
+  }
   merged.metadata.tags = Array.from(allTags.values());
-  
+
   return {
     merged,
     conflicts,
@@ -192,7 +212,7 @@ export function mergeSoulEntities(entity1: SoulEntity, entity2: SoulEntity): Mer
 // 三、文字操作轉換 (OT)
 // ────────────────────────────────────────
 
-export type TextOperation = 
+export type TextOperation =
   | { type: 'insert'; position: number; text: string }
   | { type: 'delete'; position: number; length: number }
   | { type: 'retain'; length: number };
@@ -200,7 +220,10 @@ export type TextOperation =
 /**
  * 轉換兩個並行的文字操作
  */
-export function transformOperations(op1: TextOperation, op2: TextOperation): { op1: TextOperation; op2: TextOperation } {
+export function transformOperations(
+  op1: TextOperation,
+  op2: TextOperation
+): { op1: TextOperation; op2: TextOperation } {
   if (op1.type === 'insert' && op2.type !== 'retain') {
     if (op2.position >= op1.position) {
       return {
@@ -209,21 +232,28 @@ export function transformOperations(op1: TextOperation, op2: TextOperation): { o
       };
     }
   }
-  
+
   if (op1.type === 'delete' && op2.type !== 'retain') {
     if (op2.position >= op1.position + op1.length) {
       return {
         op1,
         op2: { ...op2, position: op2.position - op1.length }
       };
-    } else if (op2.position >= op1.position) {
+    }
+    if (op2.position >= op1.position) {
+      if (op2.type === 'delete') {
+        return {
+          op1,
+          op2: { ...op2, position: op1.position, length: Math.max(0, op2.length - op1.length) }
+        };
+      }
       return {
         op1,
-        op2: { ...op2, position: op1.position, length: Math.max(0, op2.length - op1.length) }
+        op2: { ...op2, position: op1.position }
       };
     }
   }
-  
+
   return { op1, op2 };
 }
 
@@ -254,7 +284,7 @@ export interface CRDTState {
 
 export class CRDTManager {
   private state: CRDTState;
-  
+
   constructor(nodeId: string) {
     this.state = {
       nodeId,
@@ -263,7 +293,7 @@ export class CRDTManager {
       syncedOps: []
     };
   }
-  
+
   /**
    * 本地編輯操作
    */
@@ -273,13 +303,13 @@ export class CRDTManager {
       position,
       text
     };
-    
+
     this.state.pendingOps.push(op);
     this.state.vectorClock = incrementVectorClock(this.state.vectorClock, this.state.nodeId);
-    
+
     return op;
   }
-  
+
   /**
    * 接收遠端操作
    */
@@ -290,13 +320,13 @@ export class CRDTManager {
       const result = transformOperations(localOp, transformedOp);
       transformedOp = result.op2;
     }
-    
+
     // 更新向量時鐘
     this.state.vectorClock = mergeVectorClocks(this.state.vectorClock, remoteClock);
-    
+
     return transformedOp;
   }
-  
+
   /**
    * 同步完成
    */
@@ -304,14 +334,14 @@ export class CRDTManager {
     this.state.syncedOps.push(...this.state.pendingOps);
     this.state.pendingOps = [];
   }
-  
+
   /**
    * 取得當前狀態
    */
   getState(): CRDTState {
     return { ...this.state };
   }
-  
+
   /**
    * 取得向量時鐘
    */

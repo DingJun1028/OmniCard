@@ -12,10 +12,10 @@ JunAiKey Soul Archive 是 JunAiKey AI 作業系統的核心知識庫模組，整
 
 | 技術 | 用途 | 來源 |
 |------|------|------|
-| **TypeBox** | Schema 驗證 (AOT Compiler) | [@sinclair/typebox](../typebox-schema/) |
-| **CRDT** | 衝突解決 (向量時鐘 + 場值級合併) | [crdt-conflict-resolution.ts](../typebox-schema/src/crdt-conflict-resolution.ts) |
-| **SQLite WASM** | 離線儲存 | [sqlite-wasm-storage.ts](../typebox-schema/src/sqlite-wasm-storage.ts) |
-| **Ollama** | 本地端 AI Agent | [ai-agent-orchestration.ts](../typebox-schema/src/ai-agent-orchestration.ts) |
+| **TypeBox** | Schema 驗證 (AOT Compiler) | @sinclair/typebox（外部 typebox-schema 專案） |
+| **CRDT** | 衝突解決 (向量時鐘 + 場值級合併) | crdt-conflict-resolution.ts（外部 typebox-schema 專案） |
+| **SQLite WASM** | 離線儲存 | sqlite-wasm-storage.ts（外部 typebox-schema 專案） |
+| **Ollama** | 本地端 AI Agent | ai-agent-orchestration.ts（外部 typebox-schema 專案） |
 
 ---
 
@@ -147,9 +147,9 @@ node tests/test-soul-entity.js
 
 ## 🔗 六、相關資源
 
-- [TypeBox Schema 整合](../typebox-schema/README.md)
-- [CRDT 衝突解決詳解](../typebox-schema/docs/INTEGRATION-GUIDE-2026.md#第 9 章-crdt-衝突解決)
-- [SQLite WASM 實作](../typebox-schema/docs/INTEGRATION-GUIDE-2026.md#第 10 章-sqlite-wasm-本地儲存)
+- TypeBox Schema 整合（外部 typebox-schema 專案）
+- CRDT 衝突解決詳解（外部 typebox-schema 專案）
+- SQLite WASM 實作（外部 typebox-schema 專案）
 - [JunAiKey Dashboard](https://dingjun1028.github.io/JunAiKey-Dashboard/)
 
 ---

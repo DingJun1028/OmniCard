@@ -275,8 +275,8 @@ describe('Soul Sync Workflow', () => {
 
 ## 🔗 六、相關資源
 
-- [Soul Archive README](../../README.md)
-- [TypeBox Schema 整合](../typebox-schema/README.md)
+- [Soul Archive README](../README.md)
+- TypeBox Schema 整合（外部 typebox-schema 專案）
 - [Temporal.io Documentation](https://docs.temporal.io/)
 - [JunAiKey Dashboard](https://dingjun1028.github.io/JunAiKey-Dashboard/)
 

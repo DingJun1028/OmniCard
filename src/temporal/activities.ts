@@ -1,12 +1,5 @@
-/**
- * 🔮 JunAiKey Temporal Activities
- * 
- * 實際執行的業務邏輯 (在 Worker 中運行)
- */
-
-import { Context } from '@temporalio/activity';
-import { validateSoulEntity, checkFiveTCompliance } from '../soul-entity';
 import { mergeSoulEntities } from '../crdt-engine';
+import { checkFiveTCompliance, validateSoulEntity } from '../soul-entity';
 
 export interface ValidationResult {
   valid: boolean;
@@ -24,10 +17,10 @@ export interface MergeResult {
  */
 export async function validateSoulEntityActivity(
   entity: any,
-  checkFiveT: boolean = false
+  checkFiveT = false
 ): Promise<ValidationResult> {
   const result = validateSoulEntity(entity);
-  
+
   if (checkFiveT && result.valid) {
     const fiveTResult = checkFiveTCompliance(entity);
     return {
@@ -36,7 +29,7 @@ export async function validateSoulEntityActivity(
       fiveTCompliant: fiveTResult.compliant
     };
   }
-  
+
   return {
     valid: result.valid,
     errors: result.errors
@@ -47,25 +40,25 @@ export async function validateSoulEntityActivity(
  * Activity: 合併衝突的 Soul Entities
  */
 export async function mergeConflictingEntitiesActivity(
-  entityId: string,
+  _entityId: string,
   newPayload: any,
   newVectorClock: Record<string, number>
 ): Promise<MergeResult> {
   // TODO: 從資料庫取得現有 entity
   // const existingEntity = await db.query('soul_entities', { id: entityId });
-  
+
   // 模擬現有 entity
   const existingEntity = {
     ...newPayload,
     vectorClock: { userA: 1, userB: 0 },
     metadata: { ...newPayload.metadata, updatedAt: Date.now() - 1000 }
   };
-  
+
   const { merged, conflicts } = mergeSoulEntities(existingEntity, {
     ...newPayload,
     vectorClock: newVectorClock
   });
-  
+
   return {
     merged,
     conflicts: conflicts.map(c => ({
@@ -84,15 +77,15 @@ export async function calculateMerkleRootActivity(data: {
   vectorClock: Record<string, number>;
   timestamp: number;
 }): Promise<string> {
-  const crypto = await import('crypto');
-  
+  const crypto = await import('node:crypto');
+
   const hashData = JSON.stringify({
     entityId: data.entityId,
     contentHash: crypto.createHash('sha256').update(data.content).digest('hex'),
     vectorClock: data.vectorClock,
     timestamp: data.timestamp
   });
-  
+
   return crypto.createHash('sha256').update(hashData).digest('hex');
 }
 
@@ -108,10 +101,10 @@ export async function storeToEvidenceVaultActivity(data: {
   // TODO: 實際儲存到 Evidence Vault
   console.log('[Activity] 儲存證據:', {
     entityId: data.entityId,
-    merkleRoot: data.merkleRoot.substring(0, 16) + '...',
+    merkleRoot: `${data.merkleRoot.substring(0, 16)}...`,
     fiveTCompliant: data.fiveTCompliant
   });
-  
+
   return {
     success: true,
     vaultId: `vault-${Date.now()}`

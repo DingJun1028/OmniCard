@@ -1,15 +1,3 @@
-/**
- * 🔮 JunAiKey SQLite WASM Storage - 整合版
- * 
- * TypeBox Schema → SQLite Table 自動轉換
- * 支援 CRUD、事務處理、離線同步
- * 
- * @version 3.0.0
- * @author DingJun Hong
- */
-
-import { SoulEntity, validateSoulEntity } from './soul-entity';
-
 // ────────────────────────────────────────
 // 一、SQLite 資料表定義
 // ────────────────────────────────────────
@@ -118,25 +106,32 @@ export const SyncLogTable: TableDef = {
 export function generateCreateTableSQL(table: TableDef): string {
   const columnDefs = table.columns.map(col => {
     let sql = `${col.name} ${col.type}`;
-    
-    if (col.primaryKey) sql += ' PRIMARY KEY';
-    if (col.autoIncrement) sql += ' AUTOINCREMENT';
-    if (col.unique && !col.primaryKey) sql += ' UNIQUE';
-    if (!col.nullable && !col.primaryKey) sql += ' NOT NULL';
-    
+
+    if (col.primaryKey) {
+      sql += ' PRIMARY KEY';
+    }
+    if (col.autoIncrement) {
+      sql += ' AUTOINCREMENT';
+    }
+    if (col.unique && !col.primaryKey) {
+      sql += ' UNIQUE';
+    }
+    if (!col.nullable && !col.primaryKey) {
+      sql += ' NOT NULL';
+    }
+
     if (col.defaultValue !== undefined) {
-      const defaultVal = typeof col.defaultValue === 'string'
-        ? `'${col.defaultValue}'`
-        : col.defaultValue;
+      const defaultVal =
+        typeof col.defaultValue === 'string' ? `'${col.defaultValue}'` : col.defaultValue;
       sql += ` DEFAULT ${defaultVal}`;
     }
-    
+
     return sql;
   });
-  
+
   let createSQL = `CREATE TABLE IF NOT EXISTS ${table.name} (\n  `;
   createSQL += columnDefs.join(',\n  ');
-  
+
   // 添加索引
   if (table.indexes && table.indexes.length > 0) {
     for (const index of table.indexes) {
@@ -144,7 +139,7 @@ export function generateCreateTableSQL(table: TableDef): string {
       createSQL += `,\n  ${unique}INDEX idx_${index.name} ON ${table.name} (${index.columns.join(', ')})`;
     }
   }
-  
+
   createSQL += '\n);';
   return createSQL;
 }
@@ -152,13 +147,16 @@ export function generateCreateTableSQL(table: TableDef): string {
 /**
  * 生成 INSERT SQL
  */
-export function generateInsertSQL(table: string, data: Record<string, any>): { sql: string; params: any[] } {
+export function generateInsertSQL(
+  table: string,
+  data: Record<string, any>
+): { sql: string; params: any[] } {
   const columns = Object.keys(data);
   const placeholders = columns.map(() => '?').join(', ');
-  
+
   const sql = `INSERT INTO ${table} (${columns.join(', ')}) VALUES (${placeholders});`;
   const params = columns.map(col => data[col]);
-  
+
   return { sql, params };
 }
 
@@ -173,10 +171,10 @@ export function generateUpdateSQL(
 ): { sql: string; params: any[] } {
   const columns = Object.keys(data).filter(col => col !== whereColumn);
   const setClause = columns.map(col => `${col} = ?`).join(', ');
-  
+
   const sql = `UPDATE ${table} SET ${setClause} WHERE ${whereColumn} = ?;`;
   const params = [...columns.map(col => data[col]), whereValue];
-  
+
   return { sql, params };
 }
 
@@ -192,21 +190,21 @@ export function generateSelectSQL(
 ): { sql: string; params: any[] } {
   let sql = `SELECT ${columns.join(', ')} FROM ${table}`;
   const params: any[] = [];
-  
+
   if (where) {
     const conditions = Object.keys(where).map(col => `${col} = ?`);
     sql += ` WHERE ${conditions.join(' AND ')}`;
     params.push(...Object.values(where));
   }
-  
+
   if (orderBy) {
     sql += ` ORDER BY ${orderBy}`;
   }
-  
+
   if (limit) {
     sql += ` LIMIT ${limit}`;
   }
-  
+
   sql += ';';
   return { sql, params };
 }
@@ -214,10 +212,12 @@ export function generateSelectSQL(
 /**
  * 生成 DELETE SQL (Soft Delete)
  */
-export function generateSoftDeleteSQL(table: string, idColumn: string = 'id'): { sql: string; params: any[] } {
+export function generateSoftDeleteSQL(
+  table: string,
+  idColumn = 'id'
+): { sql: string; params: any[] } {
   const sql = `UPDATE ${table} SET deletedAt = ? WHERE ${idColumn} = ?;`;
-  const params = [Date.now(), (params as any)[0]];
-  
+
   return { sql, params: [Date.now()] }; // 實際值在執行時傳入
 }
 
@@ -234,22 +234,22 @@ export interface QueryResult<T> {
 export class SQLiteWASMDatabase {
   private db: any = null;
   private initialized = false;
-  
+
   /**
    * 初始化資料庫
    */
-  async initialize(dbPath: string = ':memory:'): Promise<void> {
+  async initialize(dbPath = ':memory:'): Promise<void> {
     console.log(`[SQLite] 初始化資料庫：${dbPath}`);
-    
+
     // 注意：實際實作需載入 sqlite-wasm
     // const { initSqlJs } = await import('sql.js');
     // const SQL = await initSqlJs({ locateFile: file => `https://path/to/${file}` });
     // this.db = new SQL.Database();
-    
+
     this.initialized = true;
     console.log('✅ SQLite WASM 初始化完成');
   }
-  
+
   /**
    * 建立資料表
    */
@@ -257,43 +257,43 @@ export class SQLiteWASMDatabase {
     if (!this.initialized) {
       throw new Error('資料庫未初始化');
     }
-    
+
     for (const table of tables) {
       const sql = generateCreateTableSQL(table);
       console.log(`[SQLite] 建立資料表：${table.name}`);
       console.log(`       ${sql.substring(0, 80)}...`);
-      
+
       // 實際執行：this.db.exec(sql);
     }
   }
-  
+
   /**
    * 插入資料
    */
   async insert<T extends Record<string, any>>(table: string, data: T): Promise<number> {
-    const { sql, params } = generateInsertSQL(table, data);
+    const { sql } = generateInsertSQL(table, data);
     console.log(`[SQLite] INSERT: ${sql}`);
-    
+
     // 實際執行：this.db.run(sql, params);
     // return this.db.exec('SELECT last_insert_rowid()')[0].getValue(0) as number;
-    
+
     return 1; // 模擬
   }
-  
+
   /**
    * 查詢資料
    */
   async query<T>(table: string, where?: Record<string, any>, limit?: number): Promise<T[]> {
-    const { sql, params } = generateSelectSQL(table, ['*'], where, undefined, limit);
+    const { sql } = generateSelectSQL(table, ['*'], where, undefined, limit);
     console.log(`[SQLite] SELECT: ${sql}`);
-    
+
     // 實際執行：const stmt = this.db.prepare(sql);
     // const results: T[] = [];
     // while (stmt.step()) { results.push(stmt.getAsObject() as T); }
-    
+
     return [] as T[]; // 模擬
   }
-  
+
   /**
    * 更新資料
    */
@@ -301,33 +301,33 @@ export class SQLiteWASMDatabase {
     table: string,
     id: string,
     data: T,
-    idColumn: string = 'id'
+    idColumn = 'id'
   ): Promise<number> {
-    const { sql, params } = generateUpdateSQL(table, data, idColumn, id);
+    const { sql } = generateUpdateSQL(table, data, idColumn, id);
     console.log(`[SQLite] UPDATE: ${sql}`);
-    
+
     // 實際執行：this.db.run(sql, params);
     // return this.db.getRowsModified();
-    
+
     return 1; // 模擬
   }
-  
+
   /**
    * Soft Delete
    */
-  async softDelete(table: string, id: string, idColumn: string = 'id'): Promise<void> {
+  async softDelete(table: string, _id: string, idColumn = 'id'): Promise<void> {
     const sql = `UPDATE ${table} SET deletedAt = ? WHERE ${idColumn} = ?;`;
     console.log(`[SQLite] SOFT DELETE: ${sql}`);
-    
+
     // 實際執行：this.db.run(sql, [Date.now(), id]);
   }
-  
+
   /**
    * 事務處理
    */
   async transaction<T>(callback: () => Promise<T>): Promise<T> {
     console.log('[SQLite] BEGIN TRANSACTION');
-    
+
     try {
       // 實際執行：this.db.exec('BEGIN');
       const result = await callback();
@@ -340,7 +340,7 @@ export class SQLiteWASMDatabase {
       throw error;
     }
   }
-  
+
   /**
    * 關閉資料庫
    */
@@ -369,17 +369,17 @@ export interface SyncOperation {
 export class SyncManager {
   private pendingOps: SyncOperation[] = [];
   private db: SQLiteWASMDatabase;
-  
+
   constructor(db: SQLiteWASMDatabase) {
     this.db = db;
   }
-  
+
   /**
    * 記錄本地操作
    */
   async recordLocalOp(op: SyncOperation): Promise<void> {
     this.pendingOps.push(op);
-    
+
     // 寫入 sync_log
     await this.db.insert('sync_log', {
       id: crypto.randomUUID(),
@@ -389,10 +389,10 @@ export class SyncManager {
       syncedAt: Date.now(),
       syncStatus: 'pending'
     });
-    
+
     console.log(`[Sync] 記錄本地操作：${op.operation} ${op.entityType}/${op.entityId}`);
   }
-  
+
   /**
    * 同步到遠端
    */
@@ -401,33 +401,33 @@ export class SyncManager {
       console.log('[Sync] 無待同步操作');
       return;
     }
-    
+
     console.log(`[Sync] 開始同步 ${this.pendingOps.length} 個操作到 ${serverUrl}`);
-    
+
     // 實際實作：fetch POST to server
     // const response = await fetch(`${serverUrl}/api/sync`, {
     //   method: 'POST',
     //   headers: { 'Content-Type': 'application/json' },
     //   body: JSON.stringify({ operations: this.pendingOps })
     // });
-    
+
     // 模擬成功
     this.pendingOps = [];
     console.log('[Sync] 同步完成');
   }
-  
+
   /**
    * 從遠端接收操作
    */
   async receiveRemoteOps(ops: SyncOperation[]): Promise<void> {
     console.log(`[Sync] 接收 ${ops.length} 個遠端操作`);
-    
+
     for (const op of ops) {
       // 應用遠端操作 (CRDT 合併)
       console.log(`[Sync] 應用遠端操作：${op.operation} ${op.entityId}`);
     }
   }
-  
+
   /**
    * 取得待同步操作
    */

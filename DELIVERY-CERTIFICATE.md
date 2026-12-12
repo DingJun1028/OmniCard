@@ -243,10 +243,10 @@
 
 ### 文件資源
 
-- [README.md](minis://shared/junaikey-soul-archive/README.md) - 完整說明
-- [INTEGRATION.md](minis://shared/junaikey-soul-archive/docs/INTEGRATION.md) - 整合指南
-- [GITHUB-SETUP-GUIDE.md](minis://shared/junaikey-soul-archive/GITHUB-SETUP-GUIDE.md) - GitHub 設定
-- [PROJECT-DASHBOARD.html](minis://shared/junaikey-soul-archive/docs/PROJECT-DASHBOARD.html) - 儀表板
+- [README.md](README.md) - 完整說明
+- [INTEGRATION.md](docs/INTEGRATION.md) - 整合指南
+- [GITHUB-SETUP-GUIDE.md](GITHUB-SETUP-GUIDE.md) - GitHub 設定
+- [PROJECT-DASHBOARD.html](docs/PROJECT-DASHBOARD.html) - 儀表板
 
 ### 聯絡方式
 

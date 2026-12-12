@@ -1,15 +1,14 @@
 /**
  * 🔮 JunAiKey Soul Entity - 整合版
- * 
+ *
  * 結合 TypeBox 驗證 + CRDT 衝突解決 + 5T 協議
- * 
+ *
  * @version 3.0.0
  * @author DingJun Hong (JunAiKey / ESG GO 第一建築師)
  */
 
-import { Type, Static } from '@sinclair/typebox';
+import { type Static, Type } from '@sinclair/typebox';
 import { TypeCompiler } from '@sinclair/typebox/compiler';
-import { Value } from '@sinclair/typebox/value';
 
 // ────────────────────────────────────────
 // 一、基礎型別定義
@@ -60,11 +59,11 @@ export type OmniTag = Static<typeof OmniTagSchema>;
  * Soul Entity 狀態
  */
 export const SoulStatusSchema = Type.Union([
-  Type.Literal('draft'),      // 草稿
-  Type.Literal('review'),     // 審查中
-  Type.Literal('approved'),   // 已批准
-  Type.Literal('published'),  // 已發佈
-  Type.Literal('archived')    // 已歸檔
+  Type.Literal('draft'), // 草稿
+  Type.Literal('review'), // 審查中
+  Type.Literal('approved'), // 已批准
+  Type.Literal('published'), // 已發佈
+  Type.Literal('archived') // 已歸檔
 ]);
 
 export type SoulStatus = Static<typeof SoulStatusSchema>;
@@ -87,36 +86,43 @@ export type SoulMetadata = Static<typeof SoulMetadataSchema>;
 /**
  * Soul Entity 主體
  */
-export const SoulEntitySchema = Type.Object({
-  id: UUIDSchema,
-  chapterId: ChapterIdSchema,
-  title: Type.String({ minLength: 1, maxLength: 500 }),
-  subtitle: Type.Optional(Type.String({ maxLength: 200 })),
-  content: Type.String({ minLength: 1 }),
-  summary: Type.Optional(Type.String({ maxLength: 500 })),
-  status: SoulStatusSchema,
-  metadata: SoulMetadataSchema,
-  
-  // CRDT 元數據
-  vectorClock: Type.Record(Type.String(), Type.Integer({ minimum: 0 })),
-  fieldHistory: Type.Optional(Type.Record(
-    Type.String(),
-    Type.Array(Type.Object({
-      value: Type.Any(),
-      timestamp: Type.Integer(),
-      nodeId: Type.String(),
-      operation: Type.Union([
-        Type.Literal('create'),
-        Type.Literal('update'),
-        Type.Literal('delete')
-      ])
-    }))
-  ))
-}, {
-  $id: 'SoulEntity',
-  title: 'Soul Entity',
-  description: 'JunAiKey Soul Archive 核心實體'
-});
+export const SoulEntitySchema = Type.Object(
+  {
+    id: UUIDSchema,
+    chapterId: ChapterIdSchema,
+    title: Type.String({ minLength: 1, maxLength: 500 }),
+    subtitle: Type.Optional(Type.String({ maxLength: 200 })),
+    content: Type.String({ minLength: 1 }),
+    summary: Type.Optional(Type.String({ maxLength: 500 })),
+    status: SoulStatusSchema,
+    metadata: SoulMetadataSchema,
+
+    // CRDT 元數據
+    vectorClock: Type.Record(Type.String(), Type.Integer({ minimum: 0 })),
+    fieldHistory: Type.Optional(
+      Type.Record(
+        Type.String(),
+        Type.Array(
+          Type.Object({
+            value: Type.Any(),
+            timestamp: Type.Integer(),
+            nodeId: Type.String(),
+            operation: Type.Union([
+              Type.Literal('create'),
+              Type.Literal('update'),
+              Type.Literal('delete')
+            ])
+          })
+        )
+      )
+    )
+  },
+  {
+    $id: 'SoulEntity',
+    title: 'Soul Entity',
+    description: 'JunAiKey Soul Archive 核心實體'
+  }
+);
 
 export type SoulEntity = Static<typeof SoulEntitySchema>;
 
@@ -174,17 +180,17 @@ export function createSoulEntity(
     vectorClock: { [createdBy]: 1 },
     fieldHistory: {}
   };
-  
+
   if (overrides) {
     Object.assign(entity, overrides);
   }
-  
+
   // 驗證
   const result = validateSoulEntity(entity);
   if (!result.valid) {
     throw new Error(`Soul Entity 驗證失敗：${result.errors.join(', ')}`);
   }
-  
+
   return entity;
 }
 
@@ -211,7 +217,7 @@ export function updateSoulEntity(
       [modifiedBy]: (entity.vectorClock[modifiedBy] || 0) + 1
     }
   };
-  
+
   // 記錄變更歷史
   for (const [key, value] of Object.entries(updates)) {
     if (key !== 'id' && key !== 'vectorClock' && key !== 'metadata') {
@@ -228,13 +234,13 @@ export function updateSoulEntity(
       updatedEntity.fieldHistory[key] = history;
     }
   }
-  
+
   // 驗證
   const result = validateSoulEntity(updatedEntity);
   if (!result.valid) {
     throw new Error(`Soul Entity 更新驗證失敗：${result.errors.join(', ')}`);
   }
-  
+
   return updatedEntity;
 }
 
@@ -263,12 +269,12 @@ function incrementVersion(version: string): string {
  * 5T 協議檢查清單
  */
 export interface FiveTCheckResult {
-  traceable: boolean;      // 可溯源
-  transparent: boolean;    // 可透明
-  trackable: boolean;      // 可追蹤
-  tangible: boolean;       // 可觸及
-  trustworthy: boolean;    // 可信任
-  compliant: boolean;      // 整體合規
+  traceable: boolean; // 可溯源
+  transparent: boolean; // 可透明
+  trackable: boolean; // 可追蹤
+  tangible: boolean; // 可觸及
+  trustworthy: boolean; // 可信任
+  compliant: boolean; // 整體合規
   issues: string[];
 }
 
@@ -277,44 +283,42 @@ export interface FiveTCheckResult {
  */
 export function checkFiveTCompliance(entity: SoulEntity): FiveTCheckResult {
   const issues: string[] = [];
-  
+
   // T1: Traceable (可溯源)
-  const traceable = entity.metadata.createdBy !== undefined &&
-                    entity.metadata.createdAt !== undefined &&
-                    entity.fieldHistory !== undefined;
+  const traceable =
+    entity.metadata.createdBy !== undefined &&
+    entity.metadata.createdAt !== undefined &&
+    entity.fieldHistory !== undefined;
   if (!traceable) {
     issues.push('缺少溯源資訊 (creator/createdAt/fieldHistory)');
   }
-  
+
   // T2: Transparent (可透明)
   const transparent = entity.status === 'published' || entity.status === 'approved';
   if (!transparent) {
     issues.push('尚未達到透明狀態 (需 published 或 approved)');
   }
-  
+
   // T3: Trackable (可追蹤)
-  const trackable = entity.vectorClock !== undefined &&
-                    Object.keys(entity.vectorClock).length > 0;
+  const trackable = entity.vectorClock !== undefined && Object.keys(entity.vectorClock).length > 0;
   if (!trackable) {
     issues.push('缺少向量時鐘追蹤');
   }
-  
+
   // T4: Tangible (可觸及)
-  const tangible = entity.content.length > 0 &&
-                   entity.title.length > 0;
+  const tangible = entity.content.length > 0 && entity.title.length > 0;
   if (!tangible) {
     issues.push('內容或標題為空');
   }
-  
+
   // T5: Trustworthy (可信任)
-  const trustworthy = traceable && trackable && tangible &&
-                      entity.metadata.version !== undefined;
+  const trustworthy = traceable && trackable && tangible && entity.metadata.version !== undefined;
   if (!trustworthy) {
     issues.push('未滿足可信賴條件');
   }
-  
+
   const compliant = traceable && transparent && trackable && tangible && trustworthy;
-  
+
   return {
     traceable,
     transparent,
