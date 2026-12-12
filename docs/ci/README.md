@@ -11,7 +11,7 @@
 
 尚未完成 npm Trusted Publisher 綁定時，一般 CI 不受影響；手動正式發佈會因 npm 認證缺失而失敗。`docs/ci/ci.yml` 和 `docs/ci/publish.yml` 是 workflow 變更的參考副本，不是 GitHub Actions 的執行入口。
 
-## 其他待處理項目
+## CI 狀態補充
 
 - PR #29 最新一次檢查（run 48977277753）中 lint、typecheck、test、build 均通過；目前沒有待修的 lint 問題。SonarCloud Code Analysis 檢查仍未通過。
-- SonarCloud 專案目前回報未綁定（404）。需在 SonarCloud 建立並綁定此 repository，或由有權限的管理者停用其 GitHub App。
+- SonarCloud GitHub App 已由管理者從所有 repository 移除，因此 SonarCloud 分析目前在所有 repository 停用；PR #29 上既有的 SonarCloud 結果不會因此重新執行。
