@@ -6,10 +6,18 @@
 [![npm version](https://img.shields.io/badge/version-3.0.3-blue)]()
 
 **Soul Archive 版本**：v3.0.3（`@junaikey/soul-archive`）
-**萬能卡牌規則版本**：v2.2.0（2026-12-11 定版，競技場 v1.2 對齊版）
-**最後更新**：2026-12-11
+**萬能卡牌規則版本**：v2.2.0（2026-12-11 定版，競技場 v1.3 對齊版）
+**最後更新**：2026-12-12
 **建築師**：[DingJun Hong](mailto:dingjun1028@gmail.com)
 **授權**：MIT License
+
+---
+
+## 🎮 立即遊玩（萬能卡牌競技場）
+
+**線上遊玩**：https://dingjun1028.github.io/OmniCard/ （GitHub Pages 啟用後生效；入口頁 `index.html` → 競技場 v1.3）
+
+**本地開啟**：直接用瀏覽器打開倉庫根目錄的 `index.html`，或 `arena/omnicard-arena-v1.3.html`——皆為零外部依賴單檔，離線可玩。進度保存在瀏覽器 localStorage（`omnicard-save-v1`），入口頁會顯示本機戰績並可複製分享文。
 
 ---
 
@@ -20,7 +28,7 @@
 | 主線 | 內容 | 狀態 |
 |------|------|------|
 | **JunAiKey Soul Archive** | JunAiKey AI 作業系統的核心知識庫模組：離線優先架構、CRDT 衝突解決、SQLite WASM 儲存、5T 協議合規驗證 | v3.0.3，已發佈至 npm（`@junaikey/soul-archive`） |
-| **萬能卡牌 OmniCard** | 萬能卡牌 TCG 的牌面參數標準（Face v2）、牌套定義、遊戲規則與遊戲模式 | 規則 v2.2.0，在 `feat/omni-card-face-v2` 分支開發中，PR #25 未合併 |
+| **萬能卡牌 OmniCard** | 萬能卡牌 TCG 的牌面參數標準（Face v2）、牌套定義、遊戲規則與遊戲模式 | 規則 v2.2.0，已合併進 main（PR #25／#26），競技場 v1.3 可玩 |
 
 兩者的關係：Soul Archive 是底層的知識與證據架構（實體、向量時鐘、證據庫、5T 驗證）；萬能卡牌是長在它上面的應用——卡牌以 `SoulEntity` 對映（`id`→`soulId`、`title`→卡名、`content`→效果文字、`status`→審核狀態），卡牌資料同樣走 5T 可溯源、不可篡改的設計。卡牌本身不依賴 Soul Archive 執行，`src/cards/` 可獨立使用。
 
