@@ -1,0 +1,67 @@
+name: 試玩回饋 Playtest Feedback
+description: 玩完一局萬能卡牌競技場後，告訴我們卡住處與平衡感受
+title: "[試玩回饋] "
+labels: ["playtest"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        感謝試玩！競技場：https://dingjun1028.github.io/OmniCard/
+        花一分鐘填完，你的回饋會直接進下一輪迭代。
+  - type: dropdown
+    id: finished
+    attributes:
+      label: 你有完成一局嗎？
+      description: 完成 = 分出勝負（任一方主堡生命歸零或牌庫抽空）
+      options:
+        - 有，完成一局
+        - 有，完成多局
+        - 沒有，中途離開
+        - 沒有，進不去／打不開
+    validations:
+      required: true
+  - type: dropdown
+    id: result
+    attributes:
+      label: 對局結果（若有完成）
+      options:
+        - 我贏了
+        - AI 贏了
+        - 有贏有輸
+        - 不適用
+  - type: textarea
+    id: stuck
+    attributes:
+      label: 卡住處
+      description: 哪一步看不懂、點了沒反應、或不知道下一步要做什麼？請寫回合或畫面位置，越具體越好。
+      placeholder: 例：第 3 回合抽到事件卡，不知道問題狀況卡要怎麼解……
+    validations:
+      required: true
+  - type: dropdown
+    id: balance
+    attributes:
+      label: 平衡感受
+      description: 整體難度與卡牌強度感覺如何？
+      options:
+        - 太簡單，AI 幾乎沒威脅
+        - 剛好，有來有往
+        - 太難，AI 壓著打
+        - 某張卡明顯過強／過弱（請在下方寫卡名）
+  - type: textarea
+    id: cards
+    attributes:
+      label: 印象最深或最有問題的卡
+      description: 卡名＋原因（太強、太弱、效果看不懂、圖很讚都可以）
+      placeholder: 例：萬用元鑰核心的奉獻換取神器很有感；XX 卡費用太低……
+  - type: textarea
+    id: suggestion
+    attributes:
+      label: 建議
+      description: 最想先改的一件事是什麼？
+    validations:
+      required: true
+  - type: input
+    id: device
+    attributes:
+      label: 裝置與瀏覽器（選填）
+      placeholder: 例：iPhone Safari／Windows Chrome

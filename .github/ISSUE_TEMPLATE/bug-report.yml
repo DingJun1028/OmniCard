@@ -1,0 +1,50 @@
+name: 錯誤回報 Bug Report
+description: 競技場或入口頁出現錯誤、畫面異常或無法操作
+title: "[Bug] "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        回報前請先確認：重新整理頁面後問題是否還在？
+        競技場：https://dingjun1028.github.io/OmniCard/
+  - type: textarea
+    id: what
+    attributes:
+      label: 發生了什麼事？
+      description: 你做了什麼、預期看到什麼、實際看到什麼
+      placeholder: 例：點「結束回合」後畫面凍結，AI 沒有行動……
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: 重現步驟
+      description: 一步一步寫，讓我們能重現
+      placeholder: |
+        1. 開啟競技場
+        2. 打出 XX 卡
+        3. ……
+    validations:
+      required: true
+  - type: dropdown
+    id: frequency
+    attributes:
+      label: 發生頻率
+      options:
+        - 每次都發生
+        - 有時發生
+        - 只發生一次
+    validations:
+      required: true
+  - type: input
+    id: device
+    attributes:
+      label: 裝置與瀏覽器
+      placeholder: 例：iPhone 15 Safari／iPad Chrome／Windows Edge
+    validations:
+      required: true
+  - type: textarea
+    id: extra
+    attributes:
+      label: 補充（截圖、回合數、卡名等，選填）

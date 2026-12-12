@@ -6,6 +6,13 @@
 <meta name="color-scheme" content="dark">
 <title>萬能卡牌競技場 OmniCard Arena</title>
 <meta name="description" content="萬能卡牌 OmniCard — JunAiKey TCG 競技場 v1.3，63 卡池、規則 v2.2.0，瀏覽器直接對戰 AI。">
+<meta property="og:type" content="website">
+<meta property="og:title" content="萬能卡牌競技場 OmniCard Arena">
+<meta property="og:description" content="JunAiKey 萬能元鑰 TCG：63 卡池、事件／問題／解決機制、六式奧義。瀏覽器直接開打，無需安裝，玩完留下試玩回饋。">
+<meta property="og:url" content="https://dingjun1028.github.io/OmniCard/">
+<meta property="og:image" content="assets/cards/omni-core-01-master.webp">
+<meta property="og:image:alt" content="母牌「萬用元鑰核心」OMNI-CORE-01">
+<meta name="twitter:card" content="summary_large_image">
 <style>
 :root{--bg:#0d1220;--card:#161e33;--line:#2a3a5f;--text:#eef2ff;--muted:#a9b6d8;--gold:#d4af37;--teal:#0abab5;--cyan:#7fe7f0}
 *{box-sizing:border-box}
@@ -31,6 +38,10 @@ h1 .en{display:block;font-size:.45em;color:var(--gold);letter-spacing:.28em;marg
 .stat span{font-size:13px;color:var(--muted)}
 .share{display:block;margin:18px auto 0;background:transparent;border:1px solid var(--gold);color:var(--gold);border-radius:999px;padding:10px 26px;font-size:15px;cursor:pointer}
 .share:active{transform:scale(.98)}
+.actions{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:14px}
+.actions .share{margin:0}
+.actions a.share{text-decoration:none;display:inline-block}
+.share.primary{border-color:var(--teal);color:var(--teal)}
 #shareMsg{text-align:center;color:var(--teal);min-height:22px;margin-top:8px;font-size:14px}
 footer{text-align:center;color:var(--muted);font-size:13px;line-height:1.9;margin-top:36px}
 footer a{color:var(--cyan)}
@@ -63,6 +74,10 @@ footer a{color:var(--cyan)}
     <div class="stat"><b id="stRate">—</b><span data-zh>勝率</span><span data-en hidden>Win Rate</span></div>
   </div>
   <button class="share" id="shareBtn"><span data-zh>複製戰績分享文</span><span data-en hidden>Copy My Record</span></button>
+  <div class="actions">
+    <a class="share primary" href="https://github.com/DingJun1028/OmniCard/issues/new?template=playtest-feedback.yml" target="_blank" rel="noopener"><span data-zh>留下試玩回饋</span><span data-en hidden>Playtest Feedback</span></a>
+    <button class="share" id="shareGameBtn"><span data-zh>分享遊戲給朋友</span><span data-en hidden>Share the Game</span></button>
+  </div>
   <div id="shareMsg" role="status"></div>
 </section>
 
@@ -158,6 +173,22 @@ footer a{color:var(--cyan)}
     if(navigator.clipboard&&navigator.clipboard.writeText){
       navigator.clipboard.writeText(text).then(done,function(){msg.textContent=text;});
     }else{msg.textContent=text;}
+  });
+
+  document.getElementById("shareGameBtn").addEventListener("click",function(){
+    var url="https://dingjun1028.github.io/OmniCard/";
+    var title=lang==="zh"?"萬能卡牌競技場 OmniCard Arena":"OmniCard Arena";
+    var text=lang==="zh"
+      ?"來試玩萬能卡牌競技場：JunAiKey TCG，63 卡池、瀏覽器直接對戰 AI，玩完還能留下回饋！"
+      :"Try the OmniCard Arena: the JunAiKey TCG with a 63-card pool, vs AI right in your browser!";
+    var msg=document.getElementById("shareMsg");
+    if(navigator.share){
+      navigator.share({title:title,text:text,url:url}).catch(function(){});
+    }else if(navigator.clipboard&&navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text+" "+url).then(function(){
+        msg.textContent=lang==="zh"?"連結已複製，貼給朋友吧！":"Link copied — send it to a friend!";
+      },function(){msg.textContent=url;});
+    }else{msg.textContent=url;}
   });
 })();
 </script>
