@@ -1,6 +1,6 @@
 # OmniCard 英文術語表（Glossary EN）v1
 
-**版本**：v1.0
+**版本**：v1.1
 **日期**：2026-12-12
 **適用範圍**：萬能卡牌 TCG 的英文牌面、介面、規則書與對外文件
 **依據**：卡冊 53 條、13 類型、7 稀有度、12 元素、8 關鍵字、六式奧義、規則 v2.2.0、母牌 `OMNI-CORE-01`
@@ -68,20 +68,20 @@
 | 中文 | 英文顯示 | 程式枚舉 `rarity` | 顯示代號 | 收藏加權分 |
 | --- | --- | --- | --- | ---: |
 | 普通 | Common | `common` | C | 1 |
-| 非普通 | Uncommon | `uncommon` | U（競技場現行顯示，暫定） | 2 |
+| 非普通 | Uncommon | `uncommon` | U | 2 |
 | 稀有 | Rare | `rare` | R | 3 |
 | 史詩 | Epic | `epic` | SR | 5 |
-| 傳說 | Legendary | `legendary` | L（競技場現行顯示，暫定） | 8 |
+| 傳說 | Legendary | `legendary` | L | 8 |
 | 神話 | Mythic | `mythic` | SSR；異畫版 UR | 12 |
 | 宇宙 | Cosmic | `cosmic` | SEC | 20 |
 
-- 顯示代號沿用既有對照（C／R／SR／SSR／UR／SEC）；競技場現行已顯示 `uncommon`=U、`legendary`=L，屬**暫定顯示**，待鼎竣裁決是否定版或改碼；裁決前不得再另發明其他代號（如 UC），英文牌面沿用 U／L 並註明暫定。
+- 顯示代號沿用既有對照（C／U／R／SR／L／SSR／UR／SEC）；`uncommon`=U、`legendary`=L 已於 2026-12-12 經鼎竣裁決**定版**，不得再另發明其他代號（如 UC）。
 - UR 是 `mythic` 的異畫顯示，不是第八級稀有度；英文寫作 "Mythic (Alternate Art)"，不得寫成獨立稀有度名稱。
 - 收藏加權分供收藏規格對照（見 `COLLECTION-REWARDS.md`），英文介面稱 Collection Points。
 
 ## 五、六式奧義
 
-| 中文 | 英文顯示（v1 建議） | 式別 ID | 費用 |
+| 中文 | 英文顯示（定版） | 式別 ID | 費用 |
 | --- | --- | --- | ---: |
 | 一式・真見 | First Art: True Sight | `ART-1` | 5 |
 | 二式・善緣 | Second Art: Benevolent Bond | `ART-2` | 6 |
@@ -92,7 +92,7 @@
 
 - 六式命名取五信「真、善、美、信、通」與終始歸一；英文譯名保留意象，首次出現須中英並列，例如 "First Art: True Sight（一式・真見）"。
 - 「奧義」統譯 Secret Art（見核心術語）；六式合稱 Six Secret Arts。不得譯作 Ultimate／Ultimate Skill，以免與一般終結技混淆。
-- 六式英文名是否採用上表，或改採音譯加註（如 "Zhenjian"）；本表建議意譯為主、中文並列保留專名識別。
+- 六式英文名已於 2026-12-12 經鼎竣裁決採用上表意譯**定版**，中文並列保留專名識別。
 
 ## 六、核心術語（50 條）
 
@@ -114,8 +114,8 @@
 | 12 | 六式奧義 | Six Secret Arts | 🆕 |
 | 13 | 獨立奧義牌庫 | Secret Art Deck | 🆕 每副限 1 張，不佔主牌庫 |
 | 14 | 主牌庫 | Main Deck | 🆕 30 張 |
-| 15 | 主堡 | Core Bastion | 🆕 競技場用語；生命 30 的攻擊目標 |
-| 16 | 主將 | Commander | 🆕 規則書用語；與「主堡」指同一對象，待統一（見使用規則） |
+| 15 | 主堡 | Core Bastion | ✅ 2026-12-12 定版；生命 30 的攻擊目標（舊稱「主將」廢止，英文不用 Commander） |
+| 16 | （已廢止）主將 | — | 舊稱，統一改「主堡」／Core Bastion，見使用規則 7 |
 | 17 | 卡冊 | Card Codex | ✅ 53 條收藏清單 |
 | 18 | 牌面 | Card Face | 🆕 22 參數的顯示層 |
 | 19 | 規則文字 | Rules Text | ✅ 欄位 `rulesText` |
@@ -151,12 +151,12 @@
 | 49 | 回合 | Turn | 🆕 |
 | 50 | 階段 | Phase | 🆕 |
 
-母牌規則文字英文範例（v1 建議寫法）：
+母牌規則文字英文範例（定版寫法）：
 
 > [+1] Search for a Secret Art card. [-X] Devotion: Claim an Artifact. [-10] Omni Finale.
 > （中文定版：「[+1] 檢索一張奧義卡；[-X] 奉獻換取神器；[-10] 萬能終結。」）
 
-其中「萬能終結」英譯 Omni Finale 為 🆕，待鼎竣確認。
+其中「萬能終結」英譯 Omni Finale 已於 2026-12-12 經鼎竣裁決**定版**。
 
 ---
 
@@ -173,7 +173,7 @@
 - 空 ≠ Void、靈 ≠ Soul、雷 ≠ Lightning、暗 ≠ Shadow；
 - 奧義 ≠ Ultimate Skill（一律 Secret Art）；
 - 移出對局 ≠ Exile（一律 Remove from the Match）。
-7. **主堡／主將待統一**：競技場介面用「主堡」、規則書用「主將」，英文暫對應 Core Bastion／Commander；中文正典統一後，英文只保留一個。
+7. **主堡定版**（2026-12-12 裁決）：中文一律「主堡」、英文一律 Core Bastion；舊稱「主將」／Commander 廢止，規則書與競技場同步。
 8. **數字與單位**：費用寫 "4 Compute Points"、數據線寫 "1 Data Thread"（單數時去掉 s，僅限自然語言句子；術語本身恆為 Data Threads）；忠誠度寫 "Loyalty 3"；攻防寫 "3/3" 並在首次出現註明 ATK/HP。
 9. **新術語流程**：新卡／新機制出現本表沒有的術語時，先在本表登記中文、枚舉值與建議英文並標 🆕，經鼎竣確認後改為 ✅；不得在單張卡的英文文字裡臨時自創譯法。
 10. **版本維護**：本表修訂須升版本號並在文末記錄變更；已定版譯名原則上不改，確需改名時全域同步牌面、介面、規則書與程式顯示層（枚舉值不動）。
@@ -190,14 +190,14 @@
 | 核心術語 | 50 |
 | **合計** | **96** |
 
+2026-12-12 已裁決（全數照建議定版）：六式奧義英文名與 Omni Finale、`uncommon`=U／`legendary`=L、「主堡」／Core Bastion 統一。
+
 待鼎竣裁決：
-1. 六式奧義英文名（意譯方案）與「萬能終結」Omni Finale 是否採用。
-2. `uncommon`、`legendary` 的顯示代號。
-3. 「主堡／主將」中文統一與英文對應（Core Bastion／Commander 二擇一）。
-4. 核心術語中條目（母牌 Master Card、封緘 Seal、回復 Restore 等）是否全數升為定版。
+1. 核心術語中條目（母牌 Master Card、封緘 Seal、回復 Restore 等）是否全數升為定版。
 
 ## 九、變更紀錄
 
 | 版本 | 日期 | 變更 |
 | --- | --- | --- |
 | v1.0 | 2026-12-12 | 初版：13 類型、8 關鍵字、12 元素、7 稀有度、六式奧義、50 核心術語，共 96 條 |
+| v1.1 | 2026-12-12 | 命名定版：六式奧義英文、Omni Finale、U／L 代號、主堡／Core Bastion 統一（主將廢止） |

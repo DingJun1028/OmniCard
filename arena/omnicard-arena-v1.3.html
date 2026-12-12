@@ -491,7 +491,7 @@ var CARDS = [
  {cardId:"DC01-004",name:"湮滅武裝·阿瑞斯",type:"單位",rarity:"mythic",element:"火",faction:"奧林帕斯",cost:5,atk:5,hp:4,kw:["貫穿"],trigger:"攻擊時",effectId:"EFFECT_ARES_ANNIHILATION_ARMS",rules:"破盾碎甲，踐踏貫穿；受傷後進入狂戰狀態。",flavor:"戰神所至，盾碎甲裂。",tags:["武裝","貫穿","狂戰"],core:"表達",mece:6},
  {cardId:"DC01-005",name:"深淵智略·黑帝斯",type:"單位",rarity:"mythic",element:"暗",faction:"暗網",cost:6,atk:4,hp:7,kw:["帷幕"],trigger:"進場",effectId:"EFFECT_HADES_STYGIAN_NET",rules:"進場時，對手每有 1 張封緘卡，對手本回合扣除 1 點最大能量；被消滅的隨從流入深淵緩存區。（競技場簡化：對手有封緘卡時，對手本回合運算點 -1）",flavor:"冥河之下，萬物皆有代價。",tags:["統治者","暗網","封鎖"],core:"認知",mece:8},
  {cardId:"DC01-006",name:"裂淵海皇·波賽頓",type:"單位",rarity:"mythic",element:"水",faction:"奧林帕斯",cost:6,atk:4,hp:6,kw:[],trigger:"進場",effectId:"EFFECT_POSEIDON_TIDAL_SURGE",rules:"進場時掀起巨浪，將敵方前排所有隨從移回敵方手牌；敵方隨從登場時生命值 -1 直至回合結束。",flavor:"潮汐退去之後，才見真正的深淵。",tags:["統治者","潮汐","重置"],core:"連結",mece:7},
- {cardId:"DC01-007",name:"心靈壁爐·赫斯提亞",type:"單位",rarity:"mythic",element:"火",faction:"奧林帕斯",cost:4,atk:1,hp:7,kw:[],trigger:"被動",effectId:"EFFECT_HESTIA_ETERNAL_HEARTH",rules:"在場時，己方主將與所有友方隨從每回合開始時回復 2 點生命；進場時驅散己方單位的封緘、冰凍與中毒。（競技場簡化：每回合開始時主堡回復 2）",flavor:"爐火不滅，歸處即在家。",tags:["守護者","聖火","續航"],core:"感知",mece:2},
+ {cardId:"DC01-007",name:"心靈壁爐·赫斯提亞",type:"單位",rarity:"mythic",element:"火",faction:"奧林帕斯",cost:4,atk:1,hp:7,kw:[],trigger:"被動",effectId:"EFFECT_HESTIA_ETERNAL_HEARTH",rules:"在場時，己方主堡與所有友方隨從每回合開始時回復 2 點生命；進場時驅散己方單位的封緘、冰凍與中毒。（競技場簡化：每回合開始時主堡回復 2）",flavor:"爐火不滅，歸處即在家。",tags:["守護者","聖火","續航"],core:"感知",mece:2},
  {cardId:"DC01-008",name:"水星引航員·賽博先驅",type:"單位",rarity:"rare",element:"風",faction:"奧林帕斯",cost:1,atk:1,hp:1,kw:[],trigger:"攻擊時",effectId:"EFFECT_MERCURY_PIONEER_MARK",rules:"攻擊時為目標加上弱點標記，並回復等同傷害的生命。",flavor:"先行一步的人，總看得更遠。",tags:["先驅","標記","吸血"],core:"認知",mece:10},
  {cardId:"DC01-009",name:"密碼破解者·信差學徒",type:"單位",rarity:"rare",element:"風",faction:"奧林帕斯",cost:3,atk:2,hp:2,kw:[],trigger:"進場",effectId:"EFFECT_CIPHER_APPRENTICE_SEARCH",rules:"進場時，從牌庫檢索一張法術或神器卡。（牌庫無符合卡時改抽 1 張）",flavor:"密碼寫在風裡，只給讀得懂的人。",tags:["學徒","檢索"],core:"記憶",mece:7},
  {cardId:"DC01-010",name:"界域超越者·荷米斯",subtitle:"覺醒形態",type:"單位",rarity:"mythic",element:"風",faction:"奧林帕斯",cost:5,atk:4,hp:4,kw:["速攻","帷幕","貫穿"],trigger:"進場",effectId:"EFFECT_HERMES_AWAKENED_TRANSCEND",rules:"進場時，消滅敵方手牌中已被封緘的卡牌，並獲得 2 點額外法力；攻擊穿透護甲與護盾，每回合可攻擊 2 次。",flavor:"超越界域之後，信使即是法則本身。",tags:["超越者","神格顯化"],core:"記憶",mece:1},
@@ -534,10 +534,10 @@ var CARDS = [
  {"cardId":"EVENT-MEMORY-LEAK","name":"記憶滲漏","type":"事件","rarity":"uncommon","element":"靈","color":"稜鏡","faction":"JunAiKey 萬能代理","cost":0,"kw":[],"trigger":"事件翻開","effectId":"EFFECT_EVENT_MEMORY_LEAK","rules":"記憶滲漏：雙方各棄 1 張手牌。","flavor":"JunAiKey 萬能代理・舊牌套遷移卡（CH00）。","tags":["事件","記憶","棄牌"],"status":"草稿（legacy）","version":"2.1.0","chapterId":"CH00","legacy":true,"core":"感知","mece":8},
  {"cardId":"EVENT-SIGNAL-JAM","name":"訊號干擾","type":"事件","rarity":"common","element":"雷","color":"紅","faction":"JunAiKey 萬能代理","cost":0,"kw":[],"trigger":"事件翻開","effectId":"EFFECT_EVENT_SIGNAL_JAM","rules":"訊號干擾：直到下回合開始，所有單位失去速攻。","flavor":"JunAiKey 萬能代理・舊牌套遷移卡（CH00）。","tags":["事件","干擾","速攻"],"status":"草稿（legacy）","version":"2.1.0","chapterId":"CH00","legacy":true,"core":"感知","mece":8},
  {"cardId":"EVENT-TRUST-FRACTURE","name":"信任裂縫","type":"事件","rarity":"uncommon","element":"暗","color":"黑","faction":"JunAiKey 萬能代理","cost":0,"kw":[],"trigger":"事件翻開","effectId":"EFFECT_EVENT_TRUST_FRACTURE","rules":"信任裂縫：雙方 JunAiKey 忠誠度各 -1。","flavor":"JunAiKey 萬能代理・舊牌套遷移卡（CH00）。","tags":["事件","信任","忠誠度"],"status":"草稿（legacy）","version":"2.1.0","chapterId":"CH00","legacy":true,"core":"感知","mece":8},
- {"cardId":"EVENT-GOLDEN-LEDGER","name":"黃金帳本顯現","type":"事件","rarity":"rare","element":"金","color":"金","faction":"JunAiKey 萬能代理","cost":0,"kw":[],"trigger":"事件翻開","effectId":"EFFECT_EVENT_GOLDEN_LEDGER","rules":"黃金帳本顯現：雙方各抽 1 張牌；雙方主將各失去 2 點生命。","flavor":"JunAiKey 萬能代理・舊牌套遷移卡（CH00）。","tags":["事件","帳本","抽牌"],"status":"草稿（legacy）","version":"2.1.0","chapterId":"CH00","legacy":true,"core":"感知","mece":8},
+ {"cardId":"EVENT-GOLDEN-LEDGER","name":"黃金帳本顯現","type":"事件","rarity":"rare","element":"金","color":"金","faction":"JunAiKey 萬能代理","cost":0,"kw":[],"trigger":"事件翻開","effectId":"EFFECT_EVENT_GOLDEN_LEDGER","rules":"黃金帳本顯現：雙方各抽 1 張牌；雙方主堡各失去 2 點生命。","flavor":"JunAiKey 萬能代理・舊牌套遷移卡（CH00）。","tags":["事件","帳本","抽牌"],"status":"草稿（legacy）","version":"2.1.0","chapterId":"CH00","legacy":true,"core":"感知","mece":8},
  {"cardId":"EVENT-TIME-DRIFT","name":"時間漂移","type":"事件","rarity":"uncommon","element":"時","color":"藍","faction":"JunAiKey 萬能代理","cost":0,"kw":[],"trigger":"事件翻開","effectId":"EFFECT_EVENT_TIME_DRIFT","rules":"時間漂移：回合玩家本回合運算點上限 -1（最低 1）。","flavor":"JunAiKey 萬能代理・舊牌套遷移卡（CH00）。","tags":["事件","時間","能量"],"status":"草稿（legacy）","version":"2.1.0","chapterId":"CH00","legacy":true,"core":"感知","mece":8},
  {"cardId":"EVENT-EARTH-TREMOR","name":"地脈震盪","type":"事件","rarity":"common","element":"土","color":"紅","faction":"JunAiKey 萬能代理","cost":0,"kw":[],"trigger":"事件翻開","effectId":"EFFECT_EVENT_EARTH_TREMOR","rules":"地脈震盪：全場單位各受到 1 點傷害。","flavor":"JunAiKey 萬能代理・舊牌套遷移卡（CH00）。","tags":["事件","地脈","傷害"],"status":"草稿（legacy）","version":"2.1.0","chapterId":"CH00","legacy":true,"core":"感知","mece":8},
- {"cardId":"EVENT-SPIRIT-RESONANCE","name":"靈感共鳴","type":"事件","rarity":"rare","element":"靈","color":"稜鏡","faction":"JunAiKey 萬能代理","cost":0,"kw":[],"trigger":"事件翻開","effectId":"EFFECT_EVENT_SPIRIT_RESONANCE","rules":"靈感共鳴：雙方主將各回復 3 點生命；回合玩家抽 1 張牌。","flavor":"JunAiKey 萬能代理・舊牌套遷移卡（CH00）。","tags":["事件","靈感","回復"],"status":"草稿（legacy）","version":"2.1.0","chapterId":"CH00","legacy":true,"core":"感知","mece":8},
+ {"cardId":"EVENT-SPIRIT-RESONANCE","name":"靈感共鳴","type":"事件","rarity":"rare","element":"靈","color":"稜鏡","faction":"JunAiKey 萬能代理","cost":0,"kw":[],"trigger":"事件翻開","effectId":"EFFECT_EVENT_SPIRIT_RESONANCE","rules":"靈感共鳴：雙方主堡各回復 3 點生命；回合玩家抽 1 張牌。","flavor":"JunAiKey 萬能代理・舊牌套遷移卡（CH00）。","tags":["事件","靈感","回復"],"status":"草稿（legacy）","version":"2.1.0","chapterId":"CH00","legacy":true,"core":"感知","mece":8},
  {"cardId":"PROBLEM-ENTROPY-SURGE","name":"診斷: 熵增失衡","type":"問題狀況","rarity":"uncommon","element":"暗","color":"黑","faction":"JunAiKey 萬能代理","cost":0,"kw":[],"trigger":"事件生成置場","effectId":"EFFECT_PROBLEM_DIAGNOSIS_ENTROPY_SURGE","rules":"由「熵增浪潮」引發的系統失衡；影響效能，嚴重度 3。","flavor":"JunAiKey 萬能代理・舊牌套遷移卡（CH00）。","tags":["問題","診斷","熵增"],"status":"草稿（legacy）","version":"2.2.0","chapterId":"CH00","severity":3,"legacy":true,"core":"認知","mece":11},
  {"cardId":"SOLUTION-ENTROPY-SURGE","name":"解決: 熵增失衡","type":"問題解決","rarity":"rare","element":"木","color":"綠","faction":"萬能代理","cost":2,"kw":[],"trigger":"無","effectId":"EFFECT_SOLUTION_REPAIR_ENTROPY_SURGE","rules":"以萬能符文與進化引擎修復熵增失衡；萬能代理執行，預期熵減為嚴重度 × 0.5。解題者抽 1 張牌；場上有己方 JunAiKey 卡時，可改為該卡忠誠度 +1。","flavor":"JunAiKey 萬能代理・舊牌套遷移卡（CH00）。","tags":["解決","修復","萬能符文","進化引擎"],"status":"草稿（legacy）","version":"2.2.0","chapterId":"CH00","spell":"legacy-solution","legacy":true,"core":"記憶","mece":12},
  {"cardId":"PROBLEM-MEMORY-LEAK","name":"診斷: 記憶滲漏","type":"問題狀況","rarity":"uncommon","element":"暗","color":"黑","faction":"JunAiKey 萬能代理","cost":0,"kw":[],"trigger":"事件生成置場","effectId":"EFFECT_PROBLEM_DIAGNOSIS_MEMORY_LEAK","rules":"由「記憶滲漏」引發的系統失衡；影響效能，嚴重度 3。","flavor":"JunAiKey 萬能代理・舊牌套遷移卡（CH00）。","tags":["問題","診斷","記憶"],"status":"草稿（legacy）","version":"2.2.0","chapterId":"CH00","severity":3,"legacy":true,"core":"認知","mece":11},
@@ -556,15 +556,15 @@ var CARDS = [
  {"cardId":"SOLUTION-SPIRIT-RESONANCE","name":"解決: 靈感過載","type":"問題解決","rarity":"rare","element":"木","color":"綠","faction":"萬能代理","cost":2,"kw":[],"trigger":"無","effectId":"EFFECT_SOLUTION_REPAIR_SPIRIT_RESONANCE","rules":"以萬能符文與進化引擎修復靈感過載；萬能代理執行，預期熵減為嚴重度 × 0.5。解題者抽 1 張牌；場上有己方 JunAiKey 卡時，可改為該卡忠誠度 +1。","flavor":"JunAiKey 萬能代理・舊牌套遷移卡（CH00）。","tags":["解決","修復","萬能符文","進化引擎"],"status":"草稿（legacy）","version":"2.2.0","chapterId":"CH00","spell":"legacy-solution","legacy":true,"core":"記憶","mece":12}
 ];
 /* v1.2：六式奧義（規則書 v2.2.0）：獨立奧義牌庫，每副限 1 張，不佔 30 張主牌庫。
-   共通條件：場上有己方 JunAiKey 卡，且己方主將生命 15 以下或對手主將生命 10 以下；
+   共通條件：場上有己方 JunAiKey 卡，且己方主堡生命 15 以下或對手主堡生命 10 以下；
    打出後移出對局。個別條件與效果見下表（GAME-MODES.md 第三節）。 */
 var SECRET_ARTS=[
  {id:"ART-1",name:"一式・真見",cost:5,rules:"檢視對手手牌，封緘其中費用最高的一張卡 1 回合（該卡費用 +2）；抽 1 張牌。"},
- {id:"ART-2",name:"二式・善緣",cost:6,rules:"己方主將回復 6 點生命，友方單位各回復 2 點生命；己方 JunAiKey 忠誠度 +1。"},
+ {id:"ART-2",name:"二式・善緣",cost:6,rules:"己方主堡回復 6 點生命，友方單位各回復 2 點生命；己方 JunAiKey 忠誠度 +1。"},
  {id:"ART-3",name:"三式・美詠",cost:6,rules:"己方所有單位本回合獲得速攻且攻擊 +2（進場當回合的單位亦可立即攻擊）。"},
  {id:"ART-4",name:"四式・信約",cost:7,rules:"從棄牌區取回 2 張己方卡入手牌；己方 JunAiKey 忠誠度 +2。"},
  {id:"ART-5",name:"五式・通達",cost:7,rules:"抽 3 張牌；本回合運算點 +2。"},
- {id:"ART-6",name:"六式・終始歸一",cost:8,rules:"己方 JunAiKey 忠誠度 -5；消滅對手場上所有單位，對手主將失去 5 點生命。"}
+ {id:"ART-6",name:"六式・終始歸一",cost:8,rules:"己方 JunAiKey 忠誠度 -5；消滅對手場上所有單位，對手主堡失去 5 點生命。"}
 ];
 /* v1.2：試玩限定（卡冊尚無對應，待正式設計，保留不刪卡） */
 var TRIAL_CARDS=["DC01-011","DC01-012","DC01-013","DC01-014","DC01-015","DC01-016","DC01-017","DC01-018","DC01-019","DC01-020","DC01-061","DC01-062","DC01-063","DC01-064","DC01-065"];
@@ -1359,7 +1359,7 @@ function useLoyalty(who, u, kind){
   render(); checkEnd(); return true;
 }
 /* ═══════════ 六式奧義（v1.2：獨立奧義牌庫，每副 1 張，不佔主牌庫） ═══════════
-   共通條件：場上有己方 JunAiKey 卡，且己方主將生命 15 以下或對手主將生命 10 以下；
+   共通條件：場上有己方 JunAiKey 卡，且己方主堡生命 15 以下或對手主堡生命 10 以下；
    另須滿足各式個別條件並支付費用；打出後移出對局（secretUsed，不進棄牌區）。 */
 function jkUnit(who){ var f=null; G[who].field.forEach(function(u){if(u.def.type==="JunAiKey")f=u}); return f; }
 function secretCondOk(who){
@@ -1367,7 +1367,7 @@ function secretCondOk(who){
   if(!p.secret) return {ok:false,reason:"無奧義卡"};
   if(p.secretUsed) return {ok:false,reason:"奧義已打出（移出對局）"};
   var jk=jkUnit(who); if(!jk) return {ok:false,reason:"場上沒有己方 JunAiKey 卡"};
-  if(!(p.hp<=15||foe.hp<=10)) return {ok:false,reason:"須己方主將生命 15 以下或對手主將生命 10 以下"};
+  if(!(p.hp<=15||foe.hp<=10)) return {ok:false,reason:"須己方主堡生命 15 以下或對手主堡生命 10 以下"};
   if(p.cpu<p.secret.cost) return {ok:false,reason:"運算點不足（需 "+p.secret.cost+"，目前 "+p.cpu+"）"};
   var a=p.secret;
   if(a.id==="ART-2"&&p.field.filter(function(u){return u.def.type==="單位"}).length<1) return {ok:false,reason:"二式須場上至少 1 個單位"};
