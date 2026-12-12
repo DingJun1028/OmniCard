@@ -4,6 +4,7 @@
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.6-blue?logo=typescript)](https://www.typescriptlang.org/)
 [![BiomeJS](https://img.shields.io/badge/BiomeJS-98%20rules-green)](https://biomejs.dev/)
 [![npm version](https://img.shields.io/badge/version-3.0.3-blue)]()
+[![Play Online](https://img.shields.io/badge/%E7%AB%8B%E5%8D%B3%E9%81%8A%E7%8E%A9-OmniCard%20Arena-teal)](https://dingjun1028.github.io/OmniCard/)
 
 **Soul Archive 版本**：v3.0.3（`@junaikey/soul-archive`）
 **萬能卡牌規則版本**：v2.2.0（2026-12-11 定版，競技場 v1.3 對齊版）
@@ -15,9 +16,17 @@
 
 ## 🎮 立即遊玩（萬能卡牌競技場）
 
-**線上遊玩**：https://dingjun1028.github.io/OmniCard/ （GitHub Pages 啟用後生效；入口頁 `index.html` → 競技場 v1.3）
+**線上遊玩**：https://dingjun1028.github.io/OmniCard/ （GitHub Pages 已上線；入口頁 `index.html` → 競技場 v1.3）
 
 **本地開啟**：直接用瀏覽器打開倉庫根目錄的 `index.html`，或 `arena/omnicard-arena-v1.3.html`——皆為零外部依賴單檔，離線可玩。進度保存在瀏覽器 localStorage（`omnicard-save-v1`），入口頁會顯示本機戰績並可複製分享文。
+
+### 🗣️ 試玩回饋（M4 冷啟動，目標 30 份）
+
+玩完一局後花一分鐘告訴我們：有沒有完成一局、卡在哪、平衡感覺如何。
+
+- [留下試玩回饋](https://github.com/DingJun1028/OmniCard/issues/new?template=playtest-feedback.yml)
+- [回報錯誤](https://github.com/DingJun1028/OmniCard/issues/new?template=bug-report.yml)
+- 收集計畫與招募文案：[docs/PLAYTEST.md](docs/PLAYTEST.md)
 
 ---
 
