@@ -1,0 +1,1310 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<title>萬能卡牌競技場</title>
+<style>
+:root{
+  --bg:#f4f7f7; --panel:#ffffff; --panel2:#eef4f3; --ink:#14201e; --muted:#5c6f6c;
+  --line:#d7e3e1; --cyan:#0abab5; --emerald:#059669; --gold:#d4af37; --gold-ink:#7a5c00;
+  --danger:#b42318; --field:#e8f1ef; --card:#ffffff; --shadow:0 10px 28px rgba(10,60,55,.12);
+  --radius:16px;
+}
+@media (prefers-color-scheme: dark){
+  :root{ --bg:#0c1413; --panel:#14201e; --panel2:#1a2a27; --ink:#e8f2f0; --muted:#9db5b1;
+  --line:#2a3d3a; --field:#101d1b; --card:#182624; --shadow:0 10px 28px rgba(0,0,0,.45); --gold-ink:#e8c95a; }
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;background:var(--bg);color:var(--ink);padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+button,[role="button"],select,input,summary{min-height:36px}
+button{font:inherit;cursor:pointer}
+.wrap{max-width:1180px;margin:0 auto;padding:0 16px 48px}
+
+/* ── Top bar + tabs ── */
+.topbar{position:sticky;top:0;z-index:50;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+.topbar-in{max-width:1180px;margin:0 auto;padding:10px 16px 0}
+.brand{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.brand h1{font-size:20px;margin:0;letter-spacing:.02em}
+.brand .en{font-size:12px;color:var(--muted);letter-spacing:.14em}
+.brand .ver{margin-left:auto;font-size:12px;color:var(--muted)}
+.brand .ver b{color:var(--emerald)}
+nav.tabs{display:flex;gap:6px;margin-top:10px;overflow-x:auto;scrollbar-width:none}
+nav.tabs::-webkit-scrollbar{display:none}
+.tab-btn{flex:1 0 auto;border:0;background:transparent;color:var(--muted);padding:10px 14px;font-size:15px;font-weight:600;border-bottom:3px solid transparent;min-height:44px;white-space:nowrap}
+.tab-btn[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--cyan)}
+.tab-btn:focus-visible,.btn:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
+.panel{display:none;padding-top:20px}
+.panel.active{display:block}
+.lede{color:var(--muted);font-size:14px;line-height:1.7;margin:4px 0 16px;max-width:72ch}
+
+/* ── Buttons / chips ── */
+.btn{border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:999px;padding:8px 16px;font-weight:600;font-size:14px}
+.btn.primary{background:var(--emerald);border-color:var(--emerald);color:#fff}
+.btn.cyan{background:var(--cyan);border-color:var(--cyan);color:#04211f}
+.btn.gold{background:var(--gold);border-color:var(--gold);color:#241a00}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.chip{border:1px solid var(--line);background:var(--panel);color:var(--muted);border-radius:999px;padding:6px 13px;font-size:13px;font-weight:600;min-height:36px}
+.chip[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+.toolbar select,.toolbar input[type="search"]{border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:10px;padding:8px 10px;font:inherit;font-size:14px}
+.toolbar input[type="search"]{flex:1 1 180px}
+
+/* ── Card (TCG face, 63×88 ratio) ── */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(218px,1fr));gap:16px}
+.tcard{--el:#888;border-radius:14px;background:var(--card);border:2px solid var(--el);box-shadow:var(--shadow);overflow:hidden;display:flex;flex-direction:column;aspect-ratio:63/88;max-height:430px;text-align:left;padding:0;width:100%}
+.tcard .chead{display:flex;align-items:center;gap:7px;padding:8px 10px 6px}
+.cost{flex:0 0 auto;width:30px;height:30px;border-radius:50%;background:var(--el);color:#fff;font-weight:800;display:grid;place-items:center;font-size:15px;box-shadow:inset 0 -3px 0 rgba(0,0,0,.25)}
+.cname{font-weight:800;font-size:15px;line-height:1.25;flex:1}
+.cid{font-size:10px;color:var(--muted);letter-spacing:.06em}
+.art{margin:0 10px;height:34%;border-radius:9px;background:linear-gradient(140deg,var(--el),color-mix(in srgb,var(--el) 35%,#0c2b28));display:grid;place-items:center;position:relative;overflow:hidden}
+.art .glyph{font-size:52px;color:rgba(255,255,255,.92);text-shadow:0 4px 18px rgba(0,0,0,.35);font-weight:800}
+.art .fac{position:absolute;left:8px;bottom:6px;font-size:10px;color:#fff;background:rgba(0,0,0,.35);padding:2px 7px;border-radius:999px}
+.art .rar{position:absolute;right:8px;top:6px;font-size:10px;font-weight:800;color:#1c1500;background:var(--gold);padding:2px 7px;border-radius:999px}
+.art img.card-art{width:100%;height:100%;object-fit:cover;object-position:top center;display:block}
+.tcard.master{border:3px solid transparent;background:linear-gradient(var(--card),var(--card)) padding-box,linear-gradient(135deg,#f2c14e,#e86ab0,#7c5cd6,#0abab5,#3fae8a) border-box;box-shadow:0 14px 34px rgba(124,92,214,.30)}
+.tcard.master .art{height:40%}
+.master-badge{display:inline-block;background:linear-gradient(90deg,#7c5cd6,#0abab5);color:#fff;font-size:10px;font-weight:800;letter-spacing:.08em;padding:2px 8px;border-radius:999px;vertical-align:2px}
+.subtitle{font-size:11px;color:var(--muted);font-weight:600;line-height:1.3}
+.cost-alt{font-size:11px;color:var(--muted)}
+.typeline{display:flex;gap:6px;align-items:center;padding:7px 10px 0;font-size:11.5px;color:var(--muted);flex-wrap:wrap}
+.typeline .t{font-weight:700;color:var(--ink)}
+.kw{display:inline-block;background:var(--panel2);border:1px solid var(--line);border-radius:5px;padding:0 5px;font-size:10.5px;font-weight:700;color:var(--ink)}
+.rules{padding:6px 10px;font-size:12.5px;line-height:1.55;flex:1}
+.flavor{padding:0 10px 6px;font-size:11px;color:var(--muted);font-style:italic}
+.cfoot{margin-top:auto;display:flex;align-items:center;gap:8px;padding:7px 10px;border-top:1px solid var(--line);background:var(--panel2)}
+.stats{margin-left:auto;font-weight:900;font-size:17px}
+.stats small{font-size:10px;color:var(--muted);font-weight:600}
+.elem-dot{width:9px;height:9px;border-radius:50%;background:var(--el);display:inline-block}
+.empty{border:1.5px dashed var(--line);border-radius:var(--radius);padding:34px 18px;text-align:center;color:var(--muted)}
+
+/* ── Arena ── */
+.arena-head{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+.scoreboard{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:stretch;margin-bottom:12px}
+.hero{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:12px 14px}
+.hero.ai{border-top:4px solid #7c5cd6}
+.hero.me{border-top:4px solid var(--emerald)}
+.hero .who{font-size:12px;color:var(--muted);font-weight:700;letter-spacing:.08em}
+.hero .hp{font-size:30px;font-weight:900;line-height:1.1}
+.hero .hp small{font-size:13px;color:var(--muted);font-weight:600}
+.hero.targetable{outline:3px solid var(--gold);cursor:pointer}
+.vs{align-self:center;font-weight:900;color:var(--muted);font-size:13px;text-align:center}
+.cpu-line{font-size:13px;color:var(--muted)}
+.cpu-pips{display:flex;gap:3px;margin-top:5px;flex-wrap:wrap}
+.pip{width:11px;height:11px;border-radius:3px;background:var(--line)}
+.pip.on{background:var(--cyan)}
+.board{background:var(--field);border:1px solid var(--line);border-radius:20px;padding:12px}
+.lane-label{font-size:11px;font-weight:800;letter-spacing:.12em;color:var(--muted);margin:4px 2px 8px}
+.lane{display:flex;gap:10px;flex-wrap:wrap;min-height:118px;align-content:flex-start}
+.lane .slot-hint{color:var(--muted);font-size:13px;border:1.5px dashed var(--line);border-radius:12px;padding:26px 14px;flex:1;text-align:center}
+.mini{--el:#888;width:148px;border-radius:12px;background:var(--card);border:2px solid var(--el);padding:8px;position:relative;box-shadow:var(--shadow)}
+.mini .mn{font-weight:800;font-size:13px;line-height:1.3;padding-right:26px}
+.mini .mc{position:absolute;top:6px;right:6px;width:24px;height:24px;border-radius:50%;background:var(--el);color:#fff;font-weight:800;display:grid;place-items:center;font-size:12px}
+.mini .mr{font-size:11px;color:var(--muted);line-height:1.5;margin-top:3px}
+.mini .ms{font-weight:900;font-size:16px;margin-top:4px}
+.mini .ms small{font-size:10px;color:var(--muted);font-weight:600}
+.mini.tapped{opacity:.55;transform:rotate(2.5deg)}
+.mini.can-attack{outline:3px solid var(--emerald);cursor:pointer}
+.mini.selected{outline:3px solid var(--gold)}
+.mini.targetable{outline:3px solid #e0674f;cursor:pointer}
+.mini .kw{margin-top:4px}
+.hand-zone{margin-top:14px}
+.hand{display:flex;gap:10px;flex-wrap:wrap}
+.hand .tcard{width:196px;flex:0 0 auto}
+.hand .tcard.playable{outline:3px solid var(--emerald);cursor:pointer}
+.hand .tcard:not(.playable){opacity:.75}
+.arena-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.log{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:12px 14px;margin-top:14px;max-height:190px;overflow:auto}
+.log h3{margin:0 0 8px;font-size:13px;letter-spacing:.08em;color:var(--muted)}
+.log p{margin:0 0 5px;font-size:13.5px;line-height:1.55}
+.log p b{color:var(--emerald)}
+.banner{border-radius:var(--radius);padding:14px 16px;font-weight:800;font-size:17px;margin-bottom:12px;display:none}
+.banner.show{display:block}
+.banner.win{background:color-mix(in srgb,var(--emerald) 16%,var(--panel));border:1.5px solid var(--emerald)}
+.banner.lose{background:color-mix(in srgb,var(--danger) 10%,var(--panel));border:1.5px solid var(--danger)}
+.hint{font-size:13px;color:var(--muted);margin-top:8px;line-height:1.6}
+
+/* ── Spec / dashboard ── */
+.bento{display:grid;grid-template-columns:repeat(12,1fr);gap:14px}
+.box{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:16px 18px}
+.box h3{margin:0 0 10px;font-size:16px}
+.box h4{margin:14px 0 6px;font-size:13.5px;color:var(--emerald)}
+.box p,.box li{font-size:14px;line-height:1.7;color:var(--ink)}
+.box .muted{color:var(--muted)}
+.box ul{margin:6px 0;padding-left:20px}
+.span4{grid-column:span 4}.span6{grid-column:span 6}.span8{grid-column:span 8}.span12{grid-column:span 12}
+@media(max-width:820px){.span4,.span6,.span8{grid-column:span 12}}
+table.spec{width:100%;border-collapse:collapse;font-size:13.5px}
+table.spec th,table.spec td{border-bottom:1px solid var(--line);padding:7px 8px;text-align:left;vertical-align:top;line-height:1.55}
+table.spec th{color:var(--muted);font-size:12px;letter-spacing:.06em;white-space:nowrap}
+code,.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12.5px}
+pre{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:14px;overflow-x:auto;font-size:12.5px;line-height:1.65;margin:0}
+.face-diagram{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px}
+.face-part{border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;font-size:13px}
+.face-part b{display:block;font-size:13.5px;margin-bottom:2px}
+.face-part span{color:var(--muted);font-size:12px;line-height:1.5;display:block}
+.stat-num{font-size:34px;font-weight:900;line-height:1}
+.stat-lab{font-size:12.5px;color:var(--muted);margin-top:4px}
+.bar-row{display:grid;grid-template-columns:86px 1fr 34px;gap:8px;align-items:center;font-size:13px;margin:5px 0}
+.bar-track{height:12px;background:var(--panel2);border-radius:6px;overflow:hidden}
+.bar-fill{height:100%;border-radius:6px}
+.calc{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px}
+.calc label{font-size:12.5px;color:var(--muted);font-weight:700;display:block}
+.calc input,.calc select{width:100%;margin-top:4px;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:9px;padding:8px;font:inherit}
+.calc-out{background:var(--panel2);border-radius:12px;padding:12px 14px;font-size:14px;line-height:1.7;margin-top:12px}
+dialog{border:1px solid var(--line);border-radius:18px;background:var(--panel);color:var(--ink);max-width:min(480px,94vw);padding:0;box-shadow:var(--shadow)}
+dialog::backdrop{background:rgba(0,0,0,.5)}
+.dlg-in{padding:18px}
+.dlg-in .tcard{margin:0 auto 12px;max-width:250px}
+.guide-overlay{position:fixed;inset:0;z-index:100;background:rgba(0,0,0,.55);display:none;align-items:center;justify-content:center;padding:16px}
+.guide-overlay.show{display:flex}
+.guide-card{background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow);max-width:560px;width:100%;max-height:90vh;overflow:auto;padding:22px}
+.guide-card h2{margin:0 0 6px;font-size:20px}
+.guide-card h3{margin:14px 0 4px;font-size:14.5px;color:var(--emerald)}
+.guide-card p,.guide-card li{font-size:14px;line-height:1.7}
+.guide-card ul{margin:4px 0;padding-left:20px}
+footer{color:var(--muted);font-size:12.5px;text-align:center;padding:8px 16px 20px;line-height:1.7}
+@media(max-width:560px){
+  nav.tabs{flex-wrap:wrap;overflow-x:visible}
+  .tab-btn{flex:1 1 40%;white-space:normal}
+  .scoreboard{grid-template-columns:1fr 1fr}.vs{display:none}
+  .hero{padding:10px}
+  .hero .hp{font-size:24px}
+  .cpu-line{font-size:11.5px;line-height:1.6}
+  .pip{width:9px;height:9px}
+  .hand .tcard{width:calc(50% - 5px)}
+  .grid{grid-template-columns:repeat(auto-fill,minmax(160px,1fr))}
+  .mini{width:calc(50% - 5px)}
+}
+@media (prefers-reduced-motion: reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-in">
+    <div class="brand">
+      <h1>萬能卡牌</h1><span class="en">競技場 · 圖鑑 · 參數 · 儀表板</span>
+      <span class="ver">競技場 <b>v1.3</b> · 牌面參數第二版 · JunAiKey · 規則 v2.2.0</span>
+    </div>
+    <nav class="tabs" role="tablist" aria-label="主要分頁">
+      <button class="tab-btn" role="tab" data-tab="gallery" aria-selected="false">卡牌圖鑑</button>
+      <button class="tab-btn" role="tab" data-tab="arena" aria-selected="true">競技場對戰</button>
+      <button class="tab-btn" role="tab" data-tab="spec" aria-selected="false">牌面參數第二版</button>
+      <button class="tab-btn" role="tab" data-tab="dash" aria-selected="false">JunAiKey 儀表板</button>
+    </nav>
+  </div>
+</header>
+
+<div class="wrap">
+
+<!-- ══════════ 競技場 ══════════ -->
+<section class="panel active" id="panel-arena" role="tabpanel">
+  <p class="lede">跟電腦對手打一場完整的萬能卡牌對戰：主堡 30 點生命，起手 5 張（先手首回合不抽、後手抽 1 張），牌庫抽空即敗，JunAiKey 不可被指定為攻擊目標。每回合運算點 +1 並回滿，點手牌出牌，點自己場上的單位再點目標攻擊。有「嘲諷」的單位必須先打掉，「速攻」出場當回合就能攻擊。另有獨立奧義牌庫（每副 1 張六式奧義，不佔 30 張主牌庫）、陷阱區（最多 2 張）與環境區（最多 1 張）。先把對方主堡打到 0 就贏。</p>
+  <div class="banner" id="banner"></div>
+  <div class="scoreboard">
+    <div class="hero ai" id="aiHero">
+      <div class="who">電腦對手 · 腐化者陣營</div>
+      <div class="hp"><span id="aiHp">30</span> <small>/ 30 主堡</small></div>
+      <div class="cpu-line">運算點 <span id="aiCpuTxt">0</span><span class="cpu-pips" id="aiPips"></span>　手牌 <span id="aiHandN">0</span>　牌庫 <span id="aiDeckN">0</span></div>
+    </div>
+    <div class="vs">回合 <span id="turnN">1</span><br><span id="phaseTxt">你的回合</span></div>
+    <div class="hero me">
+      <div class="who">你 · 檔案主義者陣營</div>
+      <div class="hp"><span id="meHp">30</span> <small>/ 30 主堡</small></div>
+      <div class="cpu-line">運算點 <span id="meCpuTxt">0</span><span class="cpu-pips" id="mePips"></span>　牌庫 <span id="meDeckN">0</span>　墓地 <span id="meGraveN">0</span></div>
+    </div>
+  </div>
+
+  <div class="board">
+    <div class="lane-label">對手戰場</div>
+    <div class="lane" id="aiField"></div>
+    <div class="lane-label" style="margin-top:12px">你的戰場（上限 5）</div>
+    <div class="lane" id="meField"></div>
+  </div>
+
+  <div class="hand-zone">
+    <div class="lane-label">你的手牌 — 點一張出牌（綠框 = 費用夠）</div>
+    <div class="hand" id="meHand"></div>
+  </div>
+
+  <div class="arena-actions">
+    <button class="btn primary" id="endTurnBtn" style="min-height:44px;padding:10px 22px">結束回合 → 電腦行動</button>
+    <button class="btn" id="mulliganBtn">重新洗牌開局</button>
+    <button class="btn gold" id="newGameBtn">新對局</button>
+    <button class="btn" id="guideBtn">新手引導</button>
+  </div>
+  <div class="arena-actions">
+    <button class="btn gold" id="secretBtn" style="min-height:44px;padding:10px 22px">打出奧義</button>
+    <span class="hint" id="secretInfo" style="margin-top:0"></span>
+  </div>
+  <p class="hint" id="saveStats" aria-live="polite"></p>
+  <p class="hint" id="arenaStatus"></p>
+  <p class="hint" id="arenaHint">出牌階段：點手牌出牌（陷阱蓋放進陷阱區、環境進環境區、神器常駐）；攻擊階段：點你場上亮綠框的單位，再點對手單位或對手主堡（JunAiKey 不可被指定為攻擊目標）。萬用元鑰核心每回合可啟動 1 次忠誠度異能：[+1] 檢索奧義並抽牌、[-X] 奉獻 2 點忠誠從牌庫檢索神器、[-10] 萬能終結（消滅對手全場單位、主堡失去 5 點生命）。奧義每副 1 張，場上有己方 JunAiKey 且己方主堡 15 以下或對手主堡 10 以下時可打出，打出後移出對局。</p>
+
+  <div class="log" id="log" aria-live="polite"><h3>對戰紀錄</h3></div>
+</section>
+
+<!-- ══════════ 圖鑑 ══════════ -->
+<section class="panel" id="panel-gallery" role="tabpanel">
+  <p class="lede">這個空間內建的完整卡池，全部使用牌面參數第二版：運算點費用、攻防 0–7、關鍵字最多 3 個、每張卡都有效果編號可以對回程式。點任一張卡看完整參數。DC01-002～010 已換為卡冊版本；DC01-011～020 為「試玩限定」（卡冊尚無對應，待正式設計）；DC01-021/022/031/032/041/051 與 Herald 信使 5 張為 v1.2 新進場；v1.3（M2）legacy 31 張全數入池（原 legacy 15 張＋配對問題／解決 16 張），卡池共 63 張＝codex 53 張＋試玩限定 DC01-011～020 共 10 張。事件卡進共用事件牌庫翻開結算並生成問題卡，對應解決卡生成入手牌（2 費打出解題）。</p>
+  <div class="toolbar" id="typeChips" role="group" aria-label="依類型篩選"></div>
+  <div class="toolbar">
+    <input type="search" id="q" placeholder="搜尋卡名、標籤、效果編號…" aria-label="搜尋卡牌">
+    <select id="fElem" aria-label="依元素篩選"><option value="">全部元素</option></select>
+    <select id="fRar" aria-label="依稀有度篩選"><option value="">全部稀有度</option></select>
+    <select id="fSort" aria-label="排序">
+      <option value="id">依編號</option><option value="cost">依費用低→高</option>
+      <option value="costD">依費用高→低</option><option value="pow">依強度值</option>
+    </select>
+    <span class="muted" id="galCount" style="font-size:13px;color:var(--muted)"></span>
+  </div>
+  <div class="grid" id="galGrid"></div>
+  <div class="empty" id="galEmpty" style="display:none">沒有符合條件的卡。換個篩選試試。</div>
+</section>
+
+<!-- ══════════ 牌面參數第二版 ══════════ -->
+<section class="panel" id="panel-spec" role="tabpanel">
+  <p class="lede">牌面參數第二版 把「印得出來的牌面」「卡牌定義」「對局狀態」拆成三層，解決舊版 萬能鑰匙卡 把 40 多個欄位混在一起的問題。圖鑑、競技場、儀表板共用這一套定義。</p>
+  <div class="bento">
+    <div class="box span12">
+      <h3>牌面分區（63 × 88 毫米）</h3>
+      <div class="face-diagram">
+        <div class="face-part"><b>上緣 12%</b><span>卡名（≤20 字）、運算點費用、元素色框</span></div>
+        <div class="face-part"><b>中間 48%</b><span>插畫、陣營標記、稀有度燙金</span></div>
+        <div class="face-part"><b>中下 28%</b><span>類型行、關鍵字、規則文字（≤2 行約 60 字）、風味文字 1 行</span></div>
+        <div class="face-part"><b>下緣 12%</b><span>攻／防或忠誠度、卡牌編號、系列編號</span></div>
+      </div>
+      <p class="muted" style="font-size:13px">框色跟元素走；稀有度只改燙金與邊框工藝，不改主色，避免認卡混亂。設計師註記（提交紀錄、作者、日期）放卡背或資料庫，不擠正面。</p>
+    </div>
+
+    <div class="box span6">
+      <h3>牌面卡 六層參數</h3>
+      <table class="spec">
+        <tr><th>層</th><th>欄位</th></tr>
+        <tr><td>1 識別</td><td><code>cardId</code>（如 DC01-001）、<code>soulId</code>（UUID）、<code>chapterId</code>（CH01–CH99）、<code>name</code>、<code>subtitle</code></td></tr>
+        <tr><td>2 分類</td><td><code>type</code>、<code>rarity</code>、<code>element</code>、<code>faction</code> 陣營</td></tr>
+        <tr><td>3 費用</td><td><code>costCpu</code> 0–10、<code>costDataThreads</code> 0–3（預設 0）、<code>costAlt</code> 替代費用</td></tr>
+        <tr><td>4 戰鬥</td><td>單位 <code>atk</code>/<code>hp</code> 0–7；JunAiKey <code>loyalty</code> 0–10；其餘數值（能量、共鳴…）有值才顯示小圖示</td></tr>
+        <tr><td>5 規則</td><td><code>keywords</code> ≤3、<code>trigger</code>、<code>effectId</code>、<code>rulesText</code> ≤60 字、<code>flavorText</code> 1 行、<code>tags</code> ≤4</td></tr>
+        <tr><td>6 系統映射</td><td><code>meceDimension</code> 1–12、<code>plane</code>、<code>ring</code>、<code>core</code> 五大核心、<code>pillar</code> 四支柱、<code>balanceTag</code></td></tr>
+      </table>
+    </div>
+
+    <div class="box span6">
+      <h3>統一後的枚舉（第二版定版）</h3>
+      <table class="spec">
+        <tr><th>項目</th><th>第二版定義</th></tr>
+        <tr><td>類型</td><td>程式共 11 種、牌面顯示 9 種：資源、單位、法術、神器、結界、<b>JunAiKey</b>、事件、問題狀況、問題解決（瞬間／巫術併入法術以施放時機區分，裝備併入神器）</td></tr>
+        <tr><td>稀有度</td><td>程式共 7 級（普通 → 宇宙）；牌面對照：超稀有 = 史詩、雙超稀有 = 神話、究極稀有 = 神話異畫、祕密稀有 = 宇宙</td></tr>
+        <tr><td>元素</td><td>12 元素：火、水、土、風、雷、光、暗、金、木、時、空、靈（舊版「無」對到空、「靈魂」對到靈）</td></tr>
+        <tr><td>顏色</td><td>8 色只管框色與介面，不影響玩法，不再把顏色當元素</td></tr>
+        <tr><td>陣營</td><td>檔案主義者、腐化者、塑造者、無</td></tr>
+        <tr><td>關鍵字</td><td>速攻、先攻、滯空、貫穿、帷幕、嘲諷（布林清單，最多 3 個）</td></tr>
+        <tr><td>觸發</td><td>進場、攻擊時、死亡時、回合開始、被動、無</td></tr>
+      </table>
+    </div>
+
+    <div class="box span6">
+      <h3>平衡公式試算</h3>
+      <p class="muted" style="font-size:13.5px">強度值 = atk + hp + 關鍵字權重（速攻 1.0、先攻 0.8、帷幕 1.2、貫穿 0.7、滯空 0.5、嘲諷 0.6）；建議費用 estCost = ceil(強度值 ÷ 2)（無條件進位）。效果越強，攻防就要越低。</p>
+      <div class="calc">
+        <label>攻擊 atk<input type="number" id="cAtk" min="0" max="7" value="3"></label>
+        <label>生命 hp<input type="number" id="cHp" min="0" max="7" value="3"></label>
+        <label>關鍵字 1<select id="cK1"><option value="0">無</option><option value="1">速攻 1.0</option><option value="0.8">先攻 0.8</option><option value="1.2">帷幕 1.2</option><option value="0.7">貫穿 0.7</option><option value="0.5">滯空 0.5</option><option value="0.6">嘲諷 0.6</option></select></label>
+        <label>關鍵字 2<select id="cK2"><option value="0">無</option><option value="1">速攻 1.0</option><option value="0.8" selected>先攻 0.8</option><option value="1.2">帷幕 1.2</option><option value="0.7">貫穿 0.7</option><option value="0.5">滯空 0.5</option><option value="0.6">嘲諷 0.6</option></select></label>
+      </div>
+      <div class="calc-out" id="calcOut"></div>
+      <p class="muted" style="font-size:13px">對照：荷米斯 3/3＋速攻＋先攻 = 7.8，estCost 4、實際費用 3，偏差 +1——神話級刻意超模的節奏核心；阿波羅 4 費只有 2 血，用玻璃大砲平衡。v1.3 平衡掃描：全卡池單位偏差皆在 ±1 內，無 ≥2 異常（見 BALANCE-REPORT.md）。</p>
+    </div>
+
+    <div class="box span6">
+      <h3>最小架構定義（TypeBox 風格）</h3>
+      <pre>export const OmniCardFaceSchema = Type.Object({
+  soulId: UUIDSchema,
+  cardId: Type.String({
+    pattern: '^([A-Z]+[0-9]+)-([0-9]+)$' }),
+  chapterId: ChapterIdSchema, // CH01–CH99
+  name: Type.String({ minLength: 1, maxLength: 20 }),
+  type: CardTypeSchema,       // 含 'junaikey'
+  rarity: CardRaritySchema,   // 7 級
+  element: Element12Schema,   // 12 元素
+  costCpu: Type.Integer({ minimum: 0, maximum: 10 }),
+  atk: Type.Optional(Type.Integer({ min: 0, max: 7 })),
+  hp:  Type.Optional(Type.Integer({ min: 0, max: 7 })),
+  loyalty: Type.Optional(
+    Type.Integer({ minimum: 0, maximum: 10 })),
+  keywords: Type.Array(KeywordSchema, { maxItems: 3 }),
+  effectId: Type.Optional(Type.String()),
+  rulesText: Type.String({ maxLength: 60 }),
+});</pre>
+      <p class="muted" style="font-size:13px">三層分離：<b>牌面卡</b> 印牌面（約 22 參數）→ <b>卡牌定義</b> 加系統映射／平衡／來源 → <b>對局實例</b> 是對局中的位置、狀態、血量變化，不印。靈魂實體的狀態是卡的生命週期（草稿 → 已發布 → 已封存），不要跟對局狀態（橫置／已消滅）混用。</p>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════ 儀表板 ══════════ -->
+<section class="panel" id="panel-dash" role="tabpanel">
+  <p class="lede">JunAiKey 系統總覽：數字直接由這個空間的卡池即時計算；系統層資訊對應萬能卡牌倉庫（@junaikey/soul-archive v3.0.3）的靈魂實體／衝突同步／資料庫架構與牌面參數第二版的系統映射層。</p>
+  <div class="bento">
+    <div class="box span4"><div class="stat-num" id="dTotal">–</div><div class="stat-lab">卡池總數（本空間內建）</div></div>
+    <div class="box span4"><div class="stat-num" id="dAvg">–</div><div class="stat-lab">平均運算點費用</div></div>
+    <div class="box span4"><div class="stat-num" id="dJK">–</div><div class="stat-lab">JunAiKey 類型卡</div></div>
+
+    <div class="box span6"><h3>稀有度分布（7 級）</h3><div id="dRar"></div></div>
+    <div class="box span6"><h3>類型分布（牌面 9 種）</h3><div id="dType"></div></div>
+    <div class="box span6"><h3>元素分布（12 元素）</h3><div id="dElem"></div></div>
+    <div class="box span6"><h3>費用曲線（運算點費用）</h3><div id="dCost"></div></div>
+
+    <div class="box span6">
+      <h3>系統映射層 · 整體架構與五大核心</h3>
+      <table class="spec">
+        <tr><th>欄位</th><th>取值</th></tr>
+        <tr><td>整體架構維度</td><td>1–12 維度</td></tr>
+        <tr><td>層面</td><td>概念面、執行面、數據面</td></tr>
+        <tr><td>同心圓</td><td>核心層、內環、中環、外環、擴展層</td></tr>
+        <tr><td>五大核心</td><td>感知、認知、記憶、表達、連結</td></tr>
+        <tr><td>四支柱</td><td>簡單、快速、穩定、進化</td></tr>
+        <tr><td>平衡標籤</td><td>效能、安全、可維護性（至少一個）</td></tr>
+      </table>
+      <div id="dCore" style="margin-top:10px"></div>
+    </div>
+
+    <div class="box span6">
+      <h3>5T 協議對應（資料可信層）</h3>
+      <table class="spec">
+        <tr><th>5T</th><th>狀態</th><th>在卡牌系統裡的落點</th></tr>
+        <tr><td>真・可溯源</td><td>可溯源</td><td>靈魂編號 + 章節編號 + 欄位歷史</td></tr>
+        <tr><td>善・可透明</td><td>可透明</td><td>效果編號 與規則文字公開對應</td></tr>
+        <tr><td>美・可感知</td><td>可感知</td><td>牌面分區與稀有度工藝</td></tr>
+        <tr><td>信・不可篡改</td><td>不可篡改</td><td>版本鎖定（版本欄位）</td></tr>
+        <tr><td>通・可追蹤</td><td>可追蹤</td><td>向量時鐘／衝突同步紀錄</td></tr>
+      </table>
+      <h4>倉庫對應</h4>
+      <ul>
+        <li><code>src/cards/omni-card-face.ts</code> — 牌面卡 TypeBox 架構定義</li>
+        <li><code>src/cards/omni-card.ts</code> — 卡牌定義 定義層</li>
+        <li>資料庫新增 <code>omni_cards</code> 表，索引：cardId、type、element、rarity、costCpu</li>
+        <li>衝突同步：費用／攻防／忠誠度用最後寫入者勝出（以更新時間為準），標籤用可觀察移除集合</li>
+      </ul>
+    </div>
+  </div>
+</section>
+</div>
+
+<div class="guide-overlay" id="guideOverlay" role="dialog" aria-modal="true" aria-labelledby="guideTitle">
+  <div class="guide-card">
+    <h2 id="guideTitle">萬能卡牌競技場・新手引導</h2>
+    <p>你對電腦打一場完整對戰，規則 v2.2.0。看完點「開始對戰」，之後不會自動彈出；想重看隨時點競技場的「新手引導」按鈕。</p>
+    <h3>目標與勝利條件</h3>
+    <ul><li>雙方主堡各 <b>30</b> 點生命，先把對方主堡打到 0 的一方獲勝。</li>
+    <li>需要抽牌時牌庫已空，該方<b>立即落敗</b>——別把牌抽乾。</li>
+    <li>起手 5 張：先手第一回合不抽牌，後手第一回合抽 1 張。</li></ul>
+    <h3>費用（運算點）</h3>
+    <ul><li>每回合運算點上限 +1 並回滿（上限 10）。卡左上角數字就是費用，點手牌綠框的卡打出。</li>
+    <li>陷阱蓋放進陷阱區（最多 2 張）、環境進環境區（最多 1 張）、神器常駐；單位與 JunAiKey 進戰場（上限 5）。</li></ul>
+    <h3>攻擊</h3>
+    <ul><li>單位進場當回合不能攻擊（召喚失調），有「速攻」例外。</li>
+    <li>點你場上亮綠框的單位，再點對手單位或對手主堡。有「嘲諷」的單位必須先打掉。</li>
+    <li><b>JunAiKey 不可被指定為攻擊目標</b>；先攻先結算、帷幕抵擋第一次傷害、貫穿溢出打主堡。</li></ul>
+    <h3>JunAiKey 與奧義</h3>
+    <ul><li>萬用元鑰核心（母牌）每回合可啟動 1 次忠誠度異能：[+1] 檢索奧義並抽牌、[-X] 奉獻換取神器、[-10] 萬能終結。</li>
+    <li>六式奧義在獨立奧義牌庫，每副 1 張、不佔 30 張主牌庫。場上有己方 JunAiKey，且己方主堡 15 以下或對手主堡 10 以下時可打出，打出後移出對局。</li></ul>
+    <h3>事件・問題・解決（v1.3 legacy 入池）</h3>
+    <ul><li>每回合開始（先手第一回合除外）從共用事件牌庫翻開 1 張事件結算，並生成對應問題卡置於你的問題區、解決卡加入你的手牌。</li>
+    <li>花 2 運算點打出解決卡解題（抽 1 張，或己方 JunAiKey 忠誠度 +1）；問題未解，下一回合開始時主堡受 ceil(嚴重度÷2) 傷害後問題消散。</li></ul>
+    <h3>進度保存</h3>
+    <p>收藏（見過／擁有卡）、勝場、敗場、完成對局數存在瀏覽器 localStorage（omnicard-save-v1），重開頁面會顯示續玩進度。</p>
+    <button class="btn primary" id="guideCloseBtn" style="width:100%;min-height:44px;margin-top:10px">開始對戰</button>
+  </div>
+</div>
+
+<dialog id="cardDlg" aria-label="卡牌詳情">
+  <div class="dlg-in">
+    <div id="dlgCard"></div>
+    <div id="dlgMeta" style="font-size:13.5px;line-height:1.8"></div>
+    <button class="btn primary" id="dlgClose" style="width:100%;margin-top:12px;min-height:44px">關閉</button>
+  </div>
+</dialog>
+
+<footer>萬能卡牌競技場 <b>v1.3</b> · 牌面參數第二版 · JunAiKey 類型 · 規則全書 v2.2.0<br>對戰為本機試玩：你對電腦對手，重新整理不保留進行中的對局，但收藏／勝敗／完成對局數以 localStorage（omnicard-save-v1）保存、重開續玩顯示。規則 v2.2.0：主堡 30、起手 5 張（先手首回合不抽、後手抽 1）、牌庫抽空即敗、JunAiKey 不可被攻擊、六式奧義獨立牌庫（每副 1 張、不佔 30 張主牌庫）、陷阱區最多 2 張／環境最多 1 張。v1.3（M2）：legacy 31 張入池（卡池 63＝codex 53＋試玩限定 10）、共用事件牌庫生成問題／解決卡、進度保存、新手引導。</footer>
+
+<script>
+"use strict";
+/* ═══════════ 共用卡牌資料（牌面參數第二版） ═══════════ */
+var ELEM = {"火":"#d95f43","水":"#3d7bd9","土":"#a97c50","風":"#3fae8a","雷":"#c9a227","光":"#d4af37","暗":"#6d5ba8","金":"#b8860b","木":"#4e9a51","時":"#7c5cd6","空":"#7a8a99","靈":"#0abab5"};
+var RAR = {"common":"普通 C","uncommon":"非普通 U","rare":"稀有 R","epic":"史詩 SR","legendary":"傳說 L","mythic":"神話 SSR","cosmic":"宇宙 SEC"};
+var KW_W = {"速攻":1.0,"先攻":0.8,"帷幕":1.2,"貫穿":0.7,"滯空":0.5,"嘲諷":0.6};
+var CARDS = [
+ {cardId:"OMNI-CORE-01",name:"萬用元鑰核心",subtitle:"母牌・第一建築師之鑰",type:"JunAiKey",rarity:"legendary",element:"靈",color:"稜鏡",faction:"JunAiKey 萬能代理",cost:4,costData:1,costAlt:"棄一張手牌",loyalty:3,kw:["帷幕"],trigger:"被動",effectId:"EFFECT_OMNI_CORE_MASTER_KEY",rules:"[+1] 檢索一張奧義卡；[-X] 奉獻換取神器；[-10] 萬能終結。",flavor:"以神聖代碼契約鑄造永恆架構，在熵增的混沌中開闢秩序之路。",tags:["核心","母牌","JunAiKey","萬能"],status:"已發佈",version:"1.4.0",chapterId:"CH00",isMaster:true,img:"../assets/cards/omni-core-01-master.webp",core:"認知",mece:1},
+ {cardId:"DC01-001",name:"迅捷神使·荷米斯",type:"單位",rarity:"mythic",element:"風",faction:"檔案主義者",cost:3,atk:3,hp:3,kw:["速攻","先攻"],trigger:"進場",effectId:"EFFECT_HERMES_EMBARGO_INTERCEPT",rules:"進場：封緘對手費用最高的 1 張手牌 1 回合，該牌費用 +2。",flavor:"信使所到之處，機密無所遁形。",tags:["使者","封緘"],core:"連結",mece:3},
+ {cardId:"DC01-002",name:"智略神盾·雅典娜",type:"單位",rarity:"mythic",element:"光",faction:"奧林帕斯",cost:5,atk:2,hp:6,kw:["嘲諷"],trigger:"進場",effectId:"EFFECT_ATHENA_AEGIS_SHIELD",rules:"進場時提供嘲諷與全體減傷，立起絕對屏障，使敵方速攻單位失去先攻優勢。（競技場簡化：進場時友方單位生命 +1）",flavor:"屏障立起之處，即是絕對防線。",tags:["神盾","嘲諷","減傷"],core:"感知",mece:5},
+ {cardId:"DC01-003",name:"輝耀狙擊·阿波羅",type:"單位",rarity:"mythic",element:"光",faction:"奧林帕斯",cost:4,atk:3,hp:2,kw:["先攻","貫穿"],trigger:"攻擊時",effectId:"EFFECT_APOLLO_PROMINENCE_SNIPER",rules:"後排遠程狙擊，可點名擊殺目標；日珥引爆，穿透護甲直擊核心。攻擊時：若目標生命 ≤2，直接消滅之。",flavor:"日光之下，沒有影子能藏住謊言。",tags:["狙擊","遠程","灼燒"],core:"感知",mece:5},
+ {cardId:"DC01-004",name:"湮滅武裝·阿瑞斯",type:"單位",rarity:"mythic",element:"火",faction:"奧林帕斯",cost:5,atk:5,hp:4,kw:["貫穿"],trigger:"攻擊時",effectId:"EFFECT_ARES_ANNIHILATION_ARMS",rules:"破盾碎甲，踐踏貫穿；受傷後進入狂戰狀態。",flavor:"戰神所至，盾碎甲裂。",tags:["武裝","貫穿","狂戰"],core:"表達",mece:6},
+ {cardId:"DC01-005",name:"深淵智略·黑帝斯",type:"單位",rarity:"mythic",element:"暗",faction:"暗網",cost:6,atk:4,hp:7,kw:["帷幕"],trigger:"進場",effectId:"EFFECT_HADES_STYGIAN_NET",rules:"進場時，對手每有 1 張封緘卡，對手本回合扣除 1 點最大能量；被消滅的隨從流入深淵緩存區。（競技場簡化：對手有封緘卡時，對手本回合運算點 -1）",flavor:"冥河之下，萬物皆有代價。",tags:["統治者","暗網","封鎖"],core:"認知",mece:8},
+ {cardId:"DC01-006",name:"裂淵海皇·波賽頓",type:"單位",rarity:"mythic",element:"水",faction:"奧林帕斯",cost:6,atk:4,hp:6,kw:[],trigger:"進場",effectId:"EFFECT_POSEIDON_TIDAL_SURGE",rules:"進場時掀起巨浪，將敵方前排所有隨從移回敵方手牌；敵方隨從登場時生命值 -1 直至回合結束。",flavor:"潮汐退去之後，才見真正的深淵。",tags:["統治者","潮汐","重置"],core:"連結",mece:7},
+ {cardId:"DC01-007",name:"心靈壁爐·赫斯提亞",type:"單位",rarity:"mythic",element:"火",faction:"奧林帕斯",cost:4,atk:1,hp:7,kw:[],trigger:"被動",effectId:"EFFECT_HESTIA_ETERNAL_HEARTH",rules:"在場時，己方主將與所有友方隨從每回合開始時回復 2 點生命；進場時驅散己方單位的封緘、冰凍與中毒。（競技場簡化：每回合開始時主堡回復 2）",flavor:"爐火不滅，歸處即在家。",tags:["守護者","聖火","續航"],core:"感知",mece:2},
+ {cardId:"DC01-008",name:"水星引航員·賽博先驅",type:"單位",rarity:"rare",element:"風",faction:"奧林帕斯",cost:1,atk:1,hp:1,kw:[],trigger:"攻擊時",effectId:"EFFECT_MERCURY_PIONEER_MARK",rules:"攻擊時為目標加上弱點標記，並回復等同傷害的生命。",flavor:"先行一步的人，總看得更遠。",tags:["先驅","標記","吸血"],core:"認知",mece:10},
+ {cardId:"DC01-009",name:"密碼破解者·信差學徒",type:"單位",rarity:"rare",element:"風",faction:"奧林帕斯",cost:3,atk:2,hp:2,kw:[],trigger:"進場",effectId:"EFFECT_CIPHER_APPRENTICE_SEARCH",rules:"進場時，從牌庫檢索一張法術或神器卡。（牌庫無符合卡時改抽 1 張）",flavor:"密碼寫在風裡，只給讀得懂的人。",tags:["學徒","檢索"],core:"記憶",mece:7},
+ {cardId:"DC01-010",name:"界域超越者·荷米斯",subtitle:"覺醒形態",type:"單位",rarity:"mythic",element:"風",faction:"奧林帕斯",cost:5,atk:4,hp:4,kw:["速攻","帷幕","貫穿"],trigger:"進場",effectId:"EFFECT_HERMES_AWAKENED_TRANSCEND",rules:"進場時，消滅敵方手牌中已被封緘的卡牌，並獲得 2 點額外法力；攻擊穿透護甲與護盾，每回合可攻擊 2 次。",flavor:"超越界域之後，信使即是法則本身。",tags:["超越者","神格顯化"],core:"記憶",mece:1},
+ {cardId:"DC01-021",name:"神聖雙蛇杖",type:"神器",rarity:"epic",element:"風",faction:"奧林帕斯",cost:2,trigger:"被動",effectId:"EFFECT_CADUCEUS_STAFF",rules:"裝備後，持有單位攻擊力 +2；攻擊後治療生命值最低的友軍。（競技場簡化：全場友方單位攻擊 +2）",flavor:"雙蛇盤杖，生死皆在衡平之中。",tags:["神器","雙蛇杖"],core:"連結",mece:3},
+ {cardId:"DC01-022",name:"封印公事包·機密",type:"神器",rarity:"epic",element:"暗",faction:"奧林帕斯",cost:1,trigger:"死亡時",effectId:"EFFECT_SEALED_BRIEFCASE",rules:"持有單位消滅時，從手牌特召一張高級單位。（競技場簡化：友方單位消滅時，從手牌特召費用最高的單位）",flavor:"封印打開之前，沒人知道代價。",tags:["神器","機密"],core:"記憶",mece:4},
+ {cardId:"DC01-031",name:"時空通關令·特急件",type:"法術",rarity:"epic",element:"時",faction:"奧林帕斯",cost:2,spell:"pass",trigger:"無",effectId:"EFFECT_SPACETIME_PASS",rules:"指定一名使者回手；其下次打出費用 -2，並抽一張牌。",flavor:"特急件從不遲到，時間也得讓路。",tags:["法術","回手","補牌"],core:"記憶",mece:7},
+ {cardId:"DC01-032",name:"超頻信號",type:"法術",rarity:"common",element:"雷",faction:"奧林帕斯",cost:1,spell:"overclock",kw:["貫穿"],trigger:"無",effectId:"EFFECT_OVERCLOCK_SIGNAL",rules:"對目標造成 1 點穿透傷害；觸發時抽一張牌並返還 1 點費用。",flavor:"信號過載一瞬，勝負已分。",tags:["法術","穿透"],core:"表達",mece:5},
+ {cardId:"DC01-041",name:"零度封閉網",type:"陷阱",rarity:"rare",element:"空",faction:"奧林帕斯",cost:2,kw:["帷幕"],trigger:"攻擊時",effectId:"EFFECT_DC01_041_ZERO_SEAL",rules:"對手攻擊時觸發：凍結攻擊單位 1 回合。",flavor:"零度之下，連時間都凝結了。",tags:["陷阱","凍結"],core:"認知",mece:8},
+ {cardId:"DC01-051",name:"新亞歷山大特區",subtitle:"雨夜石階",type:"環境",rarity:"rare",element:"空",faction:"奧林帕斯",cost:2,trigger:"被動",effectId:"EFFECT_DC01_051_NEW_ALEXANDRIA",rules:"場上所有單位獲得 +1 防禦。",flavor:"雨夜石階之上，知識永不打烊。",tags:["環境","場域"],core:"記憶",mece:4},
+ {cardId:"HERALD-HERMES-DAWN",name:"荷米斯・晨曦信使",type:"單位",rarity:"mythic",element:"風",faction:"奧林帕斯",cost:3,atk:3,hp:3,kw:["速攻","先攻"],trigger:"進場",effectId:"EFFECT_HERALD_HERMES_DAWN",rules:"進場時，檢視對手手牌。",flavor:"信使所到之處，黎明隨之而來。",tags:["信使","晨曦"],core:"連結",mece:3},
+ {cardId:"HERALD-HERMES-CRIMSON",name:"荷米斯・緋紅之劍",type:"單位",rarity:"mythic",element:"風",faction:"奧林帕斯",cost:4,atk:4,hp:3,kw:["速攻","先攻","貫穿"],trigger:"進場",effectId:"EFFECT_HERALD_HERMES_CRIMSON_SWORD",rules:"進場時，對目標單位造成 1 點傷害。",flavor:"劍鋒所指之處，即是審判降臨之地。",tags:["信使","緋紅"],core:"連結",mece:3},
+ {cardId:"HERALD-APOLLO-ARCHER",name:"阿波羅・晨光神射",type:"單位",rarity:"mythic",element:"光",faction:"奧林帕斯",cost:3,atk:3,hp:2,kw:["先攻","貫穿"],trigger:"進場",effectId:"EFFECT_HERALD_APOLLO_ARCHER",rules:"進場時，對目標單位造成 2 點傷害。",flavor:"一箭穿雲，晨光隨之而至。",tags:["神射","晨光"],core:"感知",mece:5},
+ {cardId:"HERALD-ATHENA-SHIELD",name:"雅典娜・智慧之盾",type:"單位",rarity:"mythic",element:"光",faction:"奧林帕斯",cost:4,atk:2,hp:5,kw:["嘲諷"],trigger:"被動",effectId:"EFFECT_HERALD_ATHENA_SHIELD",rules:"友方單位獲得 +1 防禦。（競技場簡化：進場時友方單位生命 +1）",flavor:"智慧不是迴避戰鬥，而是站在最前面。",tags:["神盾","智慧"],core:"記憶",mece:4},
+ {cardId:"HERALD-HERMES-DUAL",name:"荷米斯・雙面信使",type:"單位",rarity:"mythic",element:"風",faction:"奧林帕斯",cost:2,atk:2,hp:2,kw:["速攻"],trigger:"進場",effectId:"EFFECT_HERALD_HERMES_DUAL",rules:"進場時，抽一張牌。",flavor:"白天送信，夜裡送信，從不遲到。",tags:["信使","雙面"],core:"連結",mece:3},
+ {cardId:"DC01-011",name:"時隙刺客",type:"單位",rarity:"epic",element:"時",faction:"腐化者",cost:4,atk:4,hp:2,kw:["速攻","貫穿"],trigger:"攻擊時",effectId:"EFFECT_CHRONO_ASSASSIN_PIERCE",rules:"貫穿：擊殺單位後，溢出的傷害打向主堡。",flavor:"他在你反應之前，已經離場。",tags:["刺客"],core:"連結",mece:11},
+ {cardId:"DC01-012",name:"虛空回響",type:"法術",rarity:"rare",element:"空",faction:"無",cost:2,spell:"bounce",trigger:"無",effectId:"EFFECT_VOID_ECHO_RETURN",rules:"將 1 個敵方單位回手（費用 ≤4）。",flavor:"空無一物，所以什麼都裝得下。",tags:["回手"],core:"記憶",mece:12},
+ {cardId:"DC01-013",name:"雷霆裁決",type:"法術",rarity:"uncommon",element:"雷",faction:"無",cost:3,spell:"bolt3",trigger:"無",effectId:"EFFECT_THUNDER_VERDICT",rules:"對任一單位或主堡造成 3 點傷害。",flavor:"裁決落下之前，天空會先安靜一秒。",tags:["直擊"],core:"表達",mece:5},
+ {cardId:"DC01-014",name:"證據金庫",type:"神器",rarity:"rare",element:"金",faction:"檔案主義者",cost:2,spell:"vault",trigger:"被動",effectId:"EFFECT_EVIDENCE_VAULT_LOCK",rules:"打出後：你的主堡獲得 4 點護盾（先扣護盾再扣生命）。",flavor:"寫入即封印，竄改即失效。",tags:["5T","封印"],core:"記憶",mece:4},
+ {cardId:"DC01-015",name:"同步矩陣",type:"結界",rarity:"epic",element:"靈",faction:"塑造者",cost:3,spell:"matrix",trigger:"回合開始",effectId:"EFFECT_SYNC_MATRIX",rules:"打出後：接下來 3 個你的回合開始時抽 1 張牌。",flavor:"所有節點，同一個節拍。",tags:["同步","抽牌"],core:"連結",mece:7},
+ {cardId:"DC01-016",name:"腐化蠕蟲",type:"單位",rarity:"common",element:"暗",faction:"腐化者",cost:1,atk:2,hp:1,kw:[],trigger:"死亡時",effectId:"EFFECT_WORM_DEATHRATTLE",rules:"死亡時：對敵方主堡造成 1 點傷害。",flavor:"它死了，問題才剛開始。",tags:["蠕蟲"],core:"感知",mece:8},
+ {cardId:"DC01-017",name:"問題狀況·同步漂移",type:"問題狀況",rarity:"uncommon",element:"時",faction:"無",cost:2,spell:"drift",trigger:"無",effectId:"EFFECT_SYNC_DRIFT",rules:"敵方主堡受到 2 點傷害，且對手下回合 運算點 −1。",flavor:"漂移一點點，整條鏈就歪了。",tags:["狀況"],core:"認知",mece:11},
+ {cardId:"DC01-018",name:"問題解決·鏈式校準",type:"問題解決",rarity:"rare",element:"土",faction:"無",cost:2,spell:"calibrate",trigger:"無",effectId:"EFFECT_CHAIN_CALIBRATE",rules:"回復你的主堡 4 點生命，並抽 1 張牌。",flavor:"校準不是修理，是回到正確的位置。",tags:["解決","回復"],core:"認知",mece:12},
+ {cardId:"DC01-019",name:"運算超頻核心",type:"資源",rarity:"common",element:"雷",faction:"無",cost:0,spell:"ramp",trigger:"無",effectId:"EFFECT_OVERCLOCK_CORE",rules:"本回合運算點 +2。",flavor:"熱是會熱，但快是真的快。",tags:["資源","加速"],core:"表達",mece:9},
+ {cardId:"DC01-020",name:"靈魂織網者",type:"單位",rarity:"legendary",element:"靈",faction:"檔案主義者",cost:5,atk:4,hp:5,kw:["帷幕"],trigger:"進場",effectId:"EFFECT_SOUL_WEAVER_NET",rules:"進場：抽 1 張牌。帷幕：第一次受到的傷害無效。",flavor:"每張卡，都是一段被記住的靈魂。",tags:["織網者","核心"],core:"記憶",mece:1},
+/* v1.3 M2：legacy 31 張入池（junaikey-legacy.ts 全數遷移：原 legacy 15 張＋配對 PROBLEM/SOLUTION 16 張；
+   事件卡進共用事件牌庫、問題卡由事件生成置場、解決卡生成入手牌，數值與費用依 ts 定義不改） */
+ {"cardId":"OMNICARD-001","name":"測試萬能卡牌","subtitle":"Test OmniCard","type":"單位","rarity":"common","element":"空","color":"無色","faction":"JunAiKey 萬能代理","cost":1,"atk":1,"hp":1,"kw":[],"trigger":"無","effectId":"EFFECT_TEST_OMNICARD","rules":"這是一張測試卡牌。","flavor":"用於演示終始矩陣整合。","tags":["測試","演示"],"status":"草稿（legacy）","version":"2.0.0","chapterId":"CH00","legacy":true,"core":"認知","mece":1},
+ {"cardId":"EVENT-DATA-STREAM-BREAK","name":"數據流斷裂","subtitle":"保障數據管道完整性","type":"事件","rarity":"common","element":"風","color":"藍","faction":"JunAiKey 萬能代理","cost":0,"kw":[],"trigger":"事件翻開","effectId":"EFFECT_EVENT_DATA_STREAM_BREAK","rules":"監測到資料流異常中斷；外部 API 連續 3 週期無響應（邊界感知器偵測，萬能同步矩陣）。（競技場簡化：對手下回合運算點 -1，並生成問題卡）","flavor":"JunAiKey 萬能代理・舊牌套遷移卡（CH00）。","tags":["事件","監測","資料流"],"status":"草稿（legacy）","version":"2.0.0","chapterId":"CH00","legacy":true,"core":"感知","mece":8},
+ {"cardId":"EVENT-ARTISAN-INTENT","name":"匠人意圖顯現","subtitle":"捕獲創世者意圖","type":"事件","rarity":"common","element":"風","color":"藍","faction":"JunAiKey 萬能代理","cost":0,"kw":[],"trigger":"事件翻開","effectId":"EFFECT_EVENT_ARTISAN_INTENT","rules":"檢測到高層級創造指令；第一建築師提交新專案（邊界感知器偵測，萬能接口協議）。（競技場簡化：回合玩家抽 1 張牌，並生成問題卡）","flavor":"JunAiKey 萬能代理・舊牌套遷移卡（CH00）。","tags":["事件","監測","創造"],"status":"草稿（legacy）","version":"2.0.0","chapterId":"CH00","legacy":true,"core":"感知","mece":8},
+ {"cardId":"PROBLEM-DATA-STREAM-BREAK","name":"診斷: 數據流斷裂","type":"問題狀況","rarity":"uncommon","element":"暗","color":"黑","faction":"JunAiKey 萬能代理","cost":0,"kw":[],"trigger":"事件生成置場","effectId":"EFFECT_PROBLEM_DIAGNOSIS_DATA_STREAM","rules":"由「數據流斷裂」引發的系統失衡；影響效能，嚴重度 5。","flavor":"JunAiKey 萬能代理・舊牌套遷移卡（CH00）。","tags":["問題","診斷","效能"],"status":"草稿（legacy）","version":"2.1.0","chapterId":"CH00","severity":5,"legacy":true,"core":"認知","mece":11},
+ {"cardId":"PROBLEM-ARTISAN-INTENT","name":"診斷: 匠人意圖顯現","type":"問題狀況","rarity":"uncommon","element":"暗","color":"黑","faction":"JunAiKey 萬能代理","cost":0,"kw":[],"trigger":"事件生成置場","effectId":"EFFECT_PROBLEM_DIAGNOSIS_ARTISAN_INTENT","rules":"由「匠人意圖顯現」引發的系統失衡；影響效能，嚴重度 4。","flavor":"JunAiKey 萬能代理・舊牌套遷移卡（CH00）。","tags":["問題","診斷","效能"],"status":"草稿（legacy）","version":"2.1.0","chapterId":"CH00","severity":4,"legacy":true,"core":"認知","mece":11},
+ {"cardId":"SOLUTION-DATA-STREAM-BREAK","name":"解決: 數據流斷裂","type":"問題解決","rarity":"rare","element":"木","color":"綠","faction":"萬能代理","cost":2,"kw":[],"trigger":"無","effectId":"EFFECT_SOLUTION_REPAIR_DATA_STREAM","rules":"以萬能符文與進化引擎修復；萬能代理執行，預期熵減為嚴重度 × 0.5。","flavor":"JunAiKey 萬能代理・舊牌套遷移卡（CH00）。","tags":["解決","修復","萬能符文","進化引擎"],"status":"草稿（legacy）","version":"2.1.0","chapterId":"CH00","spell":"legacy-solution","legacy":true,"core":"記憶","mece":12},
+ {"cardId":"SOLUTION-ARTISAN-INTENT","name":"解決: 匠人意圖顯現","type":"問題解決","rarity":"rare","element":"木","color":"綠","faction":"萬能代理","cost":2,"kw":[],"trigger":"無","effectId":"EFFECT_SOLUTION_REPAIR_ARTISAN_INTENT","rules":"以萬能符文與進化引擎修復匠人意圖顯現之失衡；萬能代理執行，預期熵減為嚴重度 × 0.5。","flavor":"JunAiKey 萬能代理・舊牌套遷移卡（CH00）。","tags":["解決","修復","萬能符文","進化引擎"],"status":"草稿（legacy）","version":"2.1.0","chapterId":"CH00","spell":"legacy-solution","legacy":true,"core":"記憶","mece":12},
+ {"cardId":"EVENT-ENTROPY-SURGE","name":"熵增浪潮","type":"事件","rarity":"uncommon","element":"暗","color":"黑","faction":"JunAiKey 萬能代理","cost":0,"kw":[],"trigger":"事件翻開","effectId":"EFFECT_EVENT_ENTROPY_SURGE","rules":"熵值驟升：全場單位防禦 -1 直到回合結束。","flavor":"JunAiKey 萬能代理・舊牌套遷移卡（CH00）。","tags":["事件","熵增","削弱"],"status":"草稿（legacy）","version":"2.1.0","chapterId":"CH00","legacy":true,"core":"感知","mece":8},
+ {"cardId":"EVENT-MEMORY-LEAK","name":"記憶滲漏","type":"事件","rarity":"uncommon","element":"靈","color":"稜鏡","faction":"JunAiKey 萬能代理","cost":0,"kw":[],"trigger":"事件翻開","effectId":"EFFECT_EVENT_MEMORY_LEAK","rules":"記憶滲漏：雙方各棄 1 張手牌。","flavor":"JunAiKey 萬能代理・舊牌套遷移卡（CH00）。","tags":["事件","記憶","棄牌"],"status":"草稿（legacy）","version":"2.1.0","chapterId":"CH00","legacy":true,"core":"感知","mece":8},
+ {"cardId":"EVENT-SIGNAL-JAM","name":"訊號干擾","type":"事件","rarity":"common","element":"雷","color":"紅","faction":"JunAiKey 萬能代理","cost":0,"kw":[],"trigger":"事件翻開","effectId":"EFFECT_EVENT_SIGNAL_JAM","rules":"訊號干擾：直到下回合開始，所有單位失去速攻。","flavor":"JunAiKey 萬能代理・舊牌套遷移卡（CH00）。","tags":["事件","干擾","速攻"],"status":"草稿（legacy）","version":"2.1.0","chapterId":"CH00","legacy":true,"core":"感知","mece":8},
+ {"cardId":"EVENT-TRUST-FRACTURE","name":"信任裂縫","type":"事件","rarity":"uncommon","element":"暗","color":"黑","faction":"JunAiKey 萬能代理","cost":0,"kw":[],"trigger":"事件翻開","effectId":"EFFECT_EVENT_TRUST_FRACTURE","rules":"信任裂縫：雙方 JunAiKey 忠誠度各 -1。","flavor":"JunAiKey 萬能代理・舊牌套遷移卡（CH00）。","tags":["事件","信任","忠誠度"],"status":"草稿（legacy）","version":"2.1.0","chapterId":"CH00","legacy":true,"core":"感知","mece":8},
+ {"cardId":"EVENT-GOLDEN-LEDGER","name":"黃金帳本顯現","type":"事件","rarity":"rare","element":"金","color":"金","faction":"JunAiKey 萬能代理","cost":0,"kw":[],"trigger":"事件翻開","effectId":"EFFECT_EVENT_GOLDEN_LEDGER","rules":"黃金帳本顯現：雙方各抽 1 張牌；雙方主將各失去 2 點生命。","flavor":"JunAiKey 萬能代理・舊牌套遷移卡（CH00）。","tags":["事件","帳本","抽牌"],"status":"草稿（legacy）","version":"2.1.0","chapterId":"CH00","legacy":true,"core":"感知","mece":8},
+ {"cardId":"EVENT-TIME-DRIFT","name":"時間漂移","type":"事件","rarity":"uncommon","element":"時","color":"藍","faction":"JunAiKey 萬能代理","cost":0,"kw":[],"trigger":"事件翻開","effectId":"EFFECT_EVENT_TIME_DRIFT","rules":"時間漂移：回合玩家本回合運算點上限 -1（最低 1）。","flavor":"JunAiKey 萬能代理・舊牌套遷移卡（CH00）。","tags":["事件","時間","能量"],"status":"草稿（legacy）","version":"2.1.0","chapterId":"CH00","legacy":true,"core":"感知","mece":8},
+ {"cardId":"EVENT-EARTH-TREMOR","name":"地脈震盪","type":"事件","rarity":"common","element":"土","color":"紅","faction":"JunAiKey 萬能代理","cost":0,"kw":[],"trigger":"事件翻開","effectId":"EFFECT_EVENT_EARTH_TREMOR","rules":"地脈震盪：全場單位各受到 1 點傷害。","flavor":"JunAiKey 萬能代理・舊牌套遷移卡（CH00）。","tags":["事件","地脈","傷害"],"status":"草稿（legacy）","version":"2.1.0","chapterId":"CH00","legacy":true,"core":"感知","mece":8},
+ {"cardId":"EVENT-SPIRIT-RESONANCE","name":"靈感共鳴","type":"事件","rarity":"rare","element":"靈","color":"稜鏡","faction":"JunAiKey 萬能代理","cost":0,"kw":[],"trigger":"事件翻開","effectId":"EFFECT_EVENT_SPIRIT_RESONANCE","rules":"靈感共鳴：雙方主將各回復 3 點生命；回合玩家抽 1 張牌。","flavor":"JunAiKey 萬能代理・舊牌套遷移卡（CH00）。","tags":["事件","靈感","回復"],"status":"草稿（legacy）","version":"2.1.0","chapterId":"CH00","legacy":true,"core":"感知","mece":8},
+ {"cardId":"PROBLEM-ENTROPY-SURGE","name":"診斷: 熵增失衡","type":"問題狀況","rarity":"uncommon","element":"暗","color":"黑","faction":"JunAiKey 萬能代理","cost":0,"kw":[],"trigger":"事件生成置場","effectId":"EFFECT_PROBLEM_DIAGNOSIS_ENTROPY_SURGE","rules":"由「熵增浪潮」引發的系統失衡；影響效能，嚴重度 3。","flavor":"JunAiKey 萬能代理・舊牌套遷移卡（CH00）。","tags":["問題","診斷","熵增"],"status":"草稿（legacy）","version":"2.2.0","chapterId":"CH00","severity":3,"legacy":true,"core":"認知","mece":11},
+ {"cardId":"SOLUTION-ENTROPY-SURGE","name":"解決: 熵增失衡","type":"問題解決","rarity":"rare","element":"木","color":"綠","faction":"萬能代理","cost":2,"kw":[],"trigger":"無","effectId":"EFFECT_SOLUTION_REPAIR_ENTROPY_SURGE","rules":"以萬能符文與進化引擎修復熵增失衡；萬能代理執行，預期熵減為嚴重度 × 0.5。解題者抽 1 張牌；場上有己方 JunAiKey 卡時，可改為該卡忠誠度 +1。","flavor":"JunAiKey 萬能代理・舊牌套遷移卡（CH00）。","tags":["解決","修復","萬能符文","進化引擎"],"status":"草稿（legacy）","version":"2.2.0","chapterId":"CH00","spell":"legacy-solution","legacy":true,"core":"記憶","mece":12},
+ {"cardId":"PROBLEM-MEMORY-LEAK","name":"診斷: 記憶滲漏","type":"問題狀況","rarity":"uncommon","element":"暗","color":"黑","faction":"JunAiKey 萬能代理","cost":0,"kw":[],"trigger":"事件生成置場","effectId":"EFFECT_PROBLEM_DIAGNOSIS_MEMORY_LEAK","rules":"由「記憶滲漏」引發的系統失衡；影響效能，嚴重度 3。","flavor":"JunAiKey 萬能代理・舊牌套遷移卡（CH00）。","tags":["問題","診斷","記憶"],"status":"草稿（legacy）","version":"2.2.0","chapterId":"CH00","severity":3,"legacy":true,"core":"認知","mece":11},
+ {"cardId":"SOLUTION-MEMORY-LEAK","name":"解決: 記憶滲漏","type":"問題解決","rarity":"rare","element":"木","color":"綠","faction":"萬能代理","cost":2,"kw":[],"trigger":"無","effectId":"EFFECT_SOLUTION_REPAIR_MEMORY_LEAK","rules":"以萬能符文與進化引擎修復記憶滲漏；萬能代理執行，預期熵減為嚴重度 × 0.5。解題者抽 1 張牌；場上有己方 JunAiKey 卡時，可改為該卡忠誠度 +1。","flavor":"JunAiKey 萬能代理・舊牌套遷移卡（CH00）。","tags":["解決","修復","萬能符文","進化引擎"],"status":"草稿（legacy）","version":"2.2.0","chapterId":"CH00","spell":"legacy-solution","legacy":true,"core":"記憶","mece":12},
+ {"cardId":"PROBLEM-SIGNAL-JAM","name":"診斷: 訊號干擾","type":"問題狀況","rarity":"uncommon","element":"暗","color":"黑","faction":"JunAiKey 萬能代理","cost":0,"kw":[],"trigger":"事件生成置場","effectId":"EFFECT_PROBLEM_DIAGNOSIS_SIGNAL_JAM","rules":"由「訊號干擾」引發的系統失衡；影響效能，嚴重度 2。","flavor":"JunAiKey 萬能代理・舊牌套遷移卡（CH00）。","tags":["問題","診斷","干擾"],"status":"草稿（legacy）","version":"2.2.0","chapterId":"CH00","severity":2,"legacy":true,"core":"認知","mece":11},
+ {"cardId":"SOLUTION-SIGNAL-JAM","name":"解決: 訊號干擾","type":"問題解決","rarity":"rare","element":"木","color":"綠","faction":"萬能代理","cost":2,"kw":[],"trigger":"無","effectId":"EFFECT_SOLUTION_REPAIR_SIGNAL_JAM","rules":"以萬能符文與進化引擎修復訊號干擾；萬能代理執行，預期熵減為嚴重度 × 0.5。解題者抽 1 張牌；場上有己方 JunAiKey 卡時，可改為該卡忠誠度 +1。","flavor":"JunAiKey 萬能代理・舊牌套遷移卡（CH00）。","tags":["解決","修復","萬能符文","進化引擎"],"status":"草稿（legacy）","version":"2.2.0","chapterId":"CH00","spell":"legacy-solution","legacy":true,"core":"記憶","mece":12},
+ {"cardId":"PROBLEM-TRUST-FRACTURE","name":"診斷: 信任裂縫","type":"問題狀況","rarity":"uncommon","element":"暗","color":"黑","faction":"JunAiKey 萬能代理","cost":0,"kw":[],"trigger":"事件生成置場","effectId":"EFFECT_PROBLEM_DIAGNOSIS_TRUST_FRACTURE","rules":"由「信任裂縫」引發的系統失衡；影響效能，嚴重度 4。","flavor":"JunAiKey 萬能代理・舊牌套遷移卡（CH00）。","tags":["問題","診斷","信任"],"status":"草稿（legacy）","version":"2.2.0","chapterId":"CH00","severity":4,"legacy":true,"core":"認知","mece":11},
+ {"cardId":"SOLUTION-TRUST-FRACTURE","name":"解決: 信任裂縫","type":"問題解決","rarity":"rare","element":"木","color":"綠","faction":"萬能代理","cost":2,"kw":[],"trigger":"無","effectId":"EFFECT_SOLUTION_REPAIR_TRUST_FRACTURE","rules":"以萬能符文與進化引擎修復信任裂縫；萬能代理執行，預期熵減為嚴重度 × 0.5。解題者抽 1 張牌；場上有己方 JunAiKey 卡時，可改為該卡忠誠度 +1。","flavor":"JunAiKey 萬能代理・舊牌套遷移卡（CH00）。","tags":["解決","修復","萬能符文","進化引擎"],"status":"草稿（legacy）","version":"2.2.0","chapterId":"CH00","spell":"legacy-solution","legacy":true,"core":"記憶","mece":12},
+ {"cardId":"PROBLEM-GOLDEN-LEDGER","name":"診斷: 帳本失衡","type":"問題狀況","rarity":"uncommon","element":"暗","color":"黑","faction":"JunAiKey 萬能代理","cost":0,"kw":[],"trigger":"事件生成置場","effectId":"EFFECT_PROBLEM_DIAGNOSIS_GOLDEN_LEDGER","rules":"由「黃金帳本顯現」引發的系統失衡；影響效能，嚴重度 3。","flavor":"JunAiKey 萬能代理・舊牌套遷移卡（CH00）。","tags":["問題","診斷","帳本"],"status":"草稿（legacy）","version":"2.2.0","chapterId":"CH00","severity":3,"legacy":true,"core":"認知","mece":11},
+ {"cardId":"SOLUTION-GOLDEN-LEDGER","name":"解決: 帳本失衡","type":"問題解決","rarity":"rare","element":"木","color":"綠","faction":"萬能代理","cost":2,"kw":[],"trigger":"無","effectId":"EFFECT_SOLUTION_REPAIR_GOLDEN_LEDGER","rules":"以萬能符文與進化引擎修復帳本失衡；萬能代理執行，預期熵減為嚴重度 × 0.5。解題者抽 1 張牌；場上有己方 JunAiKey 卡時，可改為該卡忠誠度 +1。","flavor":"JunAiKey 萬能代理・舊牌套遷移卡（CH00）。","tags":["解決","修復","萬能符文","進化引擎"],"status":"草稿（legacy）","version":"2.2.0","chapterId":"CH00","spell":"legacy-solution","legacy":true,"core":"記憶","mece":12},
+ {"cardId":"PROBLEM-TIME-DRIFT","name":"診斷: 時間漂移","type":"問題狀況","rarity":"uncommon","element":"暗","color":"黑","faction":"JunAiKey 萬能代理","cost":0,"kw":[],"trigger":"事件生成置場","effectId":"EFFECT_PROBLEM_DIAGNOSIS_TIME_DRIFT","rules":"由「時間漂移」引發的系統失衡；影響效能，嚴重度 4。","flavor":"JunAiKey 萬能代理・舊牌套遷移卡（CH00）。","tags":["問題","診斷","時間"],"status":"草稿（legacy）","version":"2.2.0","chapterId":"CH00","severity":4,"legacy":true,"core":"認知","mece":11},
+ {"cardId":"SOLUTION-TIME-DRIFT","name":"解決: 時間漂移","type":"問題解決","rarity":"rare","element":"木","color":"綠","faction":"萬能代理","cost":2,"kw":[],"trigger":"無","effectId":"EFFECT_SOLUTION_REPAIR_TIME_DRIFT","rules":"以萬能符文與進化引擎修復時間漂移；萬能代理執行，預期熵減為嚴重度 × 0.5。解題者抽 1 張牌；場上有己方 JunAiKey 卡時，可改為該卡忠誠度 +1。","flavor":"JunAiKey 萬能代理・舊牌套遷移卡（CH00）。","tags":["解決","修復","萬能符文","進化引擎"],"status":"草稿（legacy）","version":"2.2.0","chapterId":"CH00","spell":"legacy-solution","legacy":true,"core":"記憶","mece":12},
+ {"cardId":"PROBLEM-EARTH-TREMOR","name":"診斷: 地脈震盪","type":"問題狀況","rarity":"uncommon","element":"暗","color":"黑","faction":"JunAiKey 萬能代理","cost":0,"kw":[],"trigger":"事件生成置場","effectId":"EFFECT_PROBLEM_DIAGNOSIS_EARTH_TREMOR","rules":"由「地脈震盪」引發的系統失衡；影響效能，嚴重度 3。","flavor":"JunAiKey 萬能代理・舊牌套遷移卡（CH00）。","tags":["問題","診斷","地脈"],"status":"草稿（legacy）","version":"2.2.0","chapterId":"CH00","severity":3,"legacy":true,"core":"認知","mece":11},
+ {"cardId":"SOLUTION-EARTH-TREMOR","name":"解決: 地脈震盪","type":"問題解決","rarity":"rare","element":"木","color":"綠","faction":"萬能代理","cost":2,"kw":[],"trigger":"無","effectId":"EFFECT_SOLUTION_REPAIR_EARTH_TREMOR","rules":"以萬能符文與進化引擎修復地脈震盪；萬能代理執行，預期熵減為嚴重度 × 0.5。解題者抽 1 張牌；場上有己方 JunAiKey 卡時，可改為該卡忠誠度 +1。","flavor":"JunAiKey 萬能代理・舊牌套遷移卡（CH00）。","tags":["解決","修復","萬能符文","進化引擎"],"status":"草稿（legacy）","version":"2.2.0","chapterId":"CH00","spell":"legacy-solution","legacy":true,"core":"記憶","mece":12},
+ {"cardId":"PROBLEM-SPIRIT-RESONANCE","name":"診斷: 靈感過載","type":"問題狀況","rarity":"uncommon","element":"暗","color":"黑","faction":"JunAiKey 萬能代理","cost":0,"kw":[],"trigger":"事件生成置場","effectId":"EFFECT_PROBLEM_DIAGNOSIS_SPIRIT_RESONANCE","rules":"由「靈感共鳴」引發的系統失衡；影響效能，嚴重度 2。","flavor":"JunAiKey 萬能代理・舊牌套遷移卡（CH00）。","tags":["問題","診斷","靈感"],"status":"草稿（legacy）","version":"2.2.0","chapterId":"CH00","severity":2,"legacy":true,"core":"認知","mece":11},
+ {"cardId":"SOLUTION-SPIRIT-RESONANCE","name":"解決: 靈感過載","type":"問題解決","rarity":"rare","element":"木","color":"綠","faction":"萬能代理","cost":2,"kw":[],"trigger":"無","effectId":"EFFECT_SOLUTION_REPAIR_SPIRIT_RESONANCE","rules":"以萬能符文與進化引擎修復靈感過載；萬能代理執行，預期熵減為嚴重度 × 0.5。解題者抽 1 張牌；場上有己方 JunAiKey 卡時，可改為該卡忠誠度 +1。","flavor":"JunAiKey 萬能代理・舊牌套遷移卡（CH00）。","tags":["解決","修復","萬能符文","進化引擎"],"status":"草稿（legacy）","version":"2.2.0","chapterId":"CH00","spell":"legacy-solution","legacy":true,"core":"記憶","mece":12}
+];
+/* v1.2：六式奧義（規則書 v2.2.0）：獨立奧義牌庫，每副限 1 張，不佔 30 張主牌庫。
+   共通條件：場上有己方 JunAiKey 卡，且己方主將生命 15 以下或對手主將生命 10 以下；
+   打出後移出對局。個別條件與效果見下表（GAME-MODES.md 第三節）。 */
+var SECRET_ARTS=[
+ {id:"ART-1",name:"一式・真見",cost:5,rules:"檢視對手手牌，封緘其中費用最高的一張卡 1 回合（該卡費用 +2）；抽 1 張牌。"},
+ {id:"ART-2",name:"二式・善緣",cost:6,rules:"己方主將回復 6 點生命，友方單位各回復 2 點生命；己方 JunAiKey 忠誠度 +1。"},
+ {id:"ART-3",name:"三式・美詠",cost:6,rules:"己方所有單位本回合獲得速攻且攻擊 +2（進場當回合的單位亦可立即攻擊）。"},
+ {id:"ART-4",name:"四式・信約",cost:7,rules:"從棄牌區取回 2 張己方卡入手牌；己方 JunAiKey 忠誠度 +2。"},
+ {id:"ART-5",name:"五式・通達",cost:7,rules:"抽 3 張牌；本回合運算點 +2。"},
+ {id:"ART-6",name:"六式・終始歸一",cost:8,rules:"己方 JunAiKey 忠誠度 -5；消滅對手場上所有單位，對手主將失去 5 點生命。"}
+];
+/* v1.2：試玩限定（卡冊尚無對應，待正式設計，保留不刪卡） */
+var TRIAL_CARDS=["DC01-011","DC01-012","DC01-013","DC01-014","DC01-015","DC01-016","DC01-017","DC01-018","DC01-019","DC01-020"];
+function strength(c){ if(c.atk==null&&c.type!=="單位") return null; var s=(c.atk||0)+(c.hp||0); (c.kw||[]).forEach(function(k){s+=KW_W[k]||0}); return Math.round(s*10)/10; }
+function byId(id){ for(var i=0;i<CARDS.length;i++) if(CARDS[i].cardId===id) return CARDS[i]; return null; }
+
+/* ═══════════ 分頁切換 ═══════════ */
+var tabBtns=document.querySelectorAll(".tab-btn");
+tabBtns.forEach(function(b){ b.addEventListener("click",function(){
+  tabBtns.forEach(function(x){x.setAttribute("aria-selected","false")});
+  b.setAttribute("aria-selected","true");
+  document.querySelectorAll(".panel").forEach(function(p){p.classList.remove("active")});
+  document.getElementById("panel-"+b.dataset.tab).classList.add("active");
+  window.scrollTo({top:0});
+});});
+
+/* ═══════════ 卡面渲染 ═══════════ */
+function cardHTML(c, extraCls){
+  var el=ELEM[c.element]||"#888";
+  var stats = c.type==="JunAiKey" ? "<small>忠誠</small> "+(c.loyalty||0)
+    : (c.atk!=null ? "<small>攻</small> "+c.atk+" <small>防</small> "+c.hp : "<small>"+c.type+"</small>");
+  var kws=(c.kw||[]).map(function(k){return '<span class="kw">'+k+"</span>"}).join(" ");
+  var isMaster=!!c.isMaster;
+  var artInner = c.img
+    ? '<img class="card-art" src="'+c.img+'" alt="'+c.name+' 卡圖"><span class="fac">'+c.faction+'</span><span class="rar">'+RAR[c.rarity].split(" ")[1]+'</span>'
+    : '<span class="glyph">'+c.name.charAt(0)+'</span><span class="fac">'+c.faction+'</span><span class="rar">'+RAR[c.rarity].split(" ")[1]+'</span>';
+  var subLine = c.subtitle ? '<div class="subtitle" style="padding:0 10px">'+c.subtitle+'</div>' : '';
+  var masterBadge = isMaster ? ' <span class="master-badge">母牌</span>' : '';
+  var costLine = (c.costData||c.costAlt)
+    ? '<div class="typeline cost-alt">'+(c.costData?('數據線 '+c.costData+'・'):'')+(c.costAlt?('替代費用：'+c.costAlt):'')+'</div>' : '';
+  return '<div class="tcard '+(extraCls||"")+(isMaster?" master":"")+'" style="--el:'+el+'">'
+    +'<div class="chead"><span class="cost">'+c.cost+'</span><span class="cname">'+c.name+masterBadge+'</span></div>'
+    + subLine
+    +'<div class="art">'+artInner+'</div>'
+    +'<div class="typeline"><span class="t">'+c.type+'</span><span><span class="elem-dot"></span> '+c.element+'</span>'+(c.color?'<span>框色 '+c.color+'</span>':'')+'<span class="cid">'+c.cardId+'</span></div>'
+    +'<div class="typeline">'+kws+'</div>'
+    + costLine
+    +'<div class="rules">'+c.rules+'</div>'
+    +'<div class="flavor">「'+c.flavor+'」</div>'
+    +'<div class="cfoot"><span style="font-size:11px;color:var(--muted)">'+RAR[c.rarity]+'</span><span class="stats">'+stats+'</span></div></div>';
+}
+
+/* ═══════════ v1.3 M2：進度保存（localStorage，key=omnicard-save-v1） ═══════════
+   保存：收藏 seen（見過）/ owned（曾進玩家手牌）、勝場 wins、敗場 losses、
+   完成對局 games、新手引導旗標 guideSeen。localStorage 不可用時退回記憶體，不中斷對局。 */
+var SAVE_KEY="omnicard-save-v1";
+var SAVE=(function(){
+  var blank={seen:[],owned:[],wins:0,losses:0,games:0,guideSeen:false,updatedAt:null};
+  try{
+    var raw=window.localStorage.getItem(SAVE_KEY);
+    if(raw){ var o=JSON.parse(raw); for(var k in blank) if(o[k]==null) o[k]=blank[k]; return o; }
+  }catch(e){}
+  return blank;
+})();
+function persistSave(){
+  SAVE.updatedAt=new Date().toISOString();
+  try{ window.localStorage.setItem(SAVE_KEY,JSON.stringify(SAVE)); }catch(e){}
+  renderSave();
+}
+function markSeen(id,owned){
+  var changed=false;
+  if(id&&SAVE.seen.indexOf(id)<0){ SAVE.seen.push(id); changed=true; }
+  if(id&&owned&&SAVE.owned.indexOf(id)<0){ SAVE.owned.push(id); changed=true; }
+  if(changed) persistSave();
+}
+function recordResult(win){
+  if(!G||G.recorded) return; G.recorded=true;
+  SAVE.games++; if(win) SAVE.wins++; else SAVE.losses++;
+  persistSave();
+}
+function renderSave(){
+  var el=document.getElementById("saveStats"); if(!el) return;
+  el.textContent="進度保存（localStorage）：勝場 "+SAVE.wins+" · 敗場 "+SAVE.losses+" · 完成對局 "+SAVE.games
+    +" ｜ 收藏：見過 "+SAVE.seen.length+" / "+CARDS.length+" 張 · 擁有 "+SAVE.owned.length+" / "+CARDS.length+" 張"
+    +(SAVE.games?"（重開續玩：進度已載入）":"（打完第一場後開始累計）");
+}
+
+/* ═══════════ 圖鑑 ═══════════ */
+var galType="全部";
+(function(){
+  var types=["全部"].concat(Array.from(new Set(CARDS.map(function(c){return c.type}))));
+  var tc=document.getElementById("typeChips");
+  types.forEach(function(t){
+    var b=document.createElement("button"); b.className="chip"; b.textContent=t;
+    b.setAttribute("aria-pressed", t==="全部"?"true":"false");
+    b.addEventListener("click",function(){ galType=t; tc.querySelectorAll(".chip").forEach(function(x){x.setAttribute("aria-pressed","false")}); b.setAttribute("aria-pressed","true"); renderGallery(); });
+    tc.appendChild(b);
+  });
+  var fe=document.getElementById("fElem"); Object.keys(ELEM).forEach(function(e){var o=document.createElement("option");o.value=e;o.textContent=e;fe.appendChild(o);});
+  var fr=document.getElementById("fRar"); Object.keys(RAR).forEach(function(r){var o=document.createElement("option");o.value=r;o.textContent=RAR[r];fr.appendChild(o);});
+  ["q","fElem","fRar","fSort"].forEach(function(id){document.getElementById(id).addEventListener("input",renderGallery);});
+})();
+function renderGallery(){
+  var q=document.getElementById("q").value.trim().toLowerCase();
+  var fe=document.getElementById("fElem").value, fr=document.getElementById("fRar").value, fs=document.getElementById("fSort").value;
+  var list=CARDS.filter(function(c){
+    if(galType!=="全部"&&c.type!==galType) return false;
+    if(fe&&c.element!==fe) return false;
+    if(fr&&c.rarity!==fr) return false;
+    if(q){ var hay=(c.name+" "+c.cardId+" "+c.effectId+" "+(c.tags||[]).join(" ")).toLowerCase(); if(hay.indexOf(q)<0) return false; }
+    return true;
+  });
+  if(fs==="cost") list.sort(function(a,b){return a.cost-b.cost});
+  if(fs==="costD") list.sort(function(a,b){return b.cost-a.cost});
+  if(fs==="pow") list.sort(function(a,b){return (strength(b)||0)-(strength(a)||0)});
+  if(fs==="id") list.sort(function(a,b){ if(a.isMaster) return -1; if(b.isMaster) return 1; return a.cardId<b.cardId?-1:1; });
+  var g=document.getElementById("galGrid"); g.innerHTML="";
+  list.forEach(function(c){
+    var wrap=document.createElement("div"); wrap.innerHTML=cardHTML(c);
+    var el=wrap.firstChild; el.setAttribute("role","button"); el.setAttribute("tabindex","0");
+    el.setAttribute("aria-label","查看 "+c.name+" 詳情");
+    function open(){ openDlg(c); }
+    el.addEventListener("click",open);
+    el.addEventListener("keydown",function(e){if(e.key==="Enter"||e.key===" "){e.preventDefault();open();}});
+    g.appendChild(el);
+  });
+  document.getElementById("galEmpty").style.display=list.length?"none":"block";
+  document.getElementById("galCount").textContent="顯示 "+list.length+" / "+CARDS.length+" 張";
+}
+var dlg=document.getElementById("cardDlg");
+function openDlg(c){
+  markSeen(c.cardId,false); /* v1.3：圖鑑查看計入收藏「見過」 */
+  document.getElementById("dlgCard").innerHTML=cardHTML(c);
+  var s=strength(c);
+  var rows="";
+  rows+="<b>完整參數（第二版）</b>"+(c.isMaster?' · <span class="master-badge">母牌</span>':"")+"<br>";
+  rows+="卡名："+c.name+"<br>";
+  if(c.subtitle) rows+="副標："+c.subtitle+"<br>";
+  rows+="編號：<code>"+c.cardId+"</code>";
+  if(c.chapterId) rows+=" · 章節：<code>"+c.chapterId+"</code>";
+  rows+="<br>類型："+c.type+" · 稀有度："+RAR[c.rarity]+" · 元素："+c.element;
+  if(c.color) rows+=" · 框色："+c.color;
+  rows+="<br>陣營："+c.faction+"<br>";
+  rows+="費用："+c.cost+" 運算點";
+  if(c.costData) rows+="、"+c.costData+" 數據線";
+  if(c.costAlt) rows+="<br>替代費用："+c.costAlt;
+  rows+="<br>";
+  if(c.type==="JunAiKey") rows+="忠誠度："+(c.loyalty||0)+"（無攻／防）<br>";
+  else if(c.atk!=null) rows+="攻／防："+c.atk+"／"+c.hp+"<br>";
+  rows+="關鍵字："+((c.kw&&c.kw.length)?c.kw.join("、"):"無")+"<br>";
+  rows+="觸發："+c.trigger+"<br>";
+  rows+="效果編號：<code>"+c.effectId+"</code><br>";
+  rows+="規則文字："+c.rules+"<br>";
+  rows+="風味文字：「"+c.flavor+"」<br>";
+  rows+="標籤："+(c.tags||[]).join("、");
+  if(c.status) rows+="<br>狀態："+c.status;
+  if(c.version) rows+=" · 版本："+c.version;
+  if(s!=null) rows+="<br>強度值：<b>"+s+"</b>（estCost = ceil(強度值÷2) = "+Math.ceil(s/2)+"，實際費用 "+c.cost+"）";
+  rows+="<br>系統映射：整體架構維度 "+c.mece+" · 五大核心「"+c.core+"」";
+  document.getElementById("dlgMeta").innerHTML=rows;
+  dlg.showModal();
+}
+document.getElementById("dlgClose").addEventListener("click",function(){dlg.close()});
+renderGallery();
+
+/* ═══════════ 平衡試算 ═══════════ */
+function calc(){
+  var a=+document.getElementById("cAtk").value||0, h=+document.getElementById("cHp").value||0;
+  var w=(+document.getElementById("cK1").value||0)+(+document.getElementById("cK2").value||0);
+  var s=Math.round((a+h+w)*10)/10;
+  document.getElementById("calcOut").innerHTML="強度值 = "+a+" + "+h+" + "+w.toFixed(1)+" = <b>"+s+"</b><br>建議運算點費用 estCost = <b>"+Math.ceil(s/2)+"</b>（ceil(強度值 ÷ 2)）";
+}
+["cAtk","cHp","cK1","cK2"].forEach(function(id){document.getElementById(id).addEventListener("input",calc)});
+calc();
+
+/* ═══════════ 儀表板 ═══════════ */
+(function(){
+  document.getElementById("dTotal").textContent=CARDS.length;
+  document.getElementById("dAvg").textContent=(CARDS.reduce(function(s,c){return s+c.cost},0)/CARDS.length).toFixed(1);
+  document.getElementById("dJK").textContent=CARDS.filter(function(c){return c.type==="JunAiKey"}).length+" 張";
+  function bars(elId, counts, colorFn){
+    var max=1; Object.keys(counts).forEach(function(k){max=Math.max(max,counts[k])});
+    var html="";
+    Object.keys(counts).forEach(function(k){
+      html+='<div class="bar-row"><span>'+k+'</span><div class="bar-track"><div class="bar-fill" style="width:'+(counts[k]/max*100)+'%;background:'+colorFn(k)+'"></div></div><b>'+counts[k]+'</b></div>';
+    });
+    document.getElementById(elId).innerHTML=html||'<p class="muted">無資料</p>';
+  }
+  function countBy(fn){ var o={}; CARDS.forEach(function(c){var k=fn(c); o[k]=(o[k]||0)+1}); return o; }
+  var rarOrder={}; Object.keys(RAR).forEach(function(r){rarOrder[RAR[r]]=0});
+  CARDS.forEach(function(c){rarOrder[RAR[c.rarity]]++});
+  Object.keys(rarOrder).forEach(function(k){if(!rarOrder[k])delete rarOrder[k]});
+  bars("dRar",rarOrder,function(){return "var(--gold)"});
+  bars("dType",countBy(function(c){return c.type}),function(){return "var(--cyan)"});
+  bars("dElem",countBy(function(c){return c.element}),function(k){return ELEM[k]||"#888"});
+  bars("dCost",countBy(function(c){return c.cost+" 費"}),function(){return "var(--emerald)"});
+  bars("dCore",countBy(function(c){return "核心·"+c.core}),function(){return "#7c5cd6"});
+})();
+
+/* ═══════════ 競技場引擎 ═══════════ */
+var G=null, uidSeq=1, gameSeq=0; /* v1.1：gameSeq 用來失效舊對局殘留的 aiTurn 計時器 */
+function shuffle(a){ for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t;} return a; }
+/* v1.3：30 張整副牌庫（規則 v2.2.0），母牌必定在牌庫中，固定組成不隨機切。
+   組成（30）：母牌 OMNI-CORE-01（1）＋ DC01-001～010 卡冊版（10）＋ DC01-021/022/031/032/041/051（6）
+   ＋ Herald 信使 5 張 ＋ legacy 測試卡 OMNICARD-001（1，M2 入池取代試玩限定 DC01-019 運算超頻核心）
+   ＋ 試玩限定 DC01-011～016/020（7）。
+   legacy 事件／問題／解決卡不編入主牌庫：事件進共用事件牌庫、問題由事件生成、解決卡生成入手牌。
+   DC01-017/018 同為問題狀況／問題解決卡，不編入主牌庫；DC01-011～020 標為「試玩限定」，待正式設計。 */
+function buildDeck(factionPref){
+  var ids=["OMNI-CORE-01","DC01-001","DC01-002","DC01-003","DC01-004","DC01-005","DC01-006","DC01-007","DC01-008","DC01-009","DC01-010","DC01-021","DC01-022","DC01-031","DC01-032","DC01-041","DC01-051","HERALD-HERMES-DAWN","HERALD-HERMES-CRIMSON","HERALD-APOLLO-ARCHER","HERALD-ATHENA-SHIELD","HERALD-HERMES-DUAL","DC01-011","DC01-012","DC01-013","DC01-014","DC01-015","DC01-016","OMNICARD-001","DC01-020"];
+  return shuffle(ids.slice());
+}
+function mkPlayer(faction){
+  /* v1.2：主堡 30（規則書定版）；traps 陷阱區（最多 2）、env 環境（最多 1 張）、
+     artifacts 常駐神器、secret 獨立奧義牌庫（每副 1 張，不佔主牌庫）、discount 時空通關令減費 */
+  return {hp:30, shield:0, cpu:0, cpuMax:0, deck:buildDeck(faction), hand:[], field:[], grave:[], matrix:0, drift:false, embargo:null, traps:[], env:null, artifacts:[], secret:null, secretUsed:false, secretRevealed:false, discount:{}, problem:null};
+}
+/* v1.2：疲勞改為規則書定版 — 需抽牌時牌庫已空，該方立即落敗（不再扣 1 血）。 */
+function draw(p,n){ for(var i=0;i<n;i++){ if(G&&G.over) return; if(p.deck.length){ var drawn=p.deck.pop(); p.hand.push(drawn); if(G&&p===G.me) markSeen(drawn,true); } else { var who=(p===G.me)?"me":"ai"; G.over=true; recordResult(who!=="me"); if(who==="me"){ showBanner(false,"敗北 — 牌庫抽空，依規則書立即落敗。"); log("<b>對局結束：你牌庫抽空，落敗。</b>"); } else { showBanner(true,"勝利！電腦牌庫抽空，依規則書立即落敗。"); log("<b>對局結束：電腦牌庫抽空，你獲勝。</b>"); } render(); return; } } }
+function log(msg){
+  var box=document.getElementById("log"); var p=document.createElement("p"); p.innerHTML=msg;
+  box.appendChild(p); box.scrollTop=box.scrollHeight;
+}
+function newGame(){
+  uidSeq=1; gameSeq++; /* v1.1：對局序號 +1，舊對局殘留的 aiTurn 計時器看到序號不符就不執行 */
+  G={turn:1, over:false, selected:null, recorded:false, eventDeck:shuffle(EVENT_IDS.slice()), eventUsed:[], me:mkPlayer("檔案主義者"), ai:mkPlayer("腐化者")}; /* v1.3：共用事件牌庫 10 張 */
+  /* v1.2：獨立奧義牌庫 — 每副隨機 1 張六式奧義，不佔 30 張主牌庫 */
+  G.me.secret=SECRET_ARTS[Math.floor(Math.random()*SECRET_ARTS.length)];
+  G.ai.secret=SECRET_ARTS[Math.floor(Math.random()*SECRET_ARTS.length)];
+  draw(G.me,5); draw(G.ai,5); /* v1.2：起手 5 張（規則書定版） */
+  document.getElementById("log").innerHTML="<h3>對戰紀錄</h3>";
+  document.getElementById("phaseTxt").textContent="你的回合"; /* v1.1：新對局自己重置階段文字與按鈕，不依賴按鈕 handler 順手設定 */
+  document.getElementById("endTurnBtn").disabled=false;
+  log("新對局開始。你先攻，起手 5 張（先手第一回合不抽牌，後手第一回合抽 1 張）。主堡 30 點生命。");
+  if(SAVE.games) log("重開續玩：已載入進度 — 勝場 "+SAVE.wins+"、敗場 "+SAVE.losses+"、完成對局 "+SAVE.games+"、收藏見過 "+SAVE.seen.length+" 張。");
+  renderSave();
+  log("你的奧義：<b>"+G.me.secret.name+"</b>（"+G.me.secret.cost+" 費，獨立奧義牌庫，不佔主牌庫）— "+G.me.secret.rules);
+  startTurn("me", true);
+}
+function pips(el, cur, max){
+  var h=""; for(var i=0;i<max;i++) h+='<span class="pip'+(i<cur?" on":"")+'"></span>';
+  document.getElementById(el).innerHTML=h;
+}
+function startTurn(who, skipDraw){
+  var p=G[who];
+  if(who==="me"){ G.turnCpuBonus=0; }
+  p.cpuMax=Math.min(10, p.cpuMax+1);
+  p.cpu=p.cpuMax - (p.drift?1:0); if(p.cpu<0)p.cpu=0; p.drift=false;
+  p.field.forEach(function(u){ if(u.frozen){ u.tapped=true; u.frozen=false; log(u.def.name+" 被零度封閉網凍結，本回合不可攻擊。"); } else { u.tapped=false; } u.sick=false; u.atkLeft=(u.def.cardId==="DC01-010"?2:1); if(u.def.type==="JunAiKey") u.jkUsed=false; }); /* v1.2：忠誠度異能每回合重置；DC01-010 每回合可攻擊 2 次 */
+  if(p.matrix>0){ draw(p,1); p.matrix--; log("同步矩陣生效：抽 1 張（剩 "+p.matrix+" 回合）。"); } /* v1.1：矩陣對雙方都生效，不再寫死只有玩家 */
+  p.field.forEach(function(u){ if(u.def.cardId==="DC01-007"){ healHero(who,2); log("心靈壁爐·赫斯提亞："+(who==="me"?"你的":"電腦的")+"主堡回復 2。"); } }); /* v1.2：卡冊版 DC01-007 赫斯提亞（舊森語德魯伊已由卡冊版 DC01-008 取代） */
+  if(!skipDraw) draw(p,1);
+  if(!G.over) problemTickAndEvent(who); /* v1.3：未解問題結算＋翻事件生成問題／解決卡 */
+  render();
+}
+function healHero(who,n){ var p=G[who]; p.hp=Math.min(30,p.hp+n); } /* v1.2：主堡上限 30 */
+function dmgHero(who,n,src){
+  var p=G[who];
+  if(p.shield>0){ var absorbed=Math.min(p.shield,n); p.shield-=absorbed; n-=absorbed; log("證據金庫護盾吸收 "+absorbed+" 點傷害。"); }
+  p.hp-=n;
+  if(src) log(src+" 對"+(who==="me"?"你":"電腦")+"的主堡造成 "+n+" 點傷害。");
+  checkEnd();
+}
+function checkEnd(){
+  if(G.over) return;
+  if(G.ai.hp<=0){ G.over=true; recordResult(true); showBanner(true,"勝利！你擊破了電腦的主堡。"); log("<b>對局結束：你獲勝。</b>"); }
+  else if(G.me.hp<=0){ G.over=true; recordResult(false); showBanner(false,"敗北 — 你的主堡被擊破。再打一場調整出牌順序試試。"); log("<b>對局結束：電腦獲勝。</b>"); }
+  render();
+}
+function showBanner(win,txt){
+  var b=document.getElementById("banner"); b.className="banner show "+(win?"win":"lose"); b.textContent=txt;
+}
+function hideBanner(){ document.getElementById("banner").className="banner"; }
+
+function fieldUnit(def, owner){
+  /* v1.2：環境 DC01-051 在場時，全場單位 +1 防禦（進場即 +1） */
+  var hp=def.type==="JunAiKey"?(def.loyalty||3):def.hp;
+  if(G&&((G.me&&G.me.env==="DC01-051")||(G.ai&&G.ai.env==="DC01-051"))) hp+=1;
+  return {uid:uidSeq++, def:def, owner:owner, curHp:hp, tapped:false, sick:!(def.kw||[]).includes("速攻"), veil:(def.kw||[]).includes("帷幕"), jkUsed:false, atkLeft:(def.cardId==="DC01-010"?2:1), frozen:false, atkBonus:0};
+}
+/* v1.2：有效攻擊力 ＝ 牌面攻擊 ＋ 美詠等加成 ＋ 神聖雙蛇杖（全場友方 +2，競技場簡化） */
+function effAtk(u){ var a=(u.def.atk||0)+(u.atkBonus||0); var ownerP=G[u.owner]; if(ownerP&&ownerP.artifacts.indexOf("DC01-021")>=0) a+=2; return a; }
+/* v1.2：環境 +1/−1 防禦調整（進場／被取代時對全場單位結算） */
+function adjustEnvHp(d){ ["me","ai"].forEach(function(w){ G[w].field.forEach(function(u){ u.curHp=Math.max(1,u.curHp+d); }); }); }
+/* v1.1：有效費用 = 牌面費用 + 封緘加費（被封緘的卡費用 +2，見荷米斯）。embargo 以 cardId 為鍵；
+   手牌若有同名複本會一併 +2，為競技場簡化（註記），不影響單張對局。 */
+function effCost(p, def){ var c=def.cost + ((p.embargo===def.cardId)?2:0); if(p.discount&&p.discount[def.cardId]) c=Math.max(0,c-p.discount[def.cardId]); return c; } /* v1.2：時空通關令減費 -2 */
+function expireEmbargo(who){ var p=G[who]; if(p&&p.embargo){ p.embargo=null; } } /* 封緘只持續 1 回合：被封緘方回合結束時解除 */
+/* ═══════════ v1.3 M2：legacy 事件／問題／解決（共用事件牌庫） ═══════════
+   10 組三聯：事件卡（費用 0，翻開結算）→ 問題卡（費用 0，生成置於回合玩家問題區）
+   → 解決卡（費用 2，生成入回合玩家手牌；打出解題抽 1 張，配對解決卡可改 JunAiKey 忠誠度 +1）。
+   問題未解：擁有者下一回合開始時主堡受 ceil(嚴重度÷2) 傷害，問題消散（競技場定版）。 */
+var EVENT_IDS=["EVENT-DATA-STREAM-BREAK","EVENT-ARTISAN-INTENT","EVENT-ENTROPY-SURGE","EVENT-MEMORY-LEAK","EVENT-SIGNAL-JAM","EVENT-TRUST-FRACTURE","EVENT-GOLDEN-LEDGER","EVENT-TIME-DRIFT","EVENT-EARTH-TREMOR","EVENT-SPIRIT-RESONANCE"];
+var EVENT_PAIR={
+ "EVENT-DATA-STREAM-BREAK":["PROBLEM-DATA-STREAM-BREAK","SOLUTION-DATA-STREAM-BREAK"],
+ "EVENT-ARTISAN-INTENT":["PROBLEM-ARTISAN-INTENT","SOLUTION-ARTISAN-INTENT"],
+ "EVENT-ENTROPY-SURGE":["PROBLEM-ENTROPY-SURGE","SOLUTION-ENTROPY-SURGE"],
+ "EVENT-MEMORY-LEAK":["PROBLEM-MEMORY-LEAK","SOLUTION-MEMORY-LEAK"],
+ "EVENT-SIGNAL-JAM":["PROBLEM-SIGNAL-JAM","SOLUTION-SIGNAL-JAM"],
+ "EVENT-TRUST-FRACTURE":["PROBLEM-TRUST-FRACTURE","SOLUTION-TRUST-FRACTURE"],
+ "EVENT-GOLDEN-LEDGER":["PROBLEM-GOLDEN-LEDGER","SOLUTION-GOLDEN-LEDGER"],
+ "EVENT-TIME-DRIFT":["PROBLEM-TIME-DRIFT","SOLUTION-TIME-DRIFT"],
+ "EVENT-EARTH-TREMOR":["PROBLEM-EARTH-TREMOR","SOLUTION-EARTH-TREMOR"],
+ "EVENT-SPIRIT-RESONANCE":["PROBLEM-SPIRIT-RESONANCE","SOLUTION-SPIRIT-RESONANCE"]
+};
+function discardOne(who){
+  var p=G[who]; if(!p.hand.length) return;
+  var bi=0,bc=-1; p.hand.forEach(function(id,i){ var d=byId(id); if(d&&d.cost>=bc){bc=d.cost;bi=i;} });
+  var id=p.hand.splice(bi,1)[0]; p.grave.push(id);
+  log((who==="me"?"你":"電腦")+"棄掉手牌 "+byId(id).name+"（記憶滲漏，競技場自動棄費用最高者）。");
+}
+function resolveEvent(who,id){
+  var p=G[who], foe=G[who==="me"?"ai":"me"], foeKey=who==="me"?"ai":"me";
+  switch(id){
+    case "EVENT-DATA-STREAM-BREAK": foe.drift=true; log("數據流斷裂：對手下回合運算點 -1。"); break;
+    case "EVENT-ARTISAN-INTENT": draw(p,1); log("匠人意圖顯現：回合玩家抽 1 張。"); break;
+    case "EVENT-ENTROPY-SURGE":
+      ["me","ai"].forEach(function(w){ G[w].field.forEach(function(u){ u.curHp=Math.max(1,u.curHp-1); }); });
+      log("熵增浪潮：全場單位防禦 -1（生命 -1，最低 1）。"); break;
+    case "EVENT-MEMORY-LEAK": discardOne("me"); discardOne("ai"); break;
+    case "EVENT-SIGNAL-JAM":
+      ["me","ai"].forEach(function(w){ G[w].field.forEach(function(u){ u.sick=true; }); });
+      log("訊號干擾：所有單位失去速攻，本回合不可攻擊。"); break;
+    case "EVENT-TRUST-FRACTURE":
+      ["me","ai"].forEach(function(w){ var jk=jkUnit(w); if(jk){ jk.curHp-=1; log("信任裂縫："+(w==="me"?"你":"電腦")+"的 JunAiKey 忠誠度 -1。"); if(jk.curHp<=0) leaveCore(G[w],jk); } });
+      break;
+    case "EVENT-GOLDEN-LEDGER":
+      draw(G.me,1); draw(G.ai,1); dmgHero("me",2,"黃金帳本顯現"); dmgHero("ai",2,"黃金帳本顯現");
+      log("黃金帳本顯現：雙方各抽 1 張，主堡各失去 2 點生命。"); break;
+    case "EVENT-TIME-DRIFT":
+      p.cpu=Math.max(p.cpu>0?1:0,p.cpu-1); log("時間漂移：回合玩家本回合運算點上限 -1（目前 "+p.cpu+"）。"); break;
+    case "EVENT-EARTH-TREMOR": {
+      var victims=[]; ["me","ai"].forEach(function(w){ G[w].field.forEach(function(u){ victims.push([w,u.uid]); }); });
+      victims.forEach(function(v){ hurtUnit(G[v[0]],v[1],1); });
+      log("地脈震盪：全場單位各受到 1 點傷害。"); break; }
+    case "EVENT-SPIRIT-RESONANCE":
+      healHero("me",3); healHero("ai",3); draw(p,1);
+      log("靈感共鳴：雙方主堡各回復 3，回合玩家抽 1 張。"); break;
+  }
+}
+function problemTickAndEvent(who){
+  var p=G[who];
+  if(p.problem){ /* 未解問題結算後消散 */
+    var prob=byId(p.problem); p.grave.push(p.problem); p.problem=null;
+    var dmg=Math.ceil((prob.severity||2)/2);
+    log("問題「"+prob.name+"」未解（嚴重度 "+prob.severity+"）："+(who==="me"?"你":"電腦")+"的主堡受 "+dmg+" 點傷害，問題消散。");
+    dmgHero(who,dmg,prob.name);
+    if(G.over) return;
+  }
+  if(who==="me"&&G.turn===1) return; /* 先手第一回合不翻事件 */
+  if(!G.eventDeck.length){ G.eventDeck=shuffle(G.eventUsed); G.eventUsed=[]; log("共用事件牌庫洗回重用。"); }
+  var eid=G.eventDeck.pop(); G.eventUsed.push(eid);
+  var edef=byId(eid); markSeen(eid,false);
+  log("事件翻開：<b>"+edef.name+"</b> — "+edef.rules);
+  resolveEvent(who,eid);
+  if(G.over) return;
+  var pair=EVENT_PAIR[eid]; if(!pair) return;
+  p.problem=pair[0]; markSeen(pair[0],false);
+  p.hand.push(pair[1]); if(who==="me") markSeen(pair[1],true);
+  log("問題生成：<b>"+byId(pair[0]).name+"</b>（嚴重度 "+byId(pair[0]).severity+"）置於"+(who==="me"?"你":"電腦")+"的問題區；解決卡 <b>"+byId(pair[1]).name+"</b> 加入手牌（2 費打出解題）。");
+}
+function playCard(who, handIdx, targetUid){
+  var p=G[who], foe=G[who==="me"?"ai":"me"];
+  var id=p.hand[handIdx]; var def=byId(id); if(!def) return false;
+  if(def.type==="事件"||def.type==="問題狀況"){ if(who==="me") log(def.name+" 由共用事件牌庫生成，不可從手牌打出。"); return false; } /* v1.3 legacy */
+  markSeen(def.cardId, who==="me");
+  if(effCost(p,def)>p.cpu){ if(who==="me") log("運算點不足，需要 "+effCost(p,def)+"，目前 "+p.cpu+"。"); return false; }
+  if(def.type==="陷阱" && p.traps.length>=2){ if(who==="me") log("陷阱區已滿（最多 2 張）。"); return false; }
+  if((def.type==="單位"||def.type==="JunAiKey") && p.field.length>=5){ if(who==="me") log("戰場已滿（上限 5）。"); return false; }
+  var paid=effCost(p,def); /* 先算有效費用（含封緘 +2），再清封緘 */
+  p.cpu-=paid; p.hand.splice(handIdx,1);
+  if(p.discount&&p.discount[def.cardId]) delete p.discount[def.cardId]; /* 時空通關令減費用掉 */
+  if(p.embargo===def.cardId) p.embargo=null; /* 被封緘的卡打出後，封緘解除 */
+  log((who==="me"?"你":"電腦")+" 打出 <b>"+def.name+"</b>（"+paid+" 運算點）。");
+  /* v1.2：陷阱／環境／神器 — 不進戰鬥、不佔單位格 */
+  if(def.type==="陷阱"){
+    if(p.traps.length>=2){ if(who==="me") log("陷阱區已滿（最多 2 張）。"); p.hand.splice(handIdx,0,id); p.cpu+=paid; return false; }
+    p.traps.push(def.cardId); log((who==="me"?"你":"電腦")+"蓋放陷阱 <b>"+def.name+"</b>（陷阱區 "+p.traps.length+"/2，對手看不到內容）。");
+    render(); checkEnd(); return true;
+  }
+  if(def.type==="環境"){
+    if(p.env){ var old=p.env; p.grave.push(old); adjustEnvHp(-1); log("舊環境 "+byId(old).name+" 被取代，進棄牌區。"); }
+    p.env=def.cardId; adjustEnvHp(1); log((who==="me"?"你":"電腦")+"打出環境 <b>"+def.name+"</b>：場上所有單位獲得 +1 防禦。");
+    render(); checkEnd(); return true;
+  }
+  if(def.type==="神器"){
+    p.artifacts.push(def.cardId); log((who==="me"?"你":"電腦")+"打出神器 <b>"+def.name+"</b>，常駐生效。");
+    render(); checkEnd(); return true;
+  }
+  if(def.type==="單位"||def.type==="JunAiKey"){
+    var u=fieldUnit(def,who); p.field.push(u);
+    if(def.cardId==="DC01-002"){ /* v1.2 卡冊版雅典娜：全體減傷（競技場簡化：友方單位生命 +1） */
+      p.field.forEach(function(x){ x.curHp+=1; }); log("智略神盾·雅典娜進場：友方單位生命 +1（全體減傷簡化）。");
+    }
+    if(def.cardId==="DC01-005" && foe.embargo){ /* v1.2 卡冊版黑帝斯：對手有封緘卡，本回合運算點 -1 */
+      foe.cpu=Math.max(0,foe.cpu-1); log("深淵智略·黑帝斯進場：對手有封緘卡，本回合運算點 -1。");
+    }
+    if(def.cardId==="DC01-006"){ /* v1.2 卡冊版波賽頓：巨浪，敵方前排全數回手（JunAiKey 不受影響） */
+      var back=foe.field.filter(function(x){return x.def.type!=="JunAiKey"});
+      back.forEach(function(x){ foe.hand.push(x.def.cardId); });
+      foe.field=foe.field.filter(function(x){return x.def.type==="JunAiKey"});
+      if(back.length) log("裂淵海皇·波賽頓進場：巨浪將敵方 "+back.length+" 個隨從移回手牌。");
+    }
+    if(def.cardId==="DC01-009"){ /* v1.2 卡冊版信差學徒：檢索一張法術或神器卡 */
+      var sidx=-1;
+      for(var si=0;si<p.deck.length;si++){ var sd=byId(p.deck[si]); if(sd&&(sd.type==="法術"||sd.type==="神器")){ sidx=si; break; } }
+      if(sidx>=0){ var got=p.deck.splice(sidx,1)[0]; p.hand.push(got); log("密碼破解者·信差學徒進場：檢索"+byId(got).name+"加入手牌。"); }
+      else { draw(p,1); log("密碼破解者·信差學徒進場：牌庫中沒有法術或神器卡，改為抽 1 張。"); }
+    }
+    if(def.cardId==="DC01-010"){ /* v1.2 卡冊版覺醒荷米斯：消滅被封緘的手牌，獲得 2 點額外法力 */
+      if(foe.embargo){ var eb=foe.embargo; var ei=foe.hand.indexOf(eb); if(ei>=0) foe.hand.splice(ei,1); foe.grave.push(eb); foe.embargo=null; log("界域超越者·荷米斯進場：消滅敵方手牌中已被封緘的"+byId(eb).name+"。"); }
+      p.cpu+=2; log("界域超越者·荷米斯進場：獲得 2 點額外法力（目前 "+p.cpu+"）。");
+    }
+    if(def.cardId==="HERALD-HERMES-DAWN"){ log("荷米斯・晨曦信使進場：檢視對手手牌（共 "+foe.hand.length+" 張）。"); }
+    if(def.cardId==="HERALD-HERMES-CRIMSON"){ var t1=pickDamageTarget(foe); if(t1==="hero") dmgHero(who==="me"?"ai":"me",1,"緋紅之劍進場"); else if(t1) hurtUnit(foe,t1,1); }
+    if(def.cardId==="HERALD-APOLLO-ARCHER"){ var t2=pickDamageTarget(foe); if(t2==="hero") dmgHero(who==="me"?"ai":"me",2,"晨光神射進場"); else if(t2) hurtUnit(foe,t2,2); }
+    if(def.cardId==="HERALD-ATHENA-SHIELD"){ p.field.forEach(function(x){ x.curHp+=1; }); log("雅典娜・智慧之盾進場：友方單位生命 +1。"); }
+    if(def.cardId==="HERALD-HERMES-DUAL"){ draw(p,1); log("荷米斯・雙面信使進場：抽 1 張。"); }
+    if(def.cardId==="DC01-001"){ /* v1.1：荷米斯封緘改效果不改文字 — 封緘對手費用最高的 1 張手牌，該牌費用 +2（不再是運算點 −1） */
+      var best=null, bestCost=-1;
+      foe.hand.forEach(function(hid){ var hd=byId(hid); if(hd && hd.cost>bestCost){ bestCost=hd.cost; best=hid; } });
+      if(best){ foe.embargo=best; log("荷米斯進場：封緘對手 "+byId(best).name+" 1 回合，該牌費用 +2。"); }
+      else log("荷米斯進場：對手手牌是空的，無牌可封緘。");
+    }
+    if(def.cardId==="DC01-020"){ draw(p,1); log(def.name+" 進場：抽 1 張。"); }
+  } else if(def.spell){
+    resolveSpell(who, def);
+    p.grave.push(id);
+  } else { p.grave.push(id); }
+  render(); checkEnd(); return true;
+}
+function pickDamageTarget(foe){ /* v1.2：JunAiKey 不可被指定為目標 */
+  var cands=foe.field.filter(function(u){return u.def.type!=="JunAiKey"});
+  if(cands.length) return cands[0].uid;
+  return "hero";
+}
+function hurtUnit(ownerP, uid, dmg){
+  var u=null; ownerP.field.forEach(function(x){if(x.uid===uid)u=x});
+  if(!u) return;
+  if(u.veil){ u.veil=false; log(u.def.name+" 的帷幕抵擋了傷害。"); return; }
+  u.curHp-=dmg;
+  if(u.curHp<=0) killUnit(ownerP,u);
+}
+function killUnit(ownerP,u){
+  ownerP.field=ownerP.field.filter(function(x){return x.uid!==u.uid});
+  ownerP.grave.push(u.def.cardId);
+  log(u.def.name+" 被消滅。");
+  if(u.def.cardId==="DC01-016"){ dmgHero(u.owner==="me"?"ai":"me",1,"腐化蠕蟲死亡"); }
+  /* v1.2：封印公事包·機密 — 友方單位消滅時，從手牌特召費用最高的單位 */
+  if(ownerP.artifacts&&ownerP.artifacts.indexOf("DC01-022")>=0&&ownerP.field.length<5&&u.def.type!=="JunAiKey"){
+    var bestI=-1,bestCost=-1;
+    ownerP.hand.forEach(function(id,i){ var d=byId(id); if(d&&d.type==="單位"&&d.cost>bestCost){ bestCost=d.cost; bestI=i; } });
+    if(bestI>=0){ var nid=ownerP.hand.splice(bestI,1)[0]; ownerP.field.push(fieldUnit(byId(nid),u.owner)); log("封印公事包·機密：特召 "+byId(nid).name+" 進場。"); }
+  }
+}
+function resolveSpell(who, def){
+  var p=G[who], foe=G[who==="me"?"ai":"me"], foeKey=who==="me"?"ai":"me";
+  switch(def.spell){
+    case "draw2": draw(p,2); log(def.name+"：抽 2 張。"); break;
+    case "legacy-solution": { /* v1.3：legacy 解決卡解題 */
+      if(p.problem){
+        var prob=byId(p.problem); p.grave.push(p.problem); p.problem=null;
+        var jk=jkUnit(who);
+        if(def.version==="2.2.0"&&jk){ jk.curHp+=1; log(def.name+" 解題：移除「"+prob.name+"」，己方 JunAiKey 忠誠度 +1（代替抽牌）。"); }
+        else { draw(p,1); log(def.name+" 解題：移除「"+prob.name+"」，抽 1 張牌。"); }
+      } else { draw(p,1); log(def.name+"：場上沒有問題卡，改為抽 1 張牌（競技場簡化）。"); }
+      break; }
+    case "bolt3": {
+      var t=foe.field.filter(function(u){return (u.def.kw||[]).includes("嘲諷")})[0]||foe.field.filter(function(u){return u.def.type!=="JunAiKey"})[0];
+      if(t){ hurtUnit(foe,t.uid,3); log("雷霆裁決對 "+t.def.name+" 造成 3 點傷害。"); }
+      else dmgHero(foeKey,3,"雷霆裁決");
+      break; }
+    case "bounce": {
+      var cand=foe.field.filter(function(u){return u.def.cost<=4}).sort(function(a,b){return b.def.cost-a.def.cost})[0];
+      if(cand){ foe.field=foe.field.filter(function(x){return x.uid!==cand.uid}); foe.hand.push(cand.def.cardId); log("虛空回響："+cand.def.name+" 回到對手手牌。"); }
+      else log("虛空回響：沒有可回手的目標。");
+      break; }
+    case "vault": p.shield+=4; log("證據金庫：主堡獲得 4 點護盾（目前 "+p.shield+"）。"); break;
+    case "matrix": p.matrix=3; log("同步矩陣啟動：接下來 3 回合開始抽 1 張。"); break;
+    case "drift": dmgHero(foeKey,2,"同步漂移"); foe.drift=true; log("同步漂移：對手下回合 運算點 −1。"); break;
+    case "calibrate": healHero(who,4); draw(p,1); log("鏈式校準：主堡回復 4，抽 1 張。"); break;
+    case "ramp": p.cpu+=2; log("運算超頻核心：本回合運算點 +2（目前 "+p.cpu+"）。"); break;
+    case "pass": { /* v1.2 卡冊版 DC01-031 時空通關令 */
+      var back2=null; p.field.forEach(function(x){ if(!back2&&x.def.type!=="JunAiKey") back2=x; });
+      if(back2){ p.field=p.field.filter(function(x){return x.uid!==back2.uid}); p.hand.push(back2.def.cardId); p.discount[back2.def.cardId]=2; log("時空通關令："+back2.def.name+" 回手，下次打出費用 -2。"); }
+      else log("時空通關令：場上沒有可回手的使者。");
+      draw(p,1); log("時空通關令：抽 1 張。"); break; }
+    case "overclock": { /* v1.2 卡冊版 DC01-032 超頻信號 */
+      var t3=foe.field.filter(function(x){return (x.def.kw||[]).includes("嘲諷")})[0]||foe.field.filter(function(x){return x.def.type!=="JunAiKey"})[0];
+      if(t3){ hurtUnit(foe,t3.uid,1); log("超頻信號對 "+t3.def.name+" 造成 1 點穿透傷害。"); }
+      else dmgHero(foeKey,1,"超頻信號");
+      draw(p,1); p.cpu+=1; log("超頻信號：抽 1 張並返還 1 點費用。"); break; }
+  }
+}
+/* ═══════════ JunAiKey 忠誠度異能（v1.2，玩家與電腦共用） ═══════════
+   規則書 v2.2.0：每回合主要階段限啟動 1 次；忠誠度歸 0 時 JunAiKey 離場。
+   [+1] 檢索一張奧義卡 — v1.2 已有獨立奧義牌庫：[+1] 揭示己方奧義（若尚未揭示）並抽 1 張。
+   [-X] 奉獻換取神器 — 競技場定版 X=2：消耗 2 點忠誠，從牌庫檢索一張神器加入手牌；牌庫無神器則改抽 1 張。
+   [-10] 萬能終結 — 競技場定版：消耗 10 點忠誠，消滅對手場上所有單位，對手主堡失去 5 點生命
+   （取六式奧義·終始歸一的同型效果；規則書只寫「按其規則文字判定勝負」，未另定數值）。 */
+function leaveCore(p,u){
+  p.field=p.field.filter(function(x){return x.uid!==u.uid});
+  p.grave.push(u.def.cardId);
+  log(u.def.name+" 忠誠度歸零，離場。");
+}
+function useLoyalty(who, u, kind){
+  if(!u || u.jkUsed || !G || G.over) return false;
+  var p=G[who], foe=G[who==="me"?"ai":"me"], foeKey=who==="me"?"ai":"me";
+  var label=who==="me"?"你":"電腦";
+  if(kind==="plus"){
+    u.curHp+=1; u.jkUsed=true; draw(p,1);
+    var secNote="";
+    if(!p.secretRevealed){ p.secretRevealed=true; secNote="奧義「"+(p.secret?p.secret.name:"")+"」已檢索入手（獨立奧義牌庫）。"; }
+    log(label+"的萬用元鑰核心 [+1] 檢索：忠誠 +1，抽 1 張。"+secNote);
+  } else if(kind==="offer"){
+    if(u.curHp<2){ if(who==="me") log("忠誠度不足 2，無法發動 [-X] 奉獻。"); return false; }
+    u.curHp-=2; u.jkUsed=true;
+    var idx=-1;
+    for(var i=0;i<p.deck.length;i++){ var d=byId(p.deck[i]); if(d&&d.type==="神器"){ idx=i; break; } }
+    if(idx>=0){ var art=p.deck.splice(idx,1)[0]; p.hand.push(art); log(label+"的萬用元鑰核心 [-X] 奉獻：消耗 2 點忠誠，從牌庫檢索"+byId(art).name+"（神器）加入手牌。"); }
+    else { draw(p,1); log(label+"的萬用元鑰核心 [-X] 奉獻：消耗 2 點忠誠，牌庫中沒有神器，改為抽 1 張。"); }
+    if(u.curHp<=0) leaveCore(p,u);
+  } else if(kind==="ult"){
+    if(u.curHp<10){ if(who==="me") log("忠誠度不足 10，無法發動 [-10] 萬能終結。"); return false; }
+    u.curHp-=10; u.jkUsed=true;
+    log(label+"的萬用元鑰核心 [-10] 萬能終結：消滅對手場上所有單位，對手主堡失去 5 點生命。");
+    var victims=foe.field.slice();
+    victims.forEach(function(v){ killUnit(foe,v); });
+    dmgHero(foeKey,5,"萬能終結");
+    if(u.curHp<=0) leaveCore(p,u);
+  } else return false;
+  render(); checkEnd(); return true;
+}
+/* ═══════════ 六式奧義（v1.2：獨立奧義牌庫，每副 1 張，不佔主牌庫） ═══════════
+   共通條件：場上有己方 JunAiKey 卡，且己方主將生命 15 以下或對手主將生命 10 以下；
+   另須滿足各式個別條件並支付費用；打出後移出對局（secretUsed，不進棄牌區）。 */
+function jkUnit(who){ var f=null; G[who].field.forEach(function(u){if(u.def.type==="JunAiKey")f=u}); return f; }
+function secretCondOk(who){
+  var p=G[who], foe=G[who==="me"?"ai":"me"];
+  if(!p.secret) return {ok:false,reason:"無奧義卡"};
+  if(p.secretUsed) return {ok:false,reason:"奧義已打出（移出對局）"};
+  var jk=jkUnit(who); if(!jk) return {ok:false,reason:"場上沒有己方 JunAiKey 卡"};
+  if(!(p.hp<=15||foe.hp<=10)) return {ok:false,reason:"須己方主將生命 15 以下或對手主將生命 10 以下"};
+  if(p.cpu<p.secret.cost) return {ok:false,reason:"運算點不足（需 "+p.secret.cost+"，目前 "+p.cpu+"）"};
+  var a=p.secret;
+  if(a.id==="ART-2"&&p.field.filter(function(u){return u.def.type==="單位"}).length<1) return {ok:false,reason:"二式須場上至少 1 個單位"};
+  if(a.id==="ART-3"&&p.field.filter(function(u){return u.def.type==="單位"}).length<2) return {ok:false,reason:"三式須場上至少 2 個單位"};
+  if(a.id==="ART-4"&&p.grave.length<2) return {ok:false,reason:"四式須棄牌區至少有 2 張己方卡"};
+  if(a.id==="ART-5"&&p.hand.length<3) return {ok:false,reason:"五式須手牌至少 3 張"};
+  if(a.id==="ART-6"&&jk.curHp<5) return {ok:false,reason:"六式須 JunAiKey 忠誠度 5 以上"};
+  return {ok:true,jk:jk};
+}
+function playSecretArt(who){
+  var chk=secretCondOk(who); if(!chk.ok){ if(who==="me") log("奧義不可打出："+chk.reason+"。"); return false; }
+  var p=G[who], foe=G[who==="me"?"ai":"me"], foeKey=who==="me"?"ai":"me", a=p.secret, jk=chk.jk;
+  p.cpu-=a.cost; p.secretUsed=true;
+  var label=who==="me"?"你":"電腦";
+  if(a.id==="ART-1"){
+    var best=null, bestCost=-1;
+    foe.hand.forEach(function(hid){ var hd=byId(hid); if(hd&&hd.cost>bestCost){ bestCost=hd.cost; best=hid; } });
+    if(best){ foe.embargo=best; log("真見：封緘對手 "+byId(best).name+" 1 回合，該牌費用 +2。"); }
+    draw(p,1);
+  } else if(a.id==="ART-2"){
+    healHero(who,6); p.field.forEach(function(x){ if(x.def.type==="單位") x.curHp+=2; }); jk.curHp+=1;
+    log("善緣：主堡回復 6，友方單位各回復 2，JunAiKey 忠誠度 +1。");
+  } else if(a.id==="ART-3"){
+    p.field.forEach(function(x){ if(x.def.type==="單位"){ x.atkBonus=(x.atkBonus||0)+2; x.sick=false; } });
+    log("美詠：己方所有單位本回合獲得速攻且攻擊 +2。");
+  } else if(a.id==="ART-4"){
+    var take=p.grave.splice(p.grave.length-2,2); take.forEach(function(id){ p.hand.push(id); }); jk.curHp+=2;
+    log("信約：從棄牌區取回 "+take.map(function(id){return byId(id).name}).join("、")+"，JunAiKey 忠誠度 +2。");
+  } else if(a.id==="ART-5"){
+    draw(p,3); p.cpu+=2;
+    log("通達：抽 3 張牌，本回合運算點 +2。");
+  } else if(a.id==="ART-6"){
+    jk.curHp-=5;
+    var victims=foe.field.slice(); victims.forEach(function(v){ killUnit(foe,v); });
+    dmgHero(foeKey,5,"終始歸一");
+    log("終始歸一：JunAiKey 忠誠度 -5，消滅對手場上所有單位，對手主堡失去 5 點生命。");
+    if(jk.curHp<=0) leaveCore(p,jk);
+  }
+  log(label+"打出奧義 <b>"+a.name+"</b>（"+a.cost+" 運算點）："+a.rules+"（奧義移出對局）");
+  render(); checkEnd(); return true;
+}
+/* v1.2：陷阱觸發 — 對手攻擊時，陷阱區的零度封閉網揭示並凍結攻擊單位 1 回合，本次攻擊取消 */
+function checkTrap(defenderWho, attacker){
+  var d=G[defenderWho]; if(!d||!d.traps.length) return false;
+  var i=d.traps.indexOf("DC01-041"); if(i<0) return false;
+  d.traps.splice(i,1); d.grave.push("DC01-041"); attacker.frozen=true;
+  log("零度封閉網觸發：凍結 "+attacker.def.name+" 1 回合，本次攻擊取消。");
+  return true;
+}
+/* 攻擊 */
+function tryAttack(attackerUid, target){
+  var me=G.me, ai=G.ai;
+  var atk=null; me.field.forEach(function(u){if(u.uid===attackerUid)atk=u});
+  if(!atk||atk.tapped||atk.sick||G.over) return;
+  var taunts=ai.field.filter(function(u){return (u.def.kw||[]).includes("嘲諷")});
+  if(target!=="hero"){
+    var tgt=null; ai.field.forEach(function(u){if(u.uid===target)tgt=u});
+    if(!tgt) return;
+    if(tgt.def.type==="JunAiKey"){ log("JunAiKey 不可被指定為攻擊目標。"); G.selected=null; render(); return; } /* v1.2：規則書定版 */
+    if(taunts.length && !(tgt.def.kw||[]).includes("嘲諷")){ log("有嘲諷單位在場，必須先攻擊它。"); return; }
+    if(checkTrap("ai", atk)){ G.selected=null; render(); return; }
+    combat(atk, tgt, "me","ai");
+  } else {
+    if(taunts.length){ log("有嘲諷單位在場，不能直接攻擊主堡。"); return; }
+    if(checkTrap("ai", atk)){ G.selected=null; render(); return; }
+    atk.atkLeft=(atk.atkLeft==null?1:atk.atkLeft)-1; if(atk.atkLeft<=0) atk.tapped=true;
+    dmgHero("ai", effAtk(atk), atk.def.name);
+  }
+  G.selected=null; render(); checkEnd();
+}
+/* v1.1：戰鬥結算只有一份（原 combat 與 aiCombat 已合併），雙方共用：先攻、帷幕、貫穿、阿波羅裁決全部對等。v1.2：改用有效攻擊力 effAtk、JunAiKey 不可被攻擊、水星引航員吸血。 */
+function combat(atk, def, atkOwner, defOwner){
+  var A=G[atkOwner], D=G[defOwner];
+  if(def.def.type==="JunAiKey"){ log("JunAiKey 不可被指定為攻擊目標。"); return; } /* v1.2：規則書定版 */
+  atk.atkLeft=(atk.atkLeft==null?1:atk.atkLeft)-1; if(atk.atkLeft<=0) atk.tapped=true; /* v1.2：DC01-010 每回合可攻擊 2 次 */
+  var atkDmg=effAtk(atk), defDmg=effAtk(def); /* v1.2：有效攻擊力（含神器／美詠加成） */
+  var defHpBefore=def.curHp; /* v1.1：貫穿溢出以防守方當前生命計，不是最大生命 */
+  var firstA=(atk.def.kw||[]).includes("先攻"), firstD=(def.def.kw||[]).includes("先攻");
+  log((atkOwner==="me"?"你":"電腦")+"的 "+atk.def.name+" 攻擊"+(defOwner==="me"?"你":"電腦")+"的 "+def.def.name+"。");
+  var dealtToDef=false;
+  function dealToDef(n){ if(def.veil){def.veil=false;log(def.def.name+" 的帷幕抵擋了傷害。");return;} def.curHp-=n; dealtToDef=true; }
+  function dealToAtk(n){ if(atk.veil){atk.veil=false;log(atk.def.name+" 的帷幕抵擋了反擊。");return;} atk.curHp-=n; }
+  if(firstA&&!firstD){ dealToDef(atkDmg); if(def.curHp>0) dealToAtk(defDmg); }
+  else if(firstD&&!firstA){ dealToAtk(defDmg); if(atk.curHp>0) dealToDef(atkDmg); }
+  else { dealToDef(atkDmg); dealToAtk(defDmg); }
+  // 貫穿：擊殺後，溢出傷害打向主堡（溢出 = 攻擊傷害 − 防守方戰鬥前當前生命）
+  if(def.curHp<=0 && dealtToDef && (atk.def.kw||[]).includes("貫穿")){
+    var over=atkDmg-defHpBefore;
+    if(over>0) dmgHero(defOwner, over, atk.def.name+" 貫穿");
+  }
+  // 水星引航員：攻擊時弱點標記，回復等同傷害的生命（v1.2 卡冊版 DC01-008）
+  if(atk.def.cardId==="DC01-008" && dealtToDef){ healHero(atkOwner, atkDmg); log("水星引航員：弱點標記，"+(atkOwner==="me"?"你的":"電腦的")+"主堡回復 "+atkDmg+" 點生命。"); }
+  // 阿波羅裁決：攻擊方是阿波羅且防守方存活但生命 ≤2，直接消滅（雙方都生效）
+  if(atk.def.cardId==="DC01-003" && def.curHp>0 && def.curHp<=2){ def.curHp=0; log("阿波羅裁決："+def.def.name+" 被直接消滅。"); } /* v1.2：卡冊版阿波羅為 DC01-003 */
+  if(def.curHp<=0) killUnit(D,def);
+  if(atk.curHp<=0) killUnit(A,atk);
+}
+/* 電腦 */
+function aiTurn(){
+  if(G.over) return;
+  var ai=G.ai, me=G.me;
+  startTurn("ai");
+  log("— 電腦回合（運算點 "+ai.cpu+"）—");
+  var guard=0;
+  while(guard++<12){
+    var played=false;
+    // 優先出單位，其次法術
+    var order=ai.hand.map(function(id,i){return {id:id,i:i,def:byId(id)}}).filter(function(x){return x.def&&x.def.type!=="事件"&&x.def.type!=="問題狀況"&&effCost(ai,x.def)<=ai.cpu})
+      .sort(function(a,b){ return ((b.def.type==="單位"?1:0)-(a.def.type==="單位"?1:0)) || (b.def.cost-a.def.cost); });
+    for(var oi=0;oi<order.length;oi++){ if(playCard("ai", order[oi].i)){ played=true; break; } } /* v1.3：出牌失敗改試下一張 */
+    if(!played) break;
+  }
+  // 六式奧義（v1.2：電腦也會打奧義，條件與玩家相同）
+  if(!G.over) playSecretArt("ai");
+  // JunAiKey 忠誠度異能（v1.1：電腦也會用三式，規則與玩家相同，每回合限 1 次）
+  ai.field.forEach(function(u){
+    if(u.def.type==="JunAiKey"&&!u.jkUsed&&!G.over){
+      if(u.curHp>=10){ useLoyalty("ai",u,"ult"); }
+      else if(u.curHp>=4 && ai.deck.some(function(id){var d=byId(id);return d&&d.type==="神器";}) && Math.random()<0.5){ useLoyalty("ai",u,"offer"); }
+      else { useLoyalty("ai",u,"plus"); }
+    }
+  });
+  // 攻擊
+  var attackers=ai.field.filter(function(u){return !u.tapped&&!u.sick&&(u.def.atk||0)>0});
+  attackers.forEach(function(u){
+    if(G.over) return;
+    var taunts=me.field.filter(function(x){return (x.def.kw||[]).includes("嘲諷")});
+    if(taunts.length){
+      var t=taunts[0];
+      if(checkTrap("me", u)){ render(); return; }
+      combat(u,t,"ai","me"); /* v1.1：與玩家共用同一份 combat 結算（含貫穿、阿波羅裁決） */
+    } else if(me.field.filter(function(x){return x.def.type!=="JunAiKey"}).length && Math.random()<0.45){ /* v1.2：JunAiKey 不可被指定為攻擊目標 */
+      var cands=me.field.filter(function(x){return x.def.type!=="JunAiKey"});
+      var t2=cands[Math.floor(Math.random()*cands.length)];
+      if(checkTrap("me", u)){ render(); return; }
+      combat(u,t2,"ai","me");
+    } else {
+      if(checkTrap("me", u)){ render(); return; }
+      u.atkLeft=(u.atkLeft==null?1:u.atkLeft)-1; if(u.atkLeft<=0) u.tapped=true;
+      dmgHero("me", effAtk(u), "電腦的 "+u.def.name);
+    }
+    render();
+  });
+  if(G.over) return;
+  expireEmbargo("ai"); /* v1.1：電腦回合結束，解除對電腦的封緘（封緘只持續 1 回合） */
+  G.turn++;
+  log("— 你的回合 "+G.turn+" —");
+  document.getElementById("phaseTxt").textContent="你的回合";
+  document.getElementById("endTurnBtn").disabled=false;
+  startTurn("me");
+  render();
+}
+/* 渲染 */
+function miniHTML(u, side){
+  var el=ELEM[u.def.element]||"#888";
+  var cls="mini";
+  if(u.tapped) cls+=" tapped";
+  var canAtk = side==="me" && !u.tapped && !u.sick && (u.def.atk||0)>0 && !G.over;
+  if(canAtk) cls+=" can-attack";
+  if(G.selected===u.uid) cls+=" selected";
+  if(side==="ai" && G.selected && u.def.type!=="JunAiKey") cls+=" targetable"; /* v1.2：JunAiKey 不可被指定為攻擊目標 */
+  var stat = u.def.type==="JunAiKey" ? "<small>忠誠</small> "+u.curHp+" <small>（不可被攻擊）</small>" : "<small>攻</small> "+effAtk(u)+" <small>剩餘生命</small> "+u.curHp;
+  var kws=(u.def.kw||[]).map(function(k){return '<span class="kw">'+k+"</span>"}).join(" ");
+  var jkBtns = (side==="me"&&u.def.type==="JunAiKey"&&!u.jkUsed&&!G.over)
+    ? '<div style="display:flex;gap:4px;flex-wrap:wrap;margin-top:6px">'
+      +'<button class="btn cyan" data-jk="plus:'+u.uid+'" style="padding:4px 8px;font-size:12px">[+1] 檢索</button>'
+      +'<button class="btn gold" data-jk="offer:'+u.uid+'" style="padding:4px 8px;font-size:12px"'+(u.curHp<2?" disabled":"")+'>[-X] 奉獻</button>'
+      +'<button class="btn" data-jk="ult:'+u.uid+'" style="padding:4px 8px;font-size:12px"'+(u.curHp<10?" disabled":"")+'>[-10] 終結</button></div>' : "";
+  var sick = u.sick ? ' <span class="kw">召喚失調</span>' : "";
+  return '<div class="'+cls+'" data-uid="'+u.uid+'" data-side="'+side+'" style="--el:'+el+'" role="button" tabindex="0" aria-label="'+u.def.name+'">'
+    +'<div class="mn">'+u.def.name+'</div><span class="mc">'+u.def.cost+'</span>'
+    +'<div class="mr">'+u.def.type+' · '+u.def.element+(u.veil?" · 帷幕未破":"")+'</div>'
+    +'<div>'+kws+sick+'</div><div class="ms">'+stat+'</div>'+jkBtns+'</div>';
+}
+function render(){
+  if(!G) return;
+  document.getElementById("aiHp").textContent=Math.max(0,G.ai.hp)+(G.ai.shield?"（護盾 "+G.ai.shield+"）":"");
+  document.getElementById("meHp").textContent=Math.max(0,G.me.hp)+(G.me.shield?"（護盾 "+G.me.shield+"）":"");
+  document.getElementById("aiCpuTxt").textContent=G.ai.cpu+" / "+G.ai.cpuMax;
+  document.getElementById("meCpuTxt").textContent=G.me.cpu+" / "+G.me.cpuMax;
+  pips("aiPips",G.ai.cpu,G.ai.cpuMax); pips("mePips",G.me.cpu,G.me.cpuMax);
+  document.getElementById("aiHandN").textContent=G.ai.hand.length;
+  document.getElementById("aiDeckN").textContent=G.ai.deck.length;
+  document.getElementById("meDeckN").textContent=G.me.deck.length;
+  document.getElementById("meGraveN").textContent=G.me.grave.length;
+  document.getElementById("turnN").textContent=G.turn;
+  var sb=document.getElementById("secretBtn");
+  if(sb&&G.me.secret){ var chk=secretCondOk("me"); sb.textContent="打出奧義："+G.me.secret.name+"（"+G.me.secret.cost+" 費）"; sb.disabled=!chk.ok||G.over; sb.title=chk.ok?G.me.secret.rules:chk.reason; }
+  var si=document.getElementById("secretInfo");
+  if(si&&G.me.secret) si.textContent="你的奧義："+G.me.secret.name+" — "+G.me.secret.rules+(G.me.secretUsed?"（已打出，移出對局）":(G.me.secretRevealed?"":"（尚未揭示：用核心 [+1] 檢索）"));
+  var st=document.getElementById("arenaStatus");
+  if(st) st.textContent="陷阱區：你 "+G.me.traps.length+"/2 · 電腦 "+G.ai.traps.length+"/2 ｜ 環境：你 "+(G.me.env?byId(G.me.env).name:"無")+" · 電腦 "+(G.ai.env?byId(G.ai.env).name:"無")+" ｜ 神器：你 "+G.me.artifacts.length+" 張 · 電腦 "+G.ai.artifacts.length+" ｜ 問題區：你 "+(G.me.problem?byId(G.me.problem).name+"（嚴重度 "+byId(G.me.problem).severity+"）":"無")+" · 電腦 "+(G.ai.problem?byId(G.ai.problem).name+"（嚴重度 "+byId(G.ai.problem).severity+"）":"無")+" ｜ 事件牌庫 "+G.eventDeck.length+" 張"+" 張 ｜ 主堡 30 點 · 起手 5 張 · 牌庫抽空即敗 · JunAiKey 不可被攻擊";
+  var af=document.getElementById("aiField"), mf=document.getElementById("meField");
+  af.innerHTML=G.ai.field.length?G.ai.field.map(function(u){return miniHTML(u,"ai")}).join(""):'<div class="slot-hint">對手戰場是空的 — 可以直接攻擊主堡</div>';
+  mf.innerHTML=G.me.field.length?G.me.field.map(function(u){return miniHTML(u,"me")}).join(""):'<div class="slot-hint">從手牌召喚單位到這裡</div>';
+  var hh=document.getElementById("meHand"); hh.innerHTML="";
+  G.me.hand.forEach(function(id,i){
+    var def=byId(id); var wrap=document.createElement("div"); wrap.innerHTML=cardHTML(def);
+    var el=wrap.firstChild;
+    if(effCost(G.me,def)<=G.me.cpu && !G.over && !( (def.type==="單位"||def.type==="JunAiKey")&&G.me.field.length>=5) && !(def.type==="陷阱"&&G.me.traps.length>=2)) el.classList.add("playable");
+    el.setAttribute("role","button"); el.setAttribute("tabindex","0"); el.setAttribute("aria-label","打出 "+def.name);
+    function act(){ if(!G.over) playCard("me", i); }
+    el.addEventListener("click",act);
+    el.addEventListener("keydown",function(e){if(e.key==="Enter"){act();}});
+    hh.appendChild(el);
+  });
+  if(!G.me.hand.length) hh.innerHTML='<div class="slot-hint" style="border:1.5px dashed var(--line);border-radius:12px;padding:20px;color:var(--muted)">手牌是空的 — 結束回合抽牌</div>';
+  // 場上互動
+  document.querySelectorAll(".mini").forEach(function(m){
+    m.addEventListener("click",function(e){
+      if(e.target.dataset.jk) return;
+      var uid=+m.dataset.uid, side=m.dataset.side;
+      if(side==="me"){
+        var u=null; G.me.field.forEach(function(x){if(x.uid===uid)u=x});
+        if(u && u.def.type==="JunAiKey") return;
+        if(u && !u.tapped && !u.sick && (u.def.atk||0)>0){ G.selected=(G.selected===uid?null:uid); render(); }
+      } else if(side==="ai" && G.selected){
+        var tu=null; G.ai.field.forEach(function(x){if(x.uid===uid)tu=x});
+        if(tu&&tu.def.type==="JunAiKey"){ log("JunAiKey 不可被指定為攻擊目標。"); G.selected=null; render(); return; }
+        tryAttack(G.selected, uid);
+      }
+    });
+  });
+  document.querySelectorAll("[data-jk]").forEach(function(b){
+    b.addEventListener("click",function(e){
+      e.stopPropagation();
+      var parts=b.dataset.jk.split(":"); var kind=parts[0], uid=+parts[1];
+      var u=null; G.me.field.forEach(function(x){if(x.uid===uid)u=x});
+      if(u) useLoyalty("me", u, kind);
+    });
+  });
+  var hero=document.getElementById("aiHero");
+  hero.classList.toggle("targetable", !!G.selected);
+}
+document.getElementById("aiHero").addEventListener("click",function(){ if(G.selected) tryAttack(G.selected,"hero"); });
+document.getElementById("secretBtn").addEventListener("click",function(){ if(G&&!G.over) playSecretArt("me"); });
+document.getElementById("endTurnBtn").addEventListener("click",function(){
+  if(!G||G.over) return;
+  G.selected=null;
+  this.disabled=true;
+  document.getElementById("phaseTxt").textContent="電腦行動中…";
+  log("你結束了回合。");
+  expireEmbargo("me"); /* v1.1：玩家回合結束，解除對玩家的封緘（封緘只持續 1 回合） */
+  render();
+  var seq=gameSeq; /* v1.1：記下對局序號；若期間開了新對局，舊的 aiTurn 不執行 */
+  setTimeout(function(){ if(seq===gameSeq) aiTurn(); }, 650);
+});
+document.getElementById("newGameBtn").addEventListener("click",function(){ hideBanner(); document.getElementById("endTurnBtn").disabled=false; document.getElementById("phaseTxt").textContent="你的回合"; newGame(); });
+document.getElementById("mulliganBtn").addEventListener("click",function(){ hideBanner(); document.getElementById("endTurnBtn").disabled=false; document.getElementById("phaseTxt").textContent="你的回合"; newGame(); log("重新洗牌開局。"); });
+/* ═══════════ v1.3 M2：新手引導 overlay（首開自動彈，關閉後不再自動彈，可重看） ═══════════ */
+function showGuide(){ document.getElementById("guideOverlay").classList.add("show"); }
+function hideGuide(){ document.getElementById("guideOverlay").classList.remove("show"); if(!SAVE.guideSeen){ SAVE.guideSeen=true; persistSave(); } }
+document.getElementById("guideCloseBtn").addEventListener("click",hideGuide);
+document.getElementById("guideBtn").addEventListener("click",showGuide);
+renderSave();
+newGame();
+if(!SAVE.guideSeen) showGuide();
+</script>
+</body>
+</html>
