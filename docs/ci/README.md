@@ -13,5 +13,5 @@
 
 ## 其他待處理項目
 
-- SonarCloud 專案尚未綁定（404）；需在 SonarCloud 建立並綁定專案，或移除其 GitHub App。
-- PR #29 的 lint 問題屬於該分支新增的卡牌檔案，應在 PR 分支修正。
+- PR #29 最新一次檢查（run 48977277753）中 lint、typecheck、test、build 均通過；目前沒有待修的 lint 問題。SonarCloud Code Analysis 檢查仍未通過。
+- SonarCloud 專案目前回報未綁定（404）。需在 SonarCloud 建立並綁定此 repository，或由有權限的管理者停用其 GitHub App。
