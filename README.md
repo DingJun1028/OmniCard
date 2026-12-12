@@ -7,8 +7,8 @@
 [![Play Online](https://img.shields.io/badge/%E7%AB%8B%E5%8D%B3%E9%81%8A%E7%8E%A9-OmniCard%20Arena-teal)](https://dingjun1028.github.io/OmniCard/)
 
 **Soul Archive 版本**：v3.0.3（`@junaikey/soul-archive`）
-**萬能卡牌規則版本**：v2.2.0（2026-12-11 定版，競技場 v1.3 對齊版）
-**最後更新**：2026-12-12
+**萬能卡牌規則版本**：v2.2.0（2026-12-11 定版，競技場 v2.1.1 行為校正版）
+**最後更新**：2026-12-13
 **建築師**：[DingJun Hong](mailto:dingjun1028@gmail.com)
 **授權**：MIT License
 
@@ -16,9 +16,9 @@
 
 ## 🎮 立即遊玩（萬能卡牌競技場）
 
-**線上遊玩**：https://dingjun1028.github.io/OmniCard/ （GitHub Pages 已上線；入口頁 `index.html` → 競技場 v1.3）
+**線上遊玩**：https://dingjun1028.github.io/OmniCard/ （GitHub Pages 已上線；入口頁 `index.html` → 競技場 v2.1.1）
 
-**本地開啟**：直接用瀏覽器打開倉庫根目錄的 `index.html`，或 `arena/omnicard-arena-v1.3.html`——皆為零外部依賴單檔，離線可玩。進度保存在瀏覽器 localStorage（`omnicard-save-v1`），入口頁會顯示本機戰績並可複製分享文。
+**本地開啟**：直接用瀏覽器打開倉庫根目錄的 `index.html`，或 `arena/omnicard-arena-v2.1.1.html`——皆為零外部依賴單檔，離線可玩。進度保存在瀏覽器 localStorage（`omnicard-save-v1`），入口頁會顯示本機戰績並可複製分享文。
 
 ### 🗣️ 試玩回饋（M4 冷啟動，目標 30 份）
 
@@ -37,7 +37,7 @@
 | 主線 | 內容 | 狀態 |
 |------|------|------|
 | **JunAiKey Soul Archive** | JunAiKey AI 作業系統的核心知識庫模組：離線優先架構、CRDT 衝突解決、SQLite WASM 儲存、5T 協議合規驗證 | v3.0.3，已發佈至 npm（`@junaikey/soul-archive`） |
-| **萬能卡牌 OmniCard** | 萬能卡牌 TCG 的牌面參數標準（Face v2）、牌套定義、遊戲規則與遊戲模式 | 規則 v2.2.0，已合併進 main（PR #25／#26），競技場 v1.3 可玩 |
+| **萬能卡牌 OmniCard** | 萬能卡牌 TCG 的牌面參數標準（Face v2）、牌套定義、遊戲規則與遊戲模式 | 規則 v2.2.0，已合併進 main（PR #25／#26），競技場 v2.1.1 可玩 |
 
 兩者的關係：Soul Archive 是底層的知識與證據架構（實體、向量時鐘、證據庫、5T 驗證）；萬能卡牌是長在它上面的應用——卡牌以 `SoulEntity` 對映（`id`→`soulId`、`title`→卡名、`content`→效果文字、`status`→審核狀態），卡牌資料同樣走 5T 可溯源、不可篡改的設計。卡牌本身不依賴 Soul Archive 執行，`src/cards/` 可獨立使用。
 
@@ -206,6 +206,9 @@ pnpm typecheck  # TypeScript 型別檢查
 | [docs/ASSETS.md](docs/ASSETS.md) | 資產索引：卡圖、風格原稿、規則全書 Word 檔的收錄狀態 |
 | `docs/omnicard-rulebook.docx`（待補） | 萬能卡牌規則全書：四份規則文件合併版 v2.2.0，二進位檔待以網頁上傳或本地 git push 補入 |
 | [arena/omnicard-arena-v1.2.html](arena/omnicard-arena-v1.2.html) | 萬能卡牌競技場 v1.2（單檔試玩）：規則 v2.2.0 對齊版 — 主堡 30、起手 5 張、抽空即敗、JunAiKey 不可被攻擊、六式奧義獨立牌庫、陷阱／環境進場；DC01-011～020 為試玩限定 |
+| [arena/omnicard-arena-v1.3.html](arena/omnicard-arena-v1.3.html) | 萬能卡牌競技場 v1.3（單檔試玩）：63 卡池、事件／問題／解決機制、六式奧義獨立牌庫 |
+| [arena/omnicard-arena-v2.1.1.html](arena/omnicard-arena-v2.1.1.html) | 萬能卡牌競技場 v2.1.1（現行版）：行為校正 10 項 — 荷米斯封緘、貫穿溢出改用實際生命、疲勞即時判勝、元鑰保證入庫、AI 效果對等、新局競態防護 |
+| [arena/CHANGELOG-v2.1.1.md](arena/CHANGELOG-v2.1.1.md) | 競技場 v2.1.1 行為校正紀錄：10 項修正、驗證結果（29 PASS、40 局模擬）、已知限制 |
 | [docs/ANNOUNCEMENT-2026-12-11.md](docs/ANNOUNCEMENT-2026-12-11.md) | 代理公告（2026-12-11）：7 項對齊裁決摘要、競技場 v1.2 與規則全書 v2.2.0 的位置、尚未處理事項 |
 | `docs/archive/ji-xu-rong-he-guan-tong-ban.docx`（待補） | 「繼續」融合貫通版：48 份 2025-08「繼續」文件的融合版，23 章、附索引與來源對照 |
 
