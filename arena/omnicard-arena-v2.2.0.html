@@ -4,23 +4,37 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
-<link rel="icon" href="data:,">
-<title>萬能卡牌競技場</title>
+<link rel="icon" href="../assets/icon.svg" type="image/svg+xml">
+<link rel="manifest" href="../manifest.webmanifest">
+<meta name="theme-color" content="#0c1413">
+<meta name="description" content="萬能卡牌 OmniCard 競技場 v2.2.0：68 卡池＋收藏冊、JunAiKey TCG、規則 v2.2.0，瀏覽器直接對戰 AI。">
+<link rel="canonical" href="https://dingjun1028.github.io/OmniCard/arena/omnicard-arena-v2.2.0.html">
+<meta property="og:type" content="website">
+<meta property="og:title" content="萬能卡牌競技場 OmniCard Arena">
+<meta property="og:description" content="JunAiKey 萬能元鑰 TCG：68 卡池＋收藏冊、事件／問題／解決機制、六式奧義。">
+<meta property="og:url" content="https://dingjun1028.github.io/OmniCard/arena/omnicard-arena-v2.2.0.html">
+<meta property="og:image" content="https://dingjun1028.github.io/OmniCard/assets/cards/omni-core-01-master.webp">
+<meta property="og:image:alt" content="母牌「萬用元鑰核心」OMNI-CORE-01">
+<meta name="twitter:card" content="summary_large_image">
+<title>萬能卡牌競技場 OmniCard Arena v2.2.0</title>
 <style>
 :root{
   --bg:#f4f7f7; --panel:#ffffff; --panel2:#eef4f3; --ink:#14201e; --muted:#5c6f6c;
-  --line:#d7e3e1; --cyan:#0abab5; --emerald:#059669; --gold:#d4af37; --gold-ink:#7a5c00;
+  --line:#d7e3e1; --cyan:#0abab5; --emerald:#047857; --gold:#d4af37; --gold-ink:#7a5c00;
   --danger:#b42318; --field:#e8f1ef; --card:#ffffff; --shadow:0 10px 28px rgba(10,60,55,.12);
   --radius:16px;
 }
 @media (prefers-color-scheme: dark){
   :root{ --bg:#0c1413; --panel:#14201e; --panel2:#1a2a27; --ink:#e8f2f0; --muted:#9db5b1;
-  --line:#2a3d3a; --field:#101d1b; --card:#182624; --shadow:0 10px 28px rgba(0,0,0,.45); --gold-ink:#e8c95a; }
+  --line:#2a3d3a; --emerald:#34d399; --field:#101d1b; --card:#182624; --shadow:0 10px 28px rgba(0,0,0,.45); --gold-ink:#e8c95a; }
 }
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
 body{margin:0;font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;background:var(--bg);color:var(--ink);padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
-button,[role="button"],select,input,summary{min-height:36px}
+button,[role="button"],select,input,summary{min-height:44px}
+:focus-visible{outline:3px solid var(--cyan);outline-offset:2px}
+.skip-link{position:absolute;left:-9999px;top:0;background:var(--panel);color:var(--ink);padding:10px 16px;z-index:200;border-radius:0 0 10px 0}
+.skip-link:focus{left:0}
 button{font:inherit;cursor:pointer}
 .wrap{max-width:1180px;margin:0 auto;padding:0 16px 48px}
 
@@ -36,7 +50,6 @@ nav.tabs{display:flex;gap:6px;margin-top:10px;overflow-x:auto;scrollbar-width:no
 nav.tabs::-webkit-scrollbar{display:none}
 .tab-btn{flex:1 0 auto;border:0;background:transparent;color:var(--muted);padding:10px 14px;font-size:15px;font-weight:600;border-bottom:3px solid transparent;min-height:44px;white-space:nowrap}
 .tab-btn[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--cyan)}
-.tab-btn:focus-visible,.btn:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
 .panel{display:none;padding-top:20px}
 .panel.active{display:block}
 .lede{color:var(--muted);font-size:14px;line-height:1.7;margin:4px 0 16px;max-width:72ch}
@@ -47,7 +60,7 @@ nav.tabs::-webkit-scrollbar{display:none}
 .btn.cyan{background:var(--cyan);border-color:var(--cyan);color:#04211f}
 .btn.gold{background:var(--gold);border-color:var(--gold);color:#241a00}
 .btn:disabled{opacity:.45;cursor:not-allowed}
-.chip{border:1px solid var(--line);background:var(--panel);color:var(--muted);border-radius:999px;padding:6px 13px;font-size:13px;font-weight:600;min-height:36px}
+.chip{border:1px solid var(--line);background:var(--panel);color:var(--muted);border-radius:999px;padding:6px 13px;font-size:13px;font-weight:600;min-height:44px}
 .chip[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
 .toolbar select,.toolbar input[type="search"]{border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:10px;padding:8px 10px;font:inherit;font-size:14px}
@@ -62,7 +75,7 @@ nav.tabs::-webkit-scrollbar{display:none}
 .cid{font-size:10px;color:var(--muted);letter-spacing:.06em}
 .art{margin:0 10px;height:34%;border-radius:9px;background:linear-gradient(140deg,var(--el),color-mix(in srgb,var(--el) 35%,#0c2b28));display:grid;place-items:center;position:relative;overflow:hidden}
 .art .glyph{font-size:52px;color:rgba(255,255,255,.92);text-shadow:0 4px 18px rgba(0,0,0,.35);font-weight:800}
-.art .fac{position:absolute;left:8px;bottom:6px;font-size:10px;color:#fff;background:rgba(0,0,0,.35);padding:2px 7px;border-radius:999px}
+.art .fac{position:absolute;left:8px;bottom:6px;font-size:10px;color:#fff;background:rgba(0,0,0,.62);padding:2px 7px;border-radius:999px}
 .art .rar{position:absolute;right:8px;top:6px;font-size:10px;font-weight:800;color:#1c1500;background:var(--gold);padding:2px 7px;border-radius:999px}
 .art img.card-art{width:100%;height:100%;object-fit:cover;object-position:top center;display:block}
 .tcard.master{border:3px solid transparent;background:linear-gradient(var(--card),var(--card)) padding-box,linear-gradient(135deg,#f2c14e,#e86ab0,#7c5cd6,#0abab5,#3fae8a) border-box;box-shadow:0 14px 34px rgba(124,92,214,.30)}
@@ -200,6 +213,7 @@ body.frame-score .tcard{border-color:#0abab5!important}
 </style>
 </head>
 <body>
+<a class="skip-link" href="#main">跳到主要內容</a>
 
 <header class="topbar">
   <div class="topbar-in">
@@ -208,21 +222,21 @@ body.frame-score .tcard{border-color:#0abab5!important}
       <span class="ver">競技場 <b>v2.2.0</b>（68 卡＋收藏冊，移植 v2.1.1 行為校正） · 牌面參數第二版 · JunAiKey · 規則 v2.2.0</span>
     </div>
     <nav class="tabs" role="tablist" aria-label="主要分頁">
-      <button class="tab-btn" role="tab" data-tab="gallery" aria-selected="false">卡牌圖鑑</button>
-      <button class="tab-btn" role="tab" data-tab="arena" aria-selected="true">競技場對戰</button>
-      <button class="tab-btn" role="tab" data-tab="collection" aria-selected="false">收藏冊</button>
-      <button class="tab-btn" role="tab" data-tab="spec" aria-selected="false">牌面參數第二版</button>
-      <button class="tab-btn" role="tab" data-tab="dash" aria-selected="false">JunAiKey 儀表板</button>
+      <button class="tab-btn" role="tab" id="tab-gallery" data-tab="gallery" aria-controls="panel-gallery" aria-selected="false">卡牌圖鑑</button>
+      <button class="tab-btn" role="tab" id="tab-arena" data-tab="arena" aria-controls="panel-arena" aria-selected="true">競技場對戰</button>
+      <button class="tab-btn" role="tab" id="tab-collection" data-tab="collection" aria-controls="panel-collection" aria-selected="false">收藏冊</button>
+      <button class="tab-btn" role="tab" id="tab-spec" data-tab="spec" aria-controls="panel-spec" aria-selected="false">牌面參數第二版</button>
+      <button class="tab-btn" role="tab" id="tab-dash" data-tab="dash" aria-controls="panel-dash" aria-selected="false">JunAiKey 儀表板</button>
     </nav>
   </div>
 </header>
 
-<div class="wrap">
+<div class="wrap" id="main" tabindex="-1">
 
 <!-- ══════════ 競技場 ══════════ -->
-<section class="panel active" id="panel-arena" role="tabpanel">
+<section class="panel active" id="panel-arena" role="tabpanel" aria-labelledby="tab-arena">
   <p class="lede">跟電腦對手打一場完整的萬能卡牌對戰：主堡 30 點生命，起手 5 張（先手首回合不抽、後手抽 1 張），牌庫抽空即敗，JunAiKey 不可被指定為攻擊目標。每回合運算點 +1 並回滿，點手牌出牌，點自己場上的單位再點目標攻擊。有「嘲諷」的單位必須先打掉，「速攻」出場當回合就能攻擊。另有獨立奧義牌庫（每副 1 張六式奧義，不佔 30 張主牌庫）、陷阱區（最多 2 張）與環境區（最多 1 張）。先把對方主堡打到 0 就贏。</p>
-  <div class="banner" id="banner"></div>
+  <div class="banner" id="banner" role="status" aria-live="polite"></div>
   <div class="drop-box" id="dropBox" style="display:none" aria-live="polite"></div>
   <div class="scoreboard">
     <div class="hero ai" id="aiHero" role="button" tabindex="0" aria-label="攻擊電腦主堡（或作為法術目標）">
@@ -268,7 +282,7 @@ body.frame-score .tcard{border-color:#0abab5!important}
 </section>
 
 <!-- ══════════ 圖鑑 ══════════ -->
-<section class="panel" id="panel-gallery" role="tabpanel">
+<section class="panel" id="panel-gallery" role="tabpanel" aria-labelledby="tab-gallery">
   <p class="lede">這個空間內建的完整卡池，全部使用牌面參數第二版：運算點費用、攻防 0–7、關鍵字最多 3 個、每張卡都有效果編號可以對回程式。點任一張卡看完整參數。DC01-002～010 已換為卡冊版本；DC01-011～020 為「試玩限定」（卡冊尚無對應，待正式設計）；DC01-021/022/031/032/041/051 與 Herald 信使 5 張為 v1.2 新進場；v1.3（M2）legacy 31 張全數入池（原 legacy 15 張＋配對問題／解決 16 張），卡池共 68 張＝codex 53 張＋試玩限定 15 張（DC01-011～020、DC01-061～065）。事件卡進共用事件牌庫翻開結算並生成問題卡，對應解決卡生成入手牌（2 費打出解題）。</p>
   <div class="toolbar" id="typeChips" role="group" aria-label="依類型篩選"></div>
   <div class="toolbar">
@@ -287,7 +301,7 @@ body.frame-score .tcard{border-color:#0abab5!important}
 
 
 <!-- ══════════ 收藏冊 ══════════ -->
-<section class="panel" id="panel-collection" role="tabpanel">
+<section class="panel" id="panel-collection" role="tabpanel" aria-labelledby="tab-collection">
   <p class="lede">收藏冊（依 docs/COLLECTION-REWARDS.md 規格）：卡冊分母 53 張，擁有門檻 10／25／40／53，稀有度加權分滿分 261，副軌卡框門檻 50／100／200 分。勝利結算 3 選 1 掉落、敗北保底 1 張；試玩使用權不等於擁有，見過不計入擁有。獎勵僅外觀／稱號／便利（奧義自選），不影響數值。</p>
   <div id="collSummary" aria-live="polite"></div>
   <div class="coll-bar" role="progressbar" aria-label="收藏進度" id="collBarWrap"><div class="coll-fill" id="collFill"></div></div>
@@ -312,7 +326,7 @@ body.frame-score .tcard{border-color:#0abab5!important}
 </section>
 
 <!-- ══════════ 牌面參數第二版 ══════════ -->
-<section class="panel" id="panel-spec" role="tabpanel">
+<section class="panel" id="panel-spec" role="tabpanel" aria-labelledby="tab-spec">
   <p class="lede">牌面參數第二版 把「印得出來的牌面」「卡牌定義」「對局狀態」拆成三層，解決舊版 萬能鑰匙卡 把 40 多個欄位混在一起的問題。圖鑑、競技場、儀表板共用這一套定義。</p>
   <div class="bento">
     <div class="box span12">
@@ -392,7 +406,7 @@ body.frame-score .tcard{border-color:#0abab5!important}
 </section>
 
 <!-- ══════════ 儀表板 ══════════ -->
-<section class="panel" id="panel-dash" role="tabpanel">
+<section class="panel" id="panel-dash" role="tabpanel" aria-labelledby="tab-dash">
   <p class="lede">JunAiKey 系統總覽：數字直接由這個空間的卡池即時計算；系統層資訊對應萬能卡牌倉庫（@junaikey/soul-archive v3.0.3）的靈魂實體／衝突同步／資料庫架構與牌面參數第二版的系統映射層。</p>
   <div class="bento">
     <div class="box span4"><div class="stat-num" id="dTotal">–</div><div class="stat-lab">卡池總數（本空間內建）</div></div>
@@ -579,7 +593,15 @@ tabBtns.forEach(function(b){ b.addEventListener("click",function(){
   document.querySelectorAll(".panel").forEach(function(p){p.classList.remove("active")});
   document.getElementById("panel-"+b.dataset.tab).classList.add("active");
   window.scrollTo({top:0});
-});});
+});
+  b.addEventListener("keydown",function(e){
+    var keys={ArrowRight:1,ArrowLeft:-1}; var idx=Array.prototype.indexOf.call(tabBtns,b); var next=null;
+    if(e.key in keys) next=tabBtns[(idx+keys[e.key]+tabBtns.length)%tabBtns.length];
+    else if(e.key==="Home") next=tabBtns[0];
+    else if(e.key==="End") next=tabBtns[tabBtns.length-1];
+    if(next){ e.preventDefault(); next.focus(); next.click(); }
+  });
+});
 
 /* ═══════════ 卡面渲染 ═══════════ */
 function cardHTML(c, extraCls){
@@ -589,7 +611,7 @@ function cardHTML(c, extraCls){
   var kws=(c.kw||[]).map(function(k){return '<span class="kw">'+k+"</span>"}).join(" ");
   var isMaster=!!c.isMaster;
   var artInner = c.img
-    ? '<img class="card-art" src="'+c.img+'" alt="'+c.name+' 卡圖"><span class="fac">'+c.faction+'</span><span class="rar">'+RAR[c.rarity].split(" ")[1]+'</span>'
+    ? '<img class="card-art" loading="lazy" decoding="async" src="'+c.img+'" alt="'+c.name+' 卡圖"><span class="fac">'+c.faction+'</span><span class="rar">'+RAR[c.rarity].split(" ")[1]+'</span>'
     : '<span class="glyph">'+c.name.charAt(0)+'</span><span class="fac">'+c.faction+'</span><span class="rar">'+RAR[c.rarity].split(" ")[1]+'</span>';
   var subLine = c.subtitle ? '<div class="subtitle" style="padding:0 10px">'+c.subtitle+'</div>' : '';
   var masterBadge = isMaster ? ' <span class="master-badge">母牌</span>' : '';
@@ -1667,5 +1689,6 @@ renderSave();
 newGame();
 if(!SAVE.guideSeen) showGuide();
 </script>
+<script>if("serviceWorker" in navigator&&location.protocol.indexOf("http")===0){window.addEventListener("load",function(){navigator.serviceWorker.register("../sw.js").catch(function(){});});}</script>
 </body>
 </html>
