@@ -264,5 +264,3 @@ export const dc23Cards: OmniCardFace[] = [
   dc23Card008,
   dc23Card009
 ];
-
-console.log(`✅ DC23「鋼心鍛廳」trial 牌套已載入：${dc23Cards.length} 張（vibe 移植，未轉正）`);

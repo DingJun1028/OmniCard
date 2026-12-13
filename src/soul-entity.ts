@@ -329,5 +329,3 @@ export function checkFiveTCompliance(entity: SoulEntity): FiveTCheckResult {
     issues
   };
 }
-
-console.log('✅ JunAiKey Soul Entity 模組已載入 (v3.0.0)');

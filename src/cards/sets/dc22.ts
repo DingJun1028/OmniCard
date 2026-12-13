@@ -264,5 +264,3 @@ export const dc22Cards: OmniCardFace[] = [
   dc22Card008,
   dc22Card009
 ];
-
-console.log(`✅ DC22「焰心熔爐」trial 牌套已載入：${dc22Cards.length} 張（vibe 移植，未轉正）`);

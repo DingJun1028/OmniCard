@@ -264,5 +264,3 @@ export const dc25Cards: OmniCardFace[] = [
   dc25Card008,
   dc25Card009
 ];
-
-console.log(`✅ DC25「棘冠荒林」trial 牌套已載入：${dc25Cards.length} 張（vibe 移植，未轉正）`);

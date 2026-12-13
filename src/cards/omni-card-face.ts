@@ -392,5 +392,3 @@ export function mapSoulEntityToCardFace(
     ...overrides
   } as OmniCardFace);
 }
-
-console.log('✅ JunAiKey OmniCard Face 模組已載入 (v2.0.0)');

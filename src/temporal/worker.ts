@@ -16,9 +16,9 @@ export async function runWorker() {
     maxConcurrentActivityTaskExecutions: 100
   });
 
-  console.log('[Worker] 啟動 Temporal Worker...');
+  console.info('[Worker] 啟動 Temporal Worker...');
   await worker.run();
-  console.log('[Worker] Worker 已關閉');
+  console.info('[Worker] Worker 已關閉');
 }
 
 // 如果直接執行此檔案
