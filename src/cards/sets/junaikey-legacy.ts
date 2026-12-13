@@ -361,7 +361,7 @@ export const legacyEventGoldenLedger = createOmniCardFace({
   costDataThreads: 0,
   keywords: [],
   effectId: 'EFFECT_EVENT_GOLDEN_LEDGER',
-  rulesText: '黃金帳本顯現：雙方各抽 1 張牌；雙方主將各失去 2 點生命。',
+  rulesText: '黃金帳本顯現：雙方各抽 1 張牌；雙方主堡各失去 2 點生命。',
   tags: ['事件', '帳本', '抽牌'],
   status: 'draft',
   version: '2.1.0'
@@ -421,7 +421,7 @@ export const legacyEventSpiritResonance = createOmniCardFace({
   costDataThreads: 0,
   keywords: [],
   effectId: 'EFFECT_EVENT_SPIRIT_RESONANCE',
-  rulesText: '靈感共鳴：雙方主將各回復 3 點生命；回合玩家抽 1 張牌。',
+  rulesText: '靈感共鳴：雙方主堡各回復 3 點生命；回合玩家抽 1 張牌。',
   tags: ['事件', '靈感', '回復'],
   status: 'draft',
   version: '2.1.0'

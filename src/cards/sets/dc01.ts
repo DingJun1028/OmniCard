@@ -226,7 +226,7 @@ export const dc01Hestia = createOmniCardFace({
   trigger: 'passive',
   effectId: 'EFFECT_HESTIA_ETERNAL_HEARTH',
   rulesText:
-    '在場時，己方主將與所有友方隨從每回合開始時回復 2 點生命；進場時驅散己方單位的封緘、冰凍與中毒。',
+    '在場時，己方主堡與所有友方隨從每回合開始時回復 2 點生命；進場時驅散己方單位的封緘、冰凍與中毒。',
   tags: ['守護者', '聖火', '淨化', '續航'],
   status: 'draft',
   version: '2.0.0'
