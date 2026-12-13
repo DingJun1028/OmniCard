@@ -12,7 +12,8 @@ const hasDom = !!parseHTML;
 const here = dirname(fileURLToPath(import.meta.url));
 const html = readFileSync(join(here, '../arena/omnicard-arena-v2.2.0.html'), 'utf8');
 const indexHtml = readFileSync(join(here, '../arena/index.html'), 'utf8');
-const script = html.match(/<script>([\s\S]*)<\/script>/)[1];
+// 取最大的 script 區塊（主程式）；頁尾另有 serviceWorker 註冊小 script，貪婪匹配會把兩段黏在一起執行而爆 navigator 未定義
+const script = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(m => m[1]).sort((a, b) => b.length - a.length)[0];
 
 let failures = 0;
 function assert(cond, msg) {
