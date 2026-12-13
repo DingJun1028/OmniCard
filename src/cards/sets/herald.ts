@@ -193,5 +193,3 @@ export const heraldCards: OmniCardFace[] = [
   heraldAthenaShield,
   heraldHermesDual
 ];
-
-console.log(`✅ 信使牌套（Herald）已載入：${heraldCards.length} 張`);

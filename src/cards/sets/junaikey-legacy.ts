@@ -799,5 +799,3 @@ export const junaikeyLegacyCards: OmniCardFace[] = [
   legacyProblemSpiritResonance,
   legacySolutionSpiritResonance
 ];
-
-console.log(`✅ JunAiKey 舊牌套已載入：${junaikeyLegacyCards.length} 張`);

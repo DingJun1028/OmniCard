@@ -92,5 +92,3 @@ export function validateOmniCardSystemMapping(system: OmniCardSystemMapping): {
   }
   return { valid: errors.length === 0, errors };
 }
-
-console.log('✅ JunAiKey OmniCard 資料層已載入 (v2.0.0)');

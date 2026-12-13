@@ -8,6 +8,7 @@
  */
 
 import { proxyActivities, sleep } from '@temporalio/workflow';
+import type { SoulEntity } from '../soul-entity';
 import type * as activities from './activities';
 
 const {
@@ -29,7 +30,7 @@ export interface SoulSyncWorkflowParams {
   entityId: string;
   userId: string;
   operation: 'create' | 'update' | 'delete';
-  payload: any;
+  payload: SoulEntity;
   vectorClock: Record<string, number>;
 }
 
@@ -59,8 +60,6 @@ export async function soulSyncWorkflow(
 ): Promise<SoulSyncWorkflowResult> {
   const { entityId, userId, operation, payload, vectorClock } = params;
 
-  console.log(`[Workflow] 開始同步：${operation} ${entityId} by ${userId}`);
-
   // Step 1: 驗證 Soul Entity
   const validationResult = await validateSoulEntityActivity(payload);
   if (!validationResult.valid) {
@@ -72,17 +71,10 @@ export async function soulSyncWorkflow(
   if (operation === 'update') {
     const mergeResult = await mergeConflictingEntitiesActivity(entityId, payload, vectorClock);
     conflictsResolved = mergeResult.conflicts.length;
-
-    if (mergeResult.conflicts.length > 0) {
-      console.log(`[Workflow] 解決 ${conflictsResolved} 個衝突`);
-    }
   }
 
   // Step 3: 5T 協議驗證
-  const fiveTCheck = await validateSoulEntityActivity({
-    ...payload,
-    checkFiveT: true
-  });
+  const fiveTCheck = await validateSoulEntityActivity(payload, true);
 
   if (!fiveTCheck.fiveTCompliant) {
     throw new Error('5T 協議驗證失敗');
@@ -116,8 +108,6 @@ export async function soulSyncWorkflow(
     newVersion: payload.metadata.version
   });
 
-  console.log(`[Workflow] 同步完成：${entityId} v${payload.metadata.version}`);
-
   return {
     success: true,
     entityId,
@@ -132,11 +122,9 @@ export async function soulSyncWorkflow(
  * 批量同步工作流 (處理多個实体)
  */
 export async function bulkSoulSyncWorkflow(
-  params: Array<SoulSyncWorkflowParams>
-): Promise<Array<SoulSyncWorkflowResult>> {
-  console.log(`[Workflow] 開始批量同步：${params.length} 個實體`);
-
-  const results: Array<SoulSyncWorkflowResult> = [];
+  params: SoulSyncWorkflowParams[]
+): Promise<SoulSyncWorkflowResult[]> {
+  const results: SoulSyncWorkflowResult[] = [];
 
   // 並行處理 (限制同時執行數量)
   const batchSize = 5;
@@ -144,8 +132,6 @@ export async function bulkSoulSyncWorkflow(
     const batch = params.slice(i, i + batchSize);
     const batchResults = await Promise.all(batch.map(param => soulSyncWorkflow(param)));
     results.push(...batchResults);
-
-    console.log(`[Workflow] 完成批次 ${Math.floor(i / batchSize) + 1}`);
   }
 
   return results;
@@ -155,8 +141,6 @@ export async function bulkSoulSyncWorkflow(
  * 定時同步工作流 (每 N 分鐘執行)
  */
 export async function scheduledSoulSyncWorkflow(intervalMinutes = 5): Promise<void> {
-  console.log(`[Workflow] 啟動定時同步：每 ${intervalMinutes} 分鐘`);
-
   while (true) {
     // 取得待同步實體
     // const pendingEntities = await getPendingSyncEntitiesActivity();

@@ -264,5 +264,3 @@ export const dc21Cards: OmniCardFace[] = [
   dc21Card008,
   dc21Card009
 ];
-
-console.log(`✅ DC21「晶脈秘廷」trial 牌套已載入：${dc21Cards.length} 張（vibe 移植，未轉正）`);

@@ -1,5 +1,5 @@
 import { mergeSoulEntities } from '../crdt-engine';
-import { checkFiveTCompliance, validateSoulEntity } from '../soul-entity';
+import { type SoulEntity, checkFiveTCompliance, validateSoulEntity } from '../soul-entity';
 
 export interface ValidationResult {
   valid: boolean;
@@ -8,21 +8,21 @@ export interface ValidationResult {
 }
 
 export interface MergeResult {
-  merged: any;
-  conflicts: Array<{ field: string; resolution: string }>;
+  merged: SoulEntity;
+  conflicts: { field: string; resolution: string }[];
 }
 
 /**
  * Activity: 驗證 Soul Entity
  */
 export async function validateSoulEntityActivity(
-  entity: any,
+  entity: unknown,
   checkFiveT = false
 ): Promise<ValidationResult> {
   const result = validateSoulEntity(entity);
 
   if (checkFiveT && result.valid) {
-    const fiveTResult = checkFiveTCompliance(entity);
+    const fiveTResult = checkFiveTCompliance(entity as SoulEntity);
     return {
       valid: result.valid,
       errors: result.errors,
@@ -41,7 +41,7 @@ export async function validateSoulEntityActivity(
  */
 export async function mergeConflictingEntitiesActivity(
   _entityId: string,
-  newPayload: any,
+  newPayload: SoulEntity,
   newVectorClock: Record<string, number>
 ): Promise<MergeResult> {
   // TODO: 從資料庫取得現有 entity
@@ -92,18 +92,13 @@ export async function calculateMerkleRootActivity(data: {
 /**
  * Activity: 儲存到 Evidence Vault
  */
-export async function storeToEvidenceVaultActivity(data: {
+export async function storeToEvidenceVaultActivity(_data: {
   entityId: string;
   merkleRoot: string;
   fiveTCompliant: boolean;
-  metadata: any;
+  metadata: Record<string, unknown>;
 }): Promise<{ success: boolean; vaultId: string }> {
   // TODO: 實際儲存到 Evidence Vault
-  console.log('[Activity] 儲存證據:', {
-    entityId: data.entityId,
-    merkleRoot: `${data.merkleRoot.substring(0, 16)}...`,
-    fiveTCompliant: data.fiveTCompliant
-  });
 
   return {
     success: true,
@@ -114,25 +109,19 @@ export async function storeToEvidenceVaultActivity(data: {
 /**
  * Activity: 通知協作者
  */
-export async function notifyCollaboratorsActivity(data: {
+export async function notifyCollaboratorsActivity(_data: {
   entityId: string;
   operation: string;
   userId: string;
   newVersion: string;
 }): Promise<void> {
   // TODO: 發送通知 (Email / LINE / WebSocket)
-  console.log('[Activity] 通知協作者:', {
-    entityId: data.entityId,
-    operation: data.operation,
-    userId: data.userId,
-    version: data.newVersion
-  });
 }
 
 /**
  * Activity: 取得待同步實體
  */
-export async function getPendingSyncEntitiesActivity(): Promise<any[]> {
+export async function getPendingSyncEntitiesActivity(): Promise<SoulEntity[]> {
   // TODO: 從資料庫查詢待同步實體
   return [];
 }

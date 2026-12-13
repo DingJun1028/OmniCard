@@ -264,5 +264,3 @@ export const dc24Cards: OmniCardFace[] = [
   dc24Card008,
   dc24Card009
 ];
-
-console.log(`✅ DC24「晶冠穹殿」trial 牌套已載入：${dc24Cards.length} 張（vibe 移植，未轉正）`);

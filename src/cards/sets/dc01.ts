@@ -505,7 +505,3 @@ export const dc01Cards: OmniCardFace[] = [
   dc01ZeroSeal,
   dc01NewAlexandria
 ];
-
-console.log(
-  `✅ DC01「維度信使」牌套已載入：${dc01Cards.length} 張（另有 DC01-001 為既有 v2 範例卡）`
-);
