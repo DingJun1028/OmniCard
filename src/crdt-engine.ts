@@ -103,13 +103,7 @@ export interface Conflict {
  * 平衡調整把費用 5→3、攻 7→4 是合法的「調降」，max 會讓數值只升不降，
  * 把舊的高數值永久黏住。因此一律 LWW，以 metadata.updatedAt 為準。
  */
-export const CARD_NUMERIC_FIELDS = [
-  'costCpu',
-  'costDataThreads',
-  'atk',
-  'hp',
-  'loyalty'
-] as const;
+export const CARD_NUMERIC_FIELDS = ['costCpu', 'costDataThreads', 'atk', 'hp', 'loyalty'] as const;
 
 export type CardNumericField = (typeof CARD_NUMERIC_FIELDS)[number];
 
