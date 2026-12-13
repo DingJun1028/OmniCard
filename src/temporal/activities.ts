@@ -92,7 +92,7 @@ export async function calculateMerkleRootActivity(data: {
 /**
  * Activity: 儲存到 Evidence Vault
  */
-export async function storeToEvidenceVaultActivity(data: {
+export async function storeToEvidenceVaultActivity(_data: {
   entityId: string;
   merkleRoot: string;
   fiveTCompliant: boolean;
