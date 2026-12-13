@@ -54,6 +54,8 @@ export function compareVectorClocks(
 
 /**
  * 合併兩個向量時鐘 (取最大值)
+ * 向量時鐘的計數器只增不減，取 max 是正確的 CRDT 語意，
+ * 與一般數值欄位不同（見 mergeSoulEntities 的 LWW 說明）。
  */
 export function mergeVectorClocks(v1: VectorClock, v2: VectorClock): VectorClock {
   const result: VectorClock = { ...v1 };
@@ -80,17 +82,56 @@ export function incrementVectorClock(clock: VectorClock, nodeId: string): Vector
 // ────────────────────────────────────────
 
 export interface MergeResult {
-  merged: SoulEntity;
+  merged: MergeableSoulEntity;
   conflicts: Conflict[];
   strategy: 'causal' | 'field-level' | 'lww';
 }
 
 export interface Conflict {
   field: string;
-  value1: any;
-  value2: any;
+  value1: unknown;
+  value2: unknown;
   resolution: 'auto' | 'manual';
-  resolvedValue: any;
+  resolvedValue: unknown;
+}
+
+/**
+ * 卡牌數值欄位（牌面層 OmniCardFace 的費用 / 攻 / 防 / 忠誠度）。
+ *
+ * SoulEntity 本身沒有這些欄位；當 entity 帶著卡牌數值一起同步時，
+ * 它們會出現在 entity 上。這些欄位絕對不能用 Math.max 合併：
+ * 平衡調整把費用 5→3、攻 7→4 是合法的「調降」，max 會讓數值只升不降，
+ * 把舊的高數值永久黏住。因此一律 LWW，以 metadata.updatedAt 為準。
+ */
+export const CARD_NUMERIC_FIELDS = [
+  'costCpu',
+  'costDataThreads',
+  'atk',
+  'hp',
+  'loyalty'
+] as const;
+
+export type CardNumericField = (typeof CARD_NUMERIC_FIELDS)[number];
+
+/** 可帶卡牌數值欄位一起合併的 SoulEntity */
+export type MergeableSoulEntity = SoulEntity & Partial<Record<CardNumericField, number>>;
+
+/**
+ * LWW 勝者判定：updatedAt 較新者勝；
+ * 時間戳相同時以 lastModifiedBy 字典序較大者勝，
+ * 保證 merge(a, b) 與 merge(b, a) 收斂到同一結果（交換律）。
+ */
+function pickLwwWinner(
+  entity1: MergeableSoulEntity,
+  entity2: MergeableSoulEntity
+): MergeableSoulEntity {
+  if (entity2.metadata.updatedAt !== entity1.metadata.updatedAt) {
+    return entity2.metadata.updatedAt > entity1.metadata.updatedAt ? entity2 : entity1;
+  }
+  if (entity2.metadata.lastModifiedBy !== entity1.metadata.lastModifiedBy) {
+    return entity2.metadata.lastModifiedBy > entity1.metadata.lastModifiedBy ? entity2 : entity1;
+  }
+  return entity1;
 }
 
 /**
@@ -99,9 +140,15 @@ export interface Conflict {
  * 策略:
  * 1. 如果有因果關係 → 採用較新的 (causal)
  * 2. 如果並行寫入 → 場值級合併 (field-level)
- * 3. 簡單欄位 → LWW (Last-Write-Wins)
+ * 3. 純量欄位（字串 / 列舉 / 數字，含卡牌 costCpu / atk / hp / loyalty）
+ *    → LWW (Last-Write-Wins)，以 metadata.updatedAt 為準，
+ *    不取 Math.max，避免數值只升不降
+ * 4. tags → OR-Set 聯集合併
  */
-export function mergeSoulEntities(entity1: SoulEntity, entity2: SoulEntity): MergeResult {
+export function mergeSoulEntities(
+  entity1: MergeableSoulEntity,
+  entity2: MergeableSoulEntity
+): MergeResult {
   const comparison = compareVectorClocks(entity1.vectorClock, entity2.vectorClock);
   const conflicts: Conflict[] = [];
 
@@ -117,74 +164,75 @@ export function mergeSoulEntities(entity1: SoulEntity, entity2: SoulEntity): Mer
   }
 
   // 情況 2: 並行寫入 → 場值級合併
-  console.log('[CRDT] 偵測到並行寫入，執行場值級合併');
+  const winner = pickLwwWinner(entity1, entity2);
 
-  const merged: SoulEntity = {
-    ...entity1,
+  const merged: MergeableSoulEntity = {
+    ...winner,
     vectorClock: mergeVectorClocks(entity1.vectorClock, entity2.vectorClock),
     metadata: {
-      ...entity1.metadata,
+      ...winner.metadata,
+      // updatedAt 是時間戳，取 max 代表「最後修改時間」，語意正確
       updatedAt: Math.max(entity1.metadata.updatedAt, entity2.metadata.updatedAt),
-      lastModifiedBy: entity2.metadata.lastModifiedBy
+      lastModifiedBy: winner.metadata.lastModifiedBy
     }
   };
 
-  // 逐欄位比較合併
-  const fieldsToMerge: (keyof SoulEntity)[] = [
+  // 逐欄位比較合併：SoulEntity 純量欄位 + 卡牌數值欄位
+  const fieldsToMerge: string[] = [
     'chapterId',
     'title',
     'subtitle',
     'content',
     'summary',
-    'status'
+    'status',
+    ...CARD_NUMERIC_FIELDS
   ];
 
+  const record1 = entity1 as Record<string, unknown>;
+  const record2 = entity2 as Record<string, unknown>;
+  const mergedRecord = merged as Record<string, unknown>;
+  const winnerRecord = winner as Record<string, unknown>;
+
   for (const field of fieldsToMerge) {
-    const val1 = entity1[field];
-    const val2 = entity2[field];
+    const val1 = record1[field];
+    const val2 = record2[field];
 
-    if (val1 !== val2) {
-      // 記錄衝突
-      const conflict: Conflict = {
-        field,
-        value1: val1,
-        value2: val2,
-        resolution: 'auto',
-        resolvedValue: undefined as any
-      };
-
-      // 合併策略
-      if (typeof val1 === 'object' || typeof val2 === 'object') {
-        // 物件欄位 → 深度合併
-        conflict.resolvedValue = { ...(val1 as any), ...(val2 as any) };
-      } else if (typeof val1 === 'number' && typeof val2 === 'number') {
-        // 數字 → 取較大者
-        conflict.resolvedValue = Math.max(val1 as number, val2 as number);
-      } else {
-        // 字串/列舉 → LWW (比較時間戳)
-        if (entity2.metadata.updatedAt > entity1.metadata.updatedAt) {
-          conflict.resolvedValue = val2;
-        } else {
-          conflict.resolvedValue = val1;
-        }
-      }
-
-      (merged as any)[field] = conflict.resolvedValue;
-      conflicts.push(conflict);
-
-      // 記錄變更歷史
-      if (!merged.fieldHistory) {
-        merged.fieldHistory = {};
-      }
-      const history = merged.fieldHistory[field] || [];
-      history.push({
-        value: conflict.resolvedValue,
-        timestamp: Date.now(),
-        nodeId: 'crdt-merge',
-        operation: 'update'
-      });
-      merged.fieldHistory[field] = history;
+    if (val1 === val2) {
+      continue;
     }
+    // 兩邊都沒有這個欄位（例如非單位卡沒有 atk）→ 不算衝突
+    if (val1 === undefined && val2 === undefined) {
+      continue;
+    }
+
+    // LWW：勝者那邊的值就是結果；勝者沒有值時保留另一邊已定義的值，
+    // 避免「較新但沒帶欄位」把既有數值清掉。
+    const winnerValue = winnerRecord[field];
+    const resolvedValue =
+      winnerValue !== undefined ? winnerValue : winner === entity1 ? val2 : val1;
+
+    conflicts.push({
+      field,
+      value1: val1,
+      value2: val2,
+      resolution: 'auto',
+      resolvedValue
+    });
+
+    mergedRecord[field] = resolvedValue;
+
+    // 記錄變更歷史
+    if (!merged.fieldHistory) {
+      merged.fieldHistory = {};
+    }
+    const history = merged.fieldHistory[field] || [];
+    history.push({
+      value: resolvedValue,
+      timestamp: Date.now(),
+      nodeId: 'crdt-merge',
+      operation: 'update'
+    });
+    merged.fieldHistory[field] = history;
   }
 
   // 合併 tags (OR-Set 策略)
@@ -349,5 +397,3 @@ export class CRDTManager {
     return { ...this.state.vectorClock };
   }
 }
-
-console.log('✅ JunAiKey CRDT Engine 已載入 (v3.0.0)');
