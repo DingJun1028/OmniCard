@@ -5,10 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="dark">
 <title>萬能卡牌競技場 OmniCard Arena</title>
-<meta name="description" content="萬能卡牌 OmniCard — JunAiKey TCG 競技場 v2.1.1，63 卡池、規則 v2.2.0，瀏覽器直接對戰 AI。">
+<meta name="description" content="萬能卡牌 OmniCard — JunAiKey TCG 競技場 v2.2.0，68 卡池＋收藏冊、規則 v2.2.0，瀏覽器直接對戰 AI。">
 <meta property="og:type" content="website">
 <meta property="og:title" content="萬能卡牌競技場 OmniCard Arena">
-<meta property="og:description" content="JunAiKey 萬能元鑰 TCG：63 卡池、事件／問題／解決機制、六式奧義。瀏覽器直接開打，無需安裝，玩完留下試玩回饋。">
+<meta property="og:description" content="JunAiKey 萬能元鑰 TCG：68 卡池＋收藏冊、事件／問題／解決機制、六式奧義。瀏覽器直接開打，無需安裝，玩完留下試玩回饋。">
 <meta property="og:url" content="https://dingjun1028.github.io/OmniCard/">
 <meta property="og:image" content="assets/cards/omni-core-01-master.webp">
 <meta property="og:image:alt" content="母牌「萬用元鑰核心」OMNI-CORE-01">
@@ -60,10 +60,10 @@ footer a{color:var(--cyan)}
   </div>
 </header>
 
-<a class="cta" href="arena/omnicard-arena-v2.1.1.html">
+<a class="cta" href="arena/omnicard-arena-v2.2.0.html">
   <span data-zh>開始對戰</span><span data-en hidden>Play Now</span>
-  <small data-zh>競技場 v2.1.1 · 63 卡池 · 行為校正 · 對戰 AI</small>
-  <small data-en hidden>Arena v2.1.1 · 63-card pool · behaviour-fixed · vs AI</small>
+  <small data-zh>競技場 v2.2.0 · 68 卡池＋收藏冊 · 行為校正 · 對戰 AI</small>
+  <small data-en hidden>Arena v2.2.0 · 68-card pool + collection · behaviour-fixed · vs AI</small>
 </a>
 
 <section aria-label="stats">
@@ -102,16 +102,16 @@ footer a{color:var(--cyan)}
     </ul>
   </section>
   <section class="card">
-    <h2 data-zh>本版內容（v2.1.1）</h2><h2 data-en hidden>In This Build (v2.1.1)</h2>
+    <h2 data-zh>本版內容（v2.2.0）</h2><h2 data-en hidden>In This Build (v2.2.0)</h2>
     <ul data-zh>
-      <li>63 卡池：圖鑑 53 張＋試玩限定 10 張</li>
+      <li>68 卡池：圖鑑 53 張＋試玩限定 15 張，附收藏冊／獎勵框／掉落結算</li>
       <li>事件／問題／解決卡機制：共用事件牌庫每回合翻 1 張</li>
       <li>母牌「萬用元鑰核心」：[+1] 檢索奧義；[-X] 奉獻換取神器；[-10] 萬能終結</li>
-      <li>行為校正 10 項：荷米斯封緘、貫穿溢出、疲勞即時判勝、元鑰保證入庫、AI 效果對等</li>
+      <li>行為校正 10 項（移植自 v2.1.1）：荷米斯封緘索引化、貫穿溢出、疲勞即時判勝、元鑰保證入庫、AI 效果對等</li>
       <li>進度保存在本機瀏覽器，重開續玩</li>
     </ul>
     <ul data-en hidden>
-      <li>63-card pool: 53 codex cards + 10 trial-only cards</li>
+      <li>68-card pool: 53 codex cards + 15 trial-only cards, with collection album, reward frames and drops</li>
       <li>Event / Problem / Solution cards: the shared Event Deck flips 1 per turn</li>
       <li>Master card “Omni Core”: [+1] Search for a Secret Art; [-X] Devotion: Claim an Artifact; [-10] Omni Finale</li>
       <li>10 behaviour fixes: Hermes seal, pierce overflow, immediate fatigue loss, guaranteed Omni Core, symmetric AI effects</li>
@@ -126,6 +126,7 @@ footer a{color:var(--cyan)}
       <li><a href="docs/GAME-RULES.md" style="color:var(--cyan)">GAME-RULES</a></li>
       <li><a href="docs/CARD-CODEX.md" style="color:var(--cyan)">CARD-CODEX</a></li>
       <li><a href="docs/GLOSSARY-EN.md" style="color:var(--cyan)">GLOSSARY-EN</a></li>
+      <li><a href="arena/CHANGELOG-v2.2.0.md" style="color:var(--cyan)">CHANGELOG v2.2.0</a></li>
       <li><a href="arena/CHANGELOG-v2.1.1.md" style="color:var(--cyan)">CHANGELOG v2.1.1</a></li>
     </ul>
   </section>
@@ -182,8 +183,8 @@ footer a{color:var(--cyan)}
     var url="https://dingjun1028.github.io/OmniCard/";
     var title=lang==="zh"?"萬能卡牌競技場 OmniCard Arena":"OmniCard Arena";
     var text=lang==="zh"
-      ?"來試玩萬能卡牌競技場：JunAiKey TCG，63 卡池、瀏覽器直接對戰 AI，玩完還能留下回饋！"
-      :"Try the OmniCard Arena: the JunAiKey TCG with a 63-card pool, vs AI right in your browser!";
+      ?"來試玩萬能卡牌競技場：JunAiKey TCG，68 卡池＋收藏冊、瀏覽器直接對戰 AI，玩完還能留下回饋！"
+      :"Try the OmniCard Arena: the JunAiKey TCG with a 68-card pool and collection album, vs AI right in your browser!";
     var msg=document.getElementById("shareMsg");
     if(navigator.share){
       navigator.share({title:title,text:text,url:url}).catch(function(){});
