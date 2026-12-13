@@ -1,7 +1,7 @@
 # 萬能卡牌競技場 試玩回饋計畫（M4 社群冷啟動）
 
 **目標**：收集 **30 份**有效試玩回饋，驗證「第一次玩的人能不能完成一局、卡在哪、平衡感受如何」。
-**入口**：https://dingjun1028.github.io/OmniCard/ （競技場 v1.3、68 卡池＋收藏冊、規則 v2.2.0）
+**入口**：https://dingjun1028.github.io/OmniCard/ （競技場 v2.2.0、68 卡池＋收藏冊、規則 v2.2.0）
 **回饋表單**：https://github.com/DingJun1028/OmniCard/issues/new?template=playtest-feedback.yml
 **錯誤回報**：https://github.com/DingJun1028/OmniCard/issues/new?template=bug-report.yml
 
