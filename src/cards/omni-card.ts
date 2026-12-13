@@ -14,7 +14,7 @@ export * from './omni-card-face';
 import type { OmniCardFace } from './omni-card-face';
 
 // ────────────────────────────────────────
-// 一、系統映射（Jun.AI.Key / AIOS MECE）
+// 一、系統映射（JunAiKey / AIOS MECE）
 // ────────────────────────────────────────
 
 /** 三個通觀層面 */
