@@ -9,7 +9,7 @@ export interface ColumnDef {
   autoIncrement?: boolean;
   nullable?: boolean;
   unique?: boolean;
-  defaultValue?: any;
+  defaultValue?: unknown;
 }
 
 export interface IndexDef {
@@ -76,6 +76,10 @@ export const EvidenceVaultTable: TableDef = {
 
 /**
  * Sync Log 資料表
+ *
+ * 注意：SQLite 的索引名是全域命名空間，不能與 soul_entities 的
+ * idx_status 同名（舊定義重複，且舊版 CREATE TABLE 把 INDEX 嵌在
+ * 表定義裡是無效語法，從未成功建過），故改名 idx_sync_status。
  */
 export const SyncLogTable: TableDef = {
   name: 'sync_log',
@@ -91,17 +95,139 @@ export const SyncLogTable: TableDef = {
   ],
   indexes: [
     { name: 'idx_entity', columns: ['entityType', 'entityId'] },
-    { name: 'idx_status', columns: ['syncStatus'] },
+    { name: 'idx_sync_status', columns: ['syncStatus'] },
     { name: 'idx_synced', columns: ['syncedAt'] }
   ]
 };
+
+/**
+ * Omni Cards 資料表（docs/CARD-FACE-SPEC-v2.md「SQLite 注意事項」實作）
+ *
+ * 欄位照牌面層 OmniCardFace（src/cards/omni-card-face.ts）：
+ * soulId 為主鍵、cardId 唯一；keywords / abilities / tags 以 JSON 字串存放；
+ * 資料層的 system / provenance 亦以 JSON 字串存放（可空，牌面卡可不帶）。
+ * 索引：cardId、type、element、rarity、costCpu（規格指定）。
+ * createdAt / updatedAt / deletedAt 與 soul_entities 一致（soft delete）。
+ */
+export const OmniCardsTable: TableDef = {
+  name: 'omni_cards',
+  columns: [
+    { name: 'soulId', type: 'TEXT', primaryKey: true },
+    { name: 'cardId', type: 'TEXT', nullable: false, unique: true },
+    { name: 'chapterId', type: 'TEXT', nullable: false },
+    { name: 'name', type: 'TEXT', nullable: false },
+    { name: 'subtitle', type: 'TEXT', nullable: true },
+    { name: 'type', type: 'TEXT', nullable: false },
+    { name: 'rarity', type: 'TEXT', nullable: false },
+    { name: 'element', type: 'TEXT', nullable: false },
+    { name: 'color', type: 'TEXT', nullable: false },
+    { name: 'faction', type: 'TEXT', nullable: false },
+    { name: 'costCpu', type: 'INTEGER', nullable: false },
+    { name: 'costDataThreads', type: 'INTEGER', nullable: false, defaultValue: 0 },
+    { name: 'costAlt', type: 'TEXT', nullable: true },
+    { name: 'atk', type: 'INTEGER', nullable: true },
+    { name: 'hp', type: 'INTEGER', nullable: true },
+    { name: 'loyalty', type: 'INTEGER', nullable: true },
+    { name: 'keywords', type: 'TEXT', nullable: false }, // JSON string
+    { name: 'abilities', type: 'TEXT', nullable: true }, // JSON string
+    { name: 'trigger', type: 'TEXT', nullable: true },
+    { name: 'effectId', type: 'TEXT', nullable: true },
+    { name: 'rulesText', type: 'TEXT', nullable: false },
+    { name: 'flavorText', type: 'TEXT', nullable: true },
+    { name: 'tags', type: 'TEXT', nullable: false }, // JSON string
+    { name: 'status', type: 'TEXT', nullable: false },
+    { name: 'version', type: 'TEXT', nullable: false },
+    { name: 'system', type: 'TEXT', nullable: true }, // JSON string（資料層）
+    { name: 'provenance', type: 'TEXT', nullable: true }, // JSON string（資料層）
+    { name: 'createdAt', type: 'INTEGER', nullable: false },
+    { name: 'updatedAt', type: 'INTEGER', nullable: false },
+    { name: 'deletedAt', type: 'INTEGER', nullable: true } // Soft Delete
+  ],
+  indexes: [
+    { name: 'idx_omni_cards_card_id', columns: ['cardId'] },
+    { name: 'idx_omni_cards_type', columns: ['type'] },
+    { name: 'idx_omni_cards_element', columns: ['element'] },
+    { name: 'idx_omni_cards_rarity', columns: ['rarity'] },
+    { name: 'idx_omni_cards_cost_cpu', columns: ['costCpu'] }
+  ]
+};
+
+/** 全部資料表（建表順序） */
+export const ALL_TABLES: TableDef[] = [
+  SoulEntitiesTable,
+  EvidenceVaultTable,
+  SyncLogTable,
+  OmniCardsTable
+];
+
+/** omni_cards 中以 JSON 字串存放的欄位 */
+export const OMNI_CARD_JSON_FIELDS = [
+  'keywords',
+  'abilities',
+  'tags',
+  'system',
+  'provenance'
+] as const;
+
+/**
+ * 卡牌物件 → omni_cards 列：JSON 欄位序列化，未定義欄位補 null，
+ * createdAt / updatedAt 未給時以現在時間補上。
+ */
+export function omniCardToRow(
+  card: Record<string, unknown>,
+  now: number = Date.now()
+): Record<string, string | number | null> {
+  const row: Record<string, string | number | null> = {};
+  for (const column of OmniCardsTable.columns) {
+    const value = card[column.name];
+    if (value === undefined || value === null) {
+      if (column.name === 'createdAt' || column.name === 'updatedAt') {
+        row[column.name] = now;
+      } else if (column.name === 'costDataThreads') {
+        row[column.name] = 0;
+      } else if (column.name === 'keywords' || column.name === 'tags') {
+        row[column.name] = '[]';
+      } else {
+        row[column.name] = null;
+      }
+    } else if ((OMNI_CARD_JSON_FIELDS as readonly string[]).includes(column.name)) {
+      row[column.name] = typeof value === 'string' ? value : JSON.stringify(value);
+    } else if (typeof value === 'string' || typeof value === 'number') {
+      row[column.name] = value;
+    } else {
+      row[column.name] = JSON.stringify(value);
+    }
+  }
+  return row;
+}
+
+/** omni_cards 列 → 卡牌物件：JSON 欄位解析回物件 / 陣列，null 欄位省略 */
+export function rowToOmniCard(
+  row: Record<string, string | number | null>
+): Record<string, unknown> {
+  const card: Record<string, unknown> = {};
+  for (const [key, value] of Object.entries(row)) {
+    if (value === null) {
+      continue;
+    }
+    if ((OMNI_CARD_JSON_FIELDS as readonly string[]).includes(key) && typeof value === 'string') {
+      card[key] = JSON.parse(value) as unknown;
+    } else {
+      card[key] = value;
+    }
+  }
+  return card;
+}
 
 // ────────────────────────────────────────
 // 二、SQL 生成器
 // ────────────────────────────────────────
 
 /**
- * 生成 CREATE TABLE SQL
+ * 生成 CREATE TABLE + CREATE INDEX SQL
+ *
+ * SQLite 不支援 MySQL 式把 INDEX 嵌在 CREATE TABLE 裡的寫法，
+ * 索引必須是獨立的 CREATE INDEX 陳述式（舊版生成的是無效 SQL）。
  */
 export function generateCreateTableSQL(table: TableDef): string {
   const columnDefs = table.columns.map(col => {
@@ -131,16 +257,15 @@ export function generateCreateTableSQL(table: TableDef): string {
 
   let createSQL = `CREATE TABLE IF NOT EXISTS ${table.name} (\n  `;
   createSQL += columnDefs.join(',\n  ');
+  createSQL += '\n);';
 
-  // 添加索引
   if (table.indexes && table.indexes.length > 0) {
     for (const index of table.indexes) {
       const unique = index.unique ? 'UNIQUE ' : '';
-      createSQL += `,\n  ${unique}INDEX idx_${index.name} ON ${table.name} (${index.columns.join(', ')})`;
+      createSQL += `\nCREATE ${unique}INDEX IF NOT EXISTS ${index.name} ON ${table.name} (${index.columns.join(', ')});`;
     }
   }
 
-  createSQL += '\n);';
   return createSQL;
 }
 
@@ -149,8 +274,8 @@ export function generateCreateTableSQL(table: TableDef): string {
  */
 export function generateInsertSQL(
   table: string,
-  data: Record<string, any>
-): { sql: string; params: any[] } {
+  data: Record<string, unknown>
+): { sql: string; params: unknown[] } {
   const columns = Object.keys(data);
   const placeholders = columns.map(() => '?').join(', ');
 
@@ -165,10 +290,10 @@ export function generateInsertSQL(
  */
 export function generateUpdateSQL(
   table: string,
-  data: Record<string, any>,
+  data: Record<string, unknown>,
   whereColumn: string,
-  whereValue: any
-): { sql: string; params: any[] } {
+  whereValue: unknown
+): { sql: string; params: unknown[] } {
   const columns = Object.keys(data).filter(col => col !== whereColumn);
   const setClause = columns.map(col => `${col} = ?`).join(', ');
 
@@ -184,12 +309,12 @@ export function generateUpdateSQL(
 export function generateSelectSQL(
   table: string,
   columns: string[] = ['*'],
-  where?: Record<string, any>,
+  where?: Record<string, unknown>,
   orderBy?: string,
   limit?: number
-): { sql: string; params: any[] } {
+): { sql: string; params: unknown[] } {
   let sql = `SELECT ${columns.join(', ')} FROM ${table}`;
-  const params: any[] = [];
+  const params: unknown[] = [];
 
   if (where) {
     const conditions = Object.keys(where).map(col => `${col} = ?`);
@@ -215,7 +340,7 @@ export function generateSelectSQL(
 export function generateSoftDeleteSQL(
   table: string,
   idColumn = 'id'
-): { sql: string; params: any[] } {
+): { sql: string; params: unknown[] } {
   const sql = `UPDATE ${table} SET deletedAt = ? WHERE ${idColumn} = ?;`;
 
   return { sql, params: [Date.now()] }; // 實際值在執行時傳入
@@ -232,22 +357,19 @@ export interface QueryResult<T> {
 }
 
 export class SQLiteWASMDatabase {
-  private db: any = null;
+  private db: unknown = null;
   private initialized = false;
 
   /**
    * 初始化資料庫
    */
-  async initialize(dbPath = ':memory:'): Promise<void> {
-    console.log(`[SQLite] 初始化資料庫：${dbPath}`);
-
+  async initialize(_dbPath = ':memory:'): Promise<void> {
     // 注意：實際實作需載入 sqlite-wasm
     // const { initSqlJs } = await import('sql.js');
     // const SQL = await initSqlJs({ locateFile: file => `https://path/to/${file}` });
     // this.db = new SQL.Database();
 
     this.initialized = true;
-    console.log('✅ SQLite WASM 初始化完成');
   }
 
   /**
@@ -259,10 +381,7 @@ export class SQLiteWASMDatabase {
     }
 
     for (const table of tables) {
-      const sql = generateCreateTableSQL(table);
-      console.log(`[SQLite] 建立資料表：${table.name}`);
-      console.log(`       ${sql.substring(0, 80)}...`);
-
+      generateCreateTableSQL(table);
       // 實際執行：this.db.exec(sql);
     }
   }
@@ -270,10 +389,8 @@ export class SQLiteWASMDatabase {
   /**
    * 插入資料
    */
-  async insert<T extends Record<string, any>>(table: string, data: T): Promise<number> {
-    const { sql } = generateInsertSQL(table, data);
-    console.log(`[SQLite] INSERT: ${sql}`);
-
+  async insert<T extends Record<string, unknown>>(table: string, data: T): Promise<number> {
+    generateInsertSQL(table, data);
     // 實際執行：this.db.run(sql, params);
     // return this.db.exec('SELECT last_insert_rowid()')[0].getValue(0) as number;
 
@@ -283,10 +400,8 @@ export class SQLiteWASMDatabase {
   /**
    * 查詢資料
    */
-  async query<T>(table: string, where?: Record<string, any>, limit?: number): Promise<T[]> {
-    const { sql } = generateSelectSQL(table, ['*'], where, undefined, limit);
-    console.log(`[SQLite] SELECT: ${sql}`);
-
+  async query<T>(table: string, where?: Record<string, unknown>, limit?: number): Promise<T[]> {
+    generateSelectSQL(table, ['*'], where, undefined, limit);
     // 實際執行：const stmt = this.db.prepare(sql);
     // const results: T[] = [];
     // while (stmt.step()) { results.push(stmt.getAsObject() as T); }
@@ -297,15 +412,13 @@ export class SQLiteWASMDatabase {
   /**
    * 更新資料
    */
-  async update<T extends Record<string, any>>(
+  async update<T extends Record<string, unknown>>(
     table: string,
     id: string,
     data: T,
     idColumn = 'id'
   ): Promise<number> {
-    const { sql } = generateUpdateSQL(table, data, idColumn, id);
-    console.log(`[SQLite] UPDATE: ${sql}`);
-
+    generateUpdateSQL(table, data, idColumn, id);
     // 實際執行：this.db.run(sql, params);
     // return this.db.getRowsModified();
 
@@ -316,9 +429,7 @@ export class SQLiteWASMDatabase {
    * Soft Delete
    */
   async softDelete(table: string, _id: string, idColumn = 'id'): Promise<void> {
-    const sql = `UPDATE ${table} SET deletedAt = ? WHERE ${idColumn} = ?;`;
-    console.log(`[SQLite] SOFT DELETE: ${sql}`);
-
+    generateSoftDeleteSQL(table, idColumn);
     // 實際執行：this.db.run(sql, [Date.now(), id]);
   }
 
@@ -326,13 +437,10 @@ export class SQLiteWASMDatabase {
    * 事務處理
    */
   async transaction<T>(callback: () => Promise<T>): Promise<T> {
-    console.log('[SQLite] BEGIN TRANSACTION');
-
     try {
       // 實際執行：this.db.exec('BEGIN');
       const result = await callback();
       // this.db.exec('COMMIT');
-      console.log('[SQLite] COMMIT');
       return result;
     } catch (error) {
       // this.db.exec('ROLLBACK');
@@ -348,7 +456,6 @@ export class SQLiteWASMDatabase {
     if (this.db) {
       // this.db.close();
       this.db = null;
-      console.log('[SQLite] Database closed');
     }
   }
 }
@@ -361,7 +468,7 @@ export interface SyncOperation {
   entityType: string;
   entityId: string;
   operation: 'create' | 'update' | 'delete';
-  changes: Record<string, any>;
+  changes: Record<string, unknown>;
   vectorClock: Record<string, number>;
   timestamp: number;
 }
@@ -389,20 +496,15 @@ export class SyncManager {
       syncedAt: Date.now(),
       syncStatus: 'pending'
     });
-
-    console.log(`[Sync] 記錄本地操作：${op.operation} ${op.entityType}/${op.entityId}`);
   }
 
   /**
    * 同步到遠端
    */
-  async syncToRemote(serverUrl: string): Promise<void> {
+  async syncToRemote(_serverUrl: string): Promise<void> {
     if (this.pendingOps.length === 0) {
-      console.log('[Sync] 無待同步操作');
       return;
     }
-
-    console.log(`[Sync] 開始同步 ${this.pendingOps.length} 個操作到 ${serverUrl}`);
 
     // 實際實作：fetch POST to server
     // const response = await fetch(`${serverUrl}/api/sync`, {
@@ -413,19 +515,13 @@ export class SyncManager {
 
     // 模擬成功
     this.pendingOps = [];
-    console.log('[Sync] 同步完成');
   }
 
   /**
    * 從遠端接收操作
    */
-  async receiveRemoteOps(ops: SyncOperation[]): Promise<void> {
-    console.log(`[Sync] 接收 ${ops.length} 個遠端操作`);
-
-    for (const op of ops) {
-      // 應用遠端操作 (CRDT 合併)
-      console.log(`[Sync] 應用遠端操作：${op.operation} ${op.entityId}`);
-    }
+  async receiveRemoteOps(_ops: SyncOperation[]): Promise<void> {
+    // 實際實作：逐筆應用遠端操作 (CRDT 合併)
   }
 
   /**
@@ -435,5 +531,3 @@ export class SyncManager {
     return [...this.pendingOps];
   }
 }
-
-console.log('✅ JunAiKey SQLite Storage 已載入 (v3.0.0)');
