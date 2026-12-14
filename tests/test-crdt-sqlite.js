@@ -193,7 +193,7 @@ async function sqliteTests() {
     soulId: '72616924-e26c-4a40-aeef-85c55f590d0e',
     cardId: 'OMNI-CORE-01',
     chapterId: 'CH00',
-    name: '萬用元鑰核心',
+    name: '萬能元鑰核心',
     subtitle: '母牌・第一建築師之鑰',
     type: 'junaikey',
     rarity: 'legendary',

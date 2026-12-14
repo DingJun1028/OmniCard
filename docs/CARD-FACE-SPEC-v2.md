@@ -154,7 +154,7 @@
 - 風味文字：訊息比光更快。
 - 強度值：3 + 3 + 1.0 + 0.8 = 7.8，估算費用 4，實際定價 3 費是節奏核心的刻意偏強。
 
-## 母牌樣本：萬用元鑰核心（OMNI-CORE-01）
+## 母牌樣本：萬能元鑰核心（OMNI-CORE-01）
 
 母牌是全參數示範卡：牌面 22 個欄位、系統映射、來源資訊全部填齊，之後所有新卡以此為範本對照。
 
@@ -162,7 +162,7 @@
 
 - `soulId`：`72616924-e26c-4a40-aeef-85c55f590d0e`
 - `cardId`：`OMNI-CORE-01`，`chapterId`：`CH00`
-- `name`：萬用元鑰核心，`subtitle`：母牌・第一建築師之鑰
+- `name`：萬能元鑰核心，`subtitle`：母牌・第一建築師之鑰
 - 類型：`junaikey`，稀有度：`legendary` 傳說，元素：`spirit` 靈，框色：`prismatic` 稜鏡
 - 陣營：`JunAiKey 萬能代理`
 - 費用：`costCpu` 4，`costDataThreads` 1，`costAlt`：棄一張手牌

@@ -102,7 +102,7 @@
 | ---: | --- | --- | --- |
 | 1 | 萬能卡牌 | OmniCard | ✅ 品牌名，不拆譯、不加空格 |
 | 2 | JunAiKey | JunAiKey | ✅ 不譯；大小寫固定 |
-| 3 | 萬用元鑰核心 | Omni Master Key Core | 🆕 母牌名，編號 `OMNI-CORE-01` 不譯 |
+| 3 | 萬能元鑰核心 | Omni Master Key Core | 🆕 母牌名，編號 `OMNI-CORE-01` 不譯 |
 | 4 | 母牌 | Master Card | 🆕 全參數示範卡的專稱 |
 | 5 | 奉獻 | Devotion（名詞）／Devote（動詞） | ✅ 鼎竣裁決用字；**禁用 Sacrifice** |
 | 6 | 奉獻換取神器 | Devotion: Claim an Artifact | 🆕 母牌 [-X] 異能的英文寫法 |

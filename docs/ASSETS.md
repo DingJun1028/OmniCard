@@ -23,7 +23,7 @@
 | `assets/cards/apollo-dawn-archer.webp` | 阿波羅・晨光神射 |
 | `assets/cards/athena-shield-of-wisdom.webp` | 雅典娜・智慧之盾 |
 | `assets/cards/hermes-dual-messenger.webp` | 荷米斯・雙面信使 |
-| `assets/cards/omni-core-01-master.webp` | 萬用元鑰核心（母牌・奉獻版，最終版） |
+| `assets/cards/omni-core-01-master.webp` | 萬能元鑰核心（母牌・奉獻版，最終版） |
 | `assets/cards/hermes-female-original.webp` | 女性荷米斯原圖（無卡框版） |
 
 不收錄：母牌第一版 webp 與中間的「犧牲」修正 PNG，均為已被取代的版本。
