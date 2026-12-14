@@ -202,3 +202,7 @@ node tests/test-omni-card-face.js
 ```
 
 共 30 個測試，涵蓋類型、荷米斯範例、JunAiKey 核心、跨欄位規則、範圍與長度、稀有度與元素對照，以及新增的陷阱與環境類型（枚舉、無攻防忠誠度驗證）。
+
+## 卡面排版補遺
+
+手牌扇形動線、安全構圖區、印刷出血／安全邊、字級與行距、空數值隱藏與破框條件，見 [docs/CARD-LAYOUT-ADDENDUM.md](CARD-LAYOUT-ADDENDUM.md)。
