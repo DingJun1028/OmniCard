@@ -82,7 +82,7 @@ nav.tabs::-webkit-scrollbar{display:none}
 .tcard.master .art{height:40%}
 .master-badge{display:inline-block;background:linear-gradient(90deg,#7c5cd6,#0abab5);color:#fff;font-size:10px;font-weight:800;letter-spacing:.08em;padding:2px 8px;border-radius:999px;vertical-align:2px}
 .subtitle{font-size:11px;color:var(--muted);font-weight:600;line-height:1.3}
-.cost-alt{font-size:11px;color:var(--muted)}
+.cost-alt{font-size:11px;color:var(--muted)} .cost.cost-up{background:#b42318;outline:2px solid #7a271a;outline-offset:1px} .cost.cost-down{background:#047857;outline:2px solid #065f46;outline-offset:1px} .cost.cost-mixed{background:#7a5c00;outline:2px dashed #7a5c00;outline-offset:1px} .cost-mod{padding:2px 10px 0;font-size:11.5px;font-weight:700;line-height:1.35;color:var(--ink)} .cost-mod .cm-up{color:var(--danger)} .cost-mod .cm-down{color:var(--emerald)} @media (prefers-color-scheme: dark){.cost-mod .cm-up{color:#fda29b}}
 .typeline{display:flex;gap:6px;align-items:center;padding:7px 10px 0;font-size:11.5px;color:var(--muted);flex-wrap:wrap}
 .typeline .t{font-weight:700;color:var(--ink)}
 .kw{display:inline-block;background:var(--panel2);border:1px solid var(--line);border-radius:5px;padding:0 5px;font-size:10.5px;font-weight:700;color:var(--ink)}
@@ -604,7 +604,7 @@ tabBtns.forEach(function(b){ b.addEventListener("click",function(){
 });
 
 /* ═══════════ 卡面渲染 ═══════════ */
-function cardHTML(c, extraCls){
+function cardHTML(c, extraCls, costMod){
   var el=ELEM[c.element]||"#888";
   var stats = c.type==="JunAiKey" ? "<small>忠誠</small> "+(c.loyalty||0)
     : (c.atk!=null ? "<small>攻</small> "+c.atk+" <small>防</small> "+c.hp : "<small>"+c.type+"</small>");
@@ -617,8 +617,11 @@ function cardHTML(c, extraCls){
   var masterBadge = isMaster ? ' <span class="master-badge">母牌</span>' : '';
   var costLine = (c.costData||c.costAlt)
     ? '<div class="typeline cost-alt">'+(c.costData?('數據線 '+c.costData+'・'):'')+(c.costAlt?('替代費用：'+c.costAlt):'')+'</div>' : '';
+  var costBadge = costMod ? '<span class="cost '+costMod.cls+'" aria-hidden="true">'+costMod.eff+'</span>' : '<span class="cost">'+c.cost+'</span>';
+  var costModLine = costMod ? '<div class="cost-mod"><span class="'+costMod.lineCls+'">'+costMod.symbol+' '+costMod.kind+'</span> 費用 '+costMod.base+' → '+costMod.eff+'（'+costMod.reasons.join('、')+'）</div>' : '';
   return '<div class="tcard '+(extraCls||"")+(isMaster?" master":"")+'" style="--el:'+el+'">'
-    +'<div class="chead"><span class="cost">'+c.cost+'</span><span class="cname">'+c.name+masterBadge+'</span></div>'
+    +'<div class="chead">'+costBadge+'<span class="cname">'+c.name+masterBadge+'</span></div>'
+    + costModLine
     + subLine
     +'<div class="art">'+artInner+'</div>'
     +'<div class="typeline"><span class="t">'+c.type+'</span><span><span class="elem-dot"></span> '+c.element+'</span>'+(c.color?'<span>框色 '+c.color+'</span>':'')+'<span class="cid">'+c.cardId+'</span></div>'
@@ -1096,6 +1099,22 @@ function adjustEnvHp(d){ ["me","ai"].forEach(function(w){ G[w].field.forEach(fun
 /* v2.2.0（移植 v2.1.1 修正 1）：封緘以手牌索引定位，embargo={idx,id}，同名複本只封 1 張；
    前列卡離手時索引自動前移（handRemove 統一處理），不再以 cardId 為鍵一併 +2。 */
 function effCost(p, def, idx){ var c=def.cost + ((p.embargo&&p.embargo.idx===idx)?2:0); if(p.discount&&p.discount[def.cardId]) c=Math.max(0,c-p.discount[def.cardId]); return c; } /* v1.2：時空通關令減費 -2 */
+/* 費用修正顯示層：彙整既有修正（封緘 +2／時空通關令減費）供卡面與 aria-label 顯示原費→現費與原因；
+   不改 effCost 計算與任何規則；無修正回 null，卡面維持原顯示不增噪音。加減相抵（淨額 0）仍列原因。 */
+function costModInfo(p, def, idx){
+  var reasons=[];
+  if(p.embargo&&p.embargo.idx===idx) reasons.push("封緘 +2");
+  var disc=(p.discount&&p.discount[def.cardId])||0;
+  if(disc) reasons.push("時空通關令 -"+disc);
+  if(!reasons.length) return null;
+  var eff=effCost(p,def,idx);
+  var kind=eff>def.cost?"加費":(eff<def.cost?"減費":"增減相抵");
+  return {base:def.cost, eff:eff, reasons:reasons, kind:kind,
+    symbol:eff>def.cost?"▲":(eff<def.cost?"▼":"◆"),
+    cls:eff>def.cost?"cost-up":(eff<def.cost?"cost-down":"cost-mixed"),
+    lineCls:eff>def.cost?"cm-up":(eff<def.cost?"cm-down":""),
+    aria:"原費 "+def.cost+"，現費 "+eff+"，"+kind+"，原因："+reasons.join("、")};
+}
 function sealHighest(foe, by){ var bi=-1, bc=-1;
   foe.hand.forEach(function(hid,i){ var hd=byId(hid); if(hd&&hd.cost>bc){ bc=hd.cost; bi=i; } });
   if(bi>=0){ foe.embargo={idx:bi, id:foe.hand[bi]}; log(by+"：封緘對手 "+byId(foe.embargo.id).name+" 1 回合，該牌費用 +2。"); return true; }
@@ -1600,10 +1619,10 @@ function render(){
   mf.innerHTML=G.me.field.length?G.me.field.map(function(u){return miniHTML(u,"me")}).join(""):'<div class="slot-hint">從手牌召喚單位到這裡</div>';
   var hh=document.getElementById("meHand"); hh.innerHTML="";
   G.me.hand.forEach(function(id,i){
-    var def=byId(id); var wrap=document.createElement("div"); wrap.innerHTML=cardHTML(def);
+    var def=byId(id); var cm=costModInfo(G.me,def,i); var wrap=document.createElement("div"); wrap.innerHTML=cardHTML(def,"",cm);
     var el=wrap.firstChild;
     if(G.phase==="me" && effCost(G.me,def,i)<=G.me.cpu && !G.over && !( (def.type==="單位"||def.type==="JunAiKey")&&G.me.field.length>=5) && !(def.type==="陷阱"&&G.me.traps.length>=2)) el.classList.add("playable");
-    el.setAttribute("role","button"); el.setAttribute("tabindex","0"); el.setAttribute("aria-label","打出 "+def.name);
+    el.setAttribute("role","button"); el.setAttribute("tabindex","0"); el.setAttribute("aria-label","打出 "+def.name+(cm?"，"+cm.aria:""));
     function act(){
       if(G.over||G.phase!=="me") return;
       if(def.spell==="bolt3" && G.ai.field.some(function(u){return u.def.type==="單位"})){
