@@ -199,6 +199,7 @@ pnpm typecheck  # TypeScript 型別檢查
 | 文件 | 說明 |
 |------|------|
 | [docs/CARD-FACE-SPEC-v2.md](docs/CARD-FACE-SPEC-v2.md) | 牌面參數規格書 v2：22 欄位、列舉對照表、SoulEntity 對映、版面配置、母牌樣本 |
+| [docs/CARD-LAYOUT-ADDENDUM.md](docs/CARD-LAYOUT-ADDENDUM.md) | 卡面排版規格補遺：手牌扇形動線、安全構圖區、印刷出血／安全邊、字級與行距、空數值隱藏、破框條件（待裁決） |
 | [docs/CARD-AUTHORING-RULES.md](docs/CARD-AUTHORING-RULES.md) | 萬能卡牌編寫規則：誰能寫卡、欄位上限、命名、效果寫法、平衡公式、審核流程、常見錯誤 |
 | [docs/CARD-CODEX.md](docs/CARD-CODEX.md) | 萬能卡牌冊：53 條完整目錄與統計、定版變更紀錄 |
 | [docs/GAME-RULES.md](docs/GAME-RULES.md) | 萬能卡牌遊戲規則：回合流程、運算點與數據線、戰鬥、關鍵字、封緘、陷阱、環境、忠誠度異能、勝負判定 |
