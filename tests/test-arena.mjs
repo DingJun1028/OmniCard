@@ -113,6 +113,16 @@ assert(ctx.buildDeck().length === 30 && ctx.buildDeck().includes('OMNICARD-001')
 assert(ctx.EVENT_IDS.length === 10, '共用事件牌庫 10 張事件卡');
 assert(ctx.G.me.hp === 30 && ctx.G.me.hand.length === 5, '規則 v2.2.0：主堡 30、起手 5');
 assert(indexHtml === html, 'Pages 入口 arena/index.html 與 omnicard-arena-v2.2.0.html 內容一致（防版本漂移）');
+// 卡面文字框排版：關鍵字 chips 首行、一段一效果、數字高亮、風味文分隔（只呈現，不改文字）
+const masterFace = ctx.cardHTML(ctx.byId('OMNI-CORE-01'));
+assert(masterFace.includes('class="kw-row"') && masterFace.includes('<span class="kw">帷幕</span>')
+  && (masterFace.match(/class="rule-p"/g) || []).length === 3
+  && masterFace.includes('<b class="num">+1</b>') && masterFace.includes('<b class="num">-X</b>')
+  && masterFace.includes('風味文字（非規則）'), '母牌文字框：kw chips 首行＋三段效果＋數字高亮＋風味文標示');
+assert(masterFace.replace(/<[^>]+>/g, '').includes('[-X] 奉獻換取神器'), '文字框排版後規則原文不變（奉獻）');
+assert(!ctx.cardHTML(ctx.byId('DC01-006')).includes('kw-row'), '無關鍵字卡不留空 chips 列');
+assert(ctx.rulesHTML('進場時友方生命 +1。（競技場簡化：主堡回復 2）').includes('rule-p rule-note'),
+  '競技場簡化段落以註解段呈現');
 console.log(`  （DOM 模式：${hasDom ? 'linkedom 真 DOM' : '零依賴 stub'}）`);
 
 console.log('[2] 平衡掃描（power=atk+hp+關鍵字權重，estCost=ceil(power/2)）');
