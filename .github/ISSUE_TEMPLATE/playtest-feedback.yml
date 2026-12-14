@@ -52,7 +52,7 @@ body:
     attributes:
       label: 印象最深或最有問題的卡
       description: 卡名＋原因（太強、太弱、效果看不懂、圖很讚都可以）
-      placeholder: 例：萬用元鑰核心的奉獻換取神器很有感；XX 卡費用太低……
+      placeholder: 例：萬能元鑰核心的奉獻換取神器很有感；XX 卡費用太低……
   - type: textarea
     id: suggestion
     attributes:

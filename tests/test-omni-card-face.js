@@ -156,7 +156,7 @@ const omniKeyCore = {
   soulId: '72616924-e26c-4a40-aeef-85c55f590d0e',
   cardId: 'OMNI-CORE-01',
   chapterId: 'CH00',
-  name: '萬用元鑰核心',
+  name: '萬能元鑰核心',
   subtitle: '母牌・第一建築師之鑰',
   type: 'junaikey',
   rarity: 'legendary',
@@ -216,13 +216,13 @@ test('Test 9: 荷米斯牌面驗證通過', validateFace(hermes).valid);
 console.log('\n🔮 JunAiKey 核心測試');
 console.log('───────────────────────────────────────');
 
-test('Test 10: 萬用元鑰核心類型是 junaikey', omniKeyCore.type === 'junaikey');
-test('Test 11: 萬用元鑰核心忠誠度是 3', omniKeyCore.loyalty === 3);
+test('Test 10: 萬能元鑰核心類型是 junaikey', omniKeyCore.type === 'junaikey');
+test('Test 11: 萬能元鑰核心忠誠度是 3', omniKeyCore.loyalty === 3);
 test(
-  'Test 12: 萬用元鑰核心沒有 atk/hp',
+  'Test 12: 萬能元鑰核心沒有 atk/hp',
   omniKeyCore.atk === undefined && omniKeyCore.hp === undefined
 );
-test('Test 13: 萬用元鑰核心牌面驗證通過', validateFace(omniKeyCore).valid);
+test('Test 13: 萬能元鑰核心牌面驗證通過', validateFace(omniKeyCore).valid);
 
 // Test 4: 跨欄位規則
 console.log('\n📏 跨欄位規則測試');
