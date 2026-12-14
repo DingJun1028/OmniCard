@@ -450,6 +450,26 @@ console.log('[8] 規則 v2.2.0 明確覆蓋（主堡/起手/抽空/JunAiKey/奧�
   assert(c.G.ai.embargo.idx === 0 && c.G.ai.hand[0] === 'DC01-013', '前列卡離手後封緘索引自動前移');
   c.handRemove(c.G.ai, 0);
   assert(c.G.ai.embargo === null, '被封緘的卡離手後封緘解除');
+
+  // 費用修正顯示層：costModInfo 彙整原費→現費與原因；無修正回 null（不增噪音）
+  c.newGame(); c.G.me.hand = ['DC01-013', 'DC01-008']; c.G.me.embargo = { idx: 0, id: 'DC01-013' }; c.G.me.discount = {};
+  const cmUp = c.costModInfo(c.G.me, bolt, 0);
+  assert(cmUp && cmUp.base === bolt.cost && cmUp.eff === bolt.cost + 2 && cmUp.kind === '加費'
+    && cmUp.aria.includes('原費 ' + bolt.cost) && cmUp.aria.includes('現費 ' + (bolt.cost + 2)) && cmUp.aria.includes('封緘 +2'),
+    '費用顯示：封緘加費原費→現費＋原因＋aria 完整朗讀');
+  assert(c.costModInfo(c.G.me, c.byId('DC01-008'), 1) === null, '費用顯示：無修正回 null，維持原顯示');
+  c.G.me.embargo = null; c.G.me.discount = { 'DC01-013': 2 };
+  const cmDown = c.costModInfo(c.G.me, bolt, 0);
+  assert(cmDown && cmDown.eff === Math.max(0, bolt.cost - 2) && cmDown.kind === '減費' && cmDown.aria.includes('時空通關令 -2'),
+    '費用顯示：時空通關令減費原費→現費＋原因');
+  c.G.me.embargo = { idx: 0, id: 'DC01-013' };
+  const cmMix = c.costModInfo(c.G.me, bolt, 0);
+  assert(cmMix && cmMix.eff === bolt.cost && cmMix.kind === '增減相抵' && cmMix.reasons.length === 2,
+    '費用顯示：加減相抵仍列兩項原因');
+  const cmHtml = c.cardHTML(bolt, '', cmUp);
+  assert(cmHtml.includes('費用 ' + bolt.cost + ' → ' + (bolt.cost + 2)) && cmHtml.includes('▲ 加費') && cmHtml.includes('封緘 +2'),
+    '費用顯示：卡面文字含原費→現費、符號標籤與原因（不只靠顏色）');
+  assert(!c.cardHTML(bolt).includes('cost-mod'), '費用顯示：無修正卡面不加費用修正列');
 }
 
 console.log(failures ? `\n${failures} 項失敗` : '\n全部測試通過');
