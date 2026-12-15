@@ -124,7 +124,7 @@
 | 22 | 觸發時機 | Trigger Timing | ✅ 欄位 `trigger` |
 | 23 | 陣營 | Faction | ✅ 欄位 `faction` |
 | 24 | 進場 | Enters Play（觸發值 `deploy`） | 🆕 |
-| 25 | 封緘 | Seal（🆕 建議） | 🆕 既有規則／撰卡文件已用 Embargo 顯示；程式代號亦為 `embargo`。Seal 為本表新擬，定版前須與既有 Embargo 二選一並全域同步，不得宣稱 embargo 僅內部使用 |
+| 25 | 封緘 | Seal | ✅ 2026-12-15 定版 Seal，全域寫回；程式內部代號 `embargo` 保留不影響顯示 |
 | 26 | 檢索 | Search | 🆕 從牌庫找卡，如「檢索一張奧義卡」= Search for a Secret Art card |
 | 27 | 抽牌 | Draw | 🆕 |
 | 28 | 棄牌 | Discard | 🆕 |
